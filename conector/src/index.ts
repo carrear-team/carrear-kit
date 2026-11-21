@@ -230,7 +230,8 @@ const apiHandler = {
         else if (name === 'licencia') out = await licencia(env, props.email);
         else if (name === 'instrucciones') {
           const r: any = await instrucciones(env, props.email, params?.arguments);
-          if (r.metodo) return rpc(id, { content: [{ type: 'text', text: r.metodo }], structuredContent: { agente: r.agente, version: r.version, aviso: r.aviso } });
+          // Solo texto: si va también structuredContent, Claude puede leer solo ese objeto (agente, versión, aviso) y no ver el método.
+          if (r.metodo) return rpc(id, { content: [{ type: 'text', text: `${r.aviso} (método ${r.agente}, versión ${r.version})\n\n${r.metodo}` }] });
           out = r;
         }
         else if (name === 'pagina') out = await pagina(env, props.email, params?.arguments);

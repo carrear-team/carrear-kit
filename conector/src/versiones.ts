@@ -117,7 +117,7 @@ export async function cambiosDe(kv: KV, canal: string, email: string, args: any)
   if (!c) return { error: `Los cambios de la versión ${v} no están disponibles ahora mismo.` };
   const parte = String(args?.parte || '');
   if (parte) {
-    if (!(parte in c)) return { error: `Parte desconocida: ${parte}. Usa reglas, tareas, config o novedades.` };
+    if (!(parte in c)) return { error: `Parte desconocida: ${parte}. Usa procedimiento, reglas, tareas, config o novedades.` };
     return { version: v, parte, texto: c[parte] };
   }
   return { version: v, partes: Object.keys(c), novedades: c.novedades || '' };

@@ -4,6 +4,7 @@
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, leerLic } from './web';
+import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente } from './versiones';
 
 interface Env {
   OAUTH_KV: KVNamespace;
@@ -16,14 +17,16 @@ interface Env {
   STRIPE_SECRET_KEY?: string;    // secreto: clave de PRUEBA de Stripe (la pone Eric en Cloudflare)
   STRIPE_WEBHOOK_SECRET?: string;// secreto: whsec_… del aviso /stripe/webhook
   PUBLIC_URL?: string;
+  CANAL?: string;                // «real» (clientes) o «beta» (Eric y la cuenta de prueba). Sin la variable: real
 }
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.4.0';
-// El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare (claves «metodo:<agente>»).
+const VERSION = '0.5.0';
+// El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
+// (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
 const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya'];
-const METODO_VERSION = '0.2';
+const canal = (env: Env) => (String(env.CANAL || 'real').toLowerCase() === 'beta' ? 'beta' : 'real');
 
 function page(title: string, body: string, status = 200, headers?: Headers) {
   const h = headers ?? new Headers();
@@ -126,9 +129,15 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya), solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene.',
-    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' } }, required: ['agente'], additionalProperties: false },
+  { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
+    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: 'cambios', title: 'Qué cambia en la versión nueva', description: 'Para el Instalador (modo ACTUALIZAR): devuelve lo que cambia en la versión disponible de esta cuenta. Sin «parte», la lista de partes y las novedades; con «parte» (reglas, tareas, config o novedades), su texto (CSV o Markdown).',
+    inputSchema: { type: 'object', properties: { version: { type: 'string' }, parte: { type: 'string', enum: ['reglas', 'tareas', 'config', 'novedades'] } }, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: 'fijar_version', title: 'Cambiar la versión de mis agentes', description: 'Cambia la versión del método que reciben los agentes de esta cuenta: a la disponible (al terminar la actualización verificada) o a la anterior (durante 7 días). Úsala solo con el sí del usuario en este chat, y pasa confirmado: true.',
+    inputSchema: { type: 'object', properties: { version: { type: 'string' }, confirmado: { type: 'boolean' } }, required: ['version', 'confirmado'], additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: 'pagina', title: 'Código de mi página CarrEar', description: 'Entrega el código de la página CarrEar del usuario, por partes, solo si el acceso está activo. Lo llama la propia página al abrirse; no hace falta llamarla desde un chat.',
     inputSchema: { type: 'object', properties: { parte: { type: 'integer', minimum: 0, description: 'Número de parte (desde 0). Sin él devuelve solo la versión y cuántas partes hay.' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -168,11 +177,13 @@ async function instrucciones(env: Env, email: string, args: any) {
   if (lic.estado !== 'activa') return lic;
   const agente = String(args?.agente || '').toLowerCase();
   if (!AGENTES.includes(agente)) return { error: `Agente desconocido: ${agente}. Usa claire, leo, helena, nina, marco o maya.` };
-  const texto = await env.OAUTH_KV.get('metodo:' + agente);
-  if (!texto) return { error: `El método de ${agente} no está disponible ahora mismo. Inténtalo más tarde.` };
+  const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
+  if (v.error) return v;
+  const texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
   const out = seccion(texto, args?.paso ? String(args.paso) : undefined);
   if (out === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
-  return { agente, version: METODO_VERSION, aviso: 'Método con licencia de CarrEar: síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: out };
+  return { agente, version: v.version, aviso: 'Método con licencia de CarrEar: síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: out };
 }
 
 function finDeMes(d = new Date()) { return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10); }
@@ -220,14 +231,23 @@ const apiHandler = {
       case 'initialize':
         return rpc(id, { protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: { listChanged: false } },
           serverInfo: { name: 'carrear', title: 'CarrEar', version: VERSION },
-          instructions: 'Conector de CarrEar. Antes de cualquier trabajo de CarrEar llama a «licencia». Si está inactiva, muestra su mensaje y el enlace, y para. El método de cada agente se pide con «instrucciones».' });
+          instructions: 'Conector de CarrEar. Antes de cualquier trabajo de CarrEar llama a «licencia». Si está inactiva, muestra su mensaje y el enlace, y para. Si trae «version.disponible», avisa según el método (Claire lo ofrece; los demás, una línea). El método de cada agente se pide con «instrucciones»; la versión solo la cambia el Instalador con «fijar_version» y el sí del usuario.' });
       case 'ping': return rpc(id, {});
       case 'tools/list': return rpc(id, { tools: TOOLS });
       case 'tools/call': {
         const name = params?.name;
         let out: any;
         if (name === 'hola') out = { ok: true, mensaje: `Hola, estás conectado a CarrEar ${VERSION} con ${props.email}.`, cuenta: props.email };
-        else if (name === 'licencia') out = await licencia(env, props.email);
+        else if (name === 'licencia') {
+          out = await licencia(env, props.email);
+          if (out.estado === 'activa') out.version = await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
+        }
+        else if (name === 'cambios' || name === 'fijar_version') {
+          const lic = await licencia(env, props.email);
+          if (lic.estado !== 'activa') out = lic;
+          else out = name === 'cambios' ? await cambiosDe(env.OAUTH_KV as any, canal(env), props.email, params?.arguments)
+                                        : await fijarVersion(env.OAUTH_KV as any, canal(env), props.email, params?.arguments);
+        }
         else if (name === 'instrucciones') {
           const r: any = await instrucciones(env, props.email, params?.arguments);
           // Solo texto: si va también structuredContent, Claude puede leer solo ese objeto (agente, versión, aviso) y no ver el método.

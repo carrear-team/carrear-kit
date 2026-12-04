@@ -42,7 +42,9 @@ not_found_handling = "none"
 # En Google Cloud, añadir <PUBLIC_URL>/callback a los URI de redirección autorizados. Comparte el KV (claves «lab:*» propias).
 [env.lab]
 name = "carrear-conector-lab"
-vars = { CANAL = "lab" }
+# Las variables del lab van aquí (keep_vars no aplica dentro de env.*: un despliegue borra las puestas en el panel).
+# LICENCIAS_ACTIVAS (el correo de Eric) se añade en la copia local del Mac, nunca en este repo público.
+vars = { CANAL = "lab", GOOGLE_CLIENT_ID = "855513488412-jd97u50ddm63k7tgaqi954s747q1vf7m.apps.googleusercontent.com", PUBLIC_URL = "https://carrear-conector-lab.ericalexandre-pulido.workers.dev" }
 keep_vars = true
 
 [[env.lab.kv_namespaces]]

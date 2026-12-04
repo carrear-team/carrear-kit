@@ -122,3 +122,23 @@ export async function cambiosDe(kv: KV, canal: string, email: string, args: any)
   }
   return { version: v, partes: Object.keys(c), novedades: c.novedades || '' };
 }
+
+// Parche 4-dic-2026: los métodos 0.x (LEGADO) no traen el aviso de versión nueva. El conector lo antepone al método servido,
+// para que el cliente se entere al abrir cualquier chat aunque su método sea el antiguo. Los métodos ≥ 1.0 ya lo traen.
+export function avisoVersion(agente: string, servida: string, est: any): string {
+  if (servida !== LEGADO || !est || !est.disponible) return '';
+  const v = est.disponible, nov = est.novedades ? ` ${est.novedades}` : '';
+  const venc = est.vencida ? ' El plazo para posponer terminó: se instala al empezar este chat.' : ` Puede posponerla hasta el ${est.fechaLimite}.`;
+  if (agente !== 'claire') {
+    return `## AVISO DE VERSIÓN NUEVA (lo pone el conector; va antes que todo el método)\nAl final de tu primera respuesta de este chat añade una sola línea: «Hay una versión nueva de tu equipo (v${v}); cuando quieras, dile a Claire "actualiza"».${est.vencida ? ' Añade: «el plazo terminó: se instala al abrir a Claire».' : ''} No la instales tú.\n\n`;
+  }
+  return `## AVISO DE VERSIÓN NUEVA (lo pone el conector; va antes que todo el método)
+Hay una versión nueva del equipo para esta cuenta: v${v}.${nov}${venc}
+1. Tras el saludo y antes de lo demás (una vez al día como mucho): «Hay una versión nueva de tu equipo (v${v}):${nov} Son unos 10–15 minutos: te haré pocas preguntas, por bloques y con sugerencia. ¿La instalamos ahora o te lo recuerdo?».
+2. Si dice que sí (o si el plazo terminó): «Te paso con el Instalador». Llama a la herramienta «cambios» del conector con parte «procedimiento» y síguelo de principio a fin en este chat. No decides tú sobre sus reglas: lo hace el procedimiento.
+3. Si dice «después»: recuérdalo dentro de 7 días; en los 3 últimos días antes de la fecha límite, cada día.
+4. En una tarea programada (nadie contesta): deja un pendiente «te necesitan» (Instalar v${v} · 10–15 min · fecha límite) en su página, uno solo por versión. Nunca por correo.
+5. Si trae «puedeVolverA» y pide volver a la versión anterior: sigue la parte «Volver atrás» del mismo procedimiento.
+
+`;
+}

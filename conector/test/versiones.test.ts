@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, cmpVersion } from '../src/versiones.ts';
+import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, cmpVersion, avisoVersion } from '../src/versiones.ts';
 
 function kv(init: Record<string, any> = {}) {
   const m = new Map<string, string>(Object.entries(init).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
@@ -86,4 +86,16 @@ test('cliente nuevo tras el cambio de defecto recibe la nueva', async () => {
   const k = kv({ 'version:real': { ...PUB, porDefecto: '1.0' } });
   const e = await estadoVersion(k, 'real', 'nuevo@x.com');
   assert.equal(e.instalada, '1.0'); assert.equal(e.disponible, undefined);
+});
+
+test('avisoVersion: solo para métodos 0.x con versión disponible; Claire recibe el procedimiento', () => {
+  const est = { disponible: '1.0', novedades: 'Equipo nuevo.', fechaLimite: '2027-01-07', vencida: false };
+  assert.equal(avisoVersion('leo', '1.0', est), '');
+  assert.equal(avisoVersion('leo', '0.2', { instalada: '0.2' }), '');
+  const leo = avisoVersion('leo', '0.2', est);
+  assert.match(leo, /dile a Claire "actualiza"/);
+  assert.doesNotMatch(leo, /procedimiento/);
+  const cl = avisoVersion('claire', '0.2', est);
+  assert.match(cl, /v1\.0/); assert.match(cl, /«cambios»/); assert.match(cl, /2027-01-07/);
+  assert.match(avisoVersion('claire', '0.2', { ...est, vencida: true }), /plazo para posponer terminó/);
 });

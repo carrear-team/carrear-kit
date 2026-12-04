@@ -4,7 +4,7 @@
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, leerLic } from './web';
-import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente } from './versiones';
+import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 
 interface Env {
   OAUTH_KV: KVNamespace;
@@ -22,7 +22,7 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
 const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya'];
@@ -181,7 +181,9 @@ async function instrucciones(env: Env, email: string, args: any) {
   if (v.error) return v;
   const texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
   if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
-  const out = seccion(texto, args?.paso ? String(args.paso) : undefined);
+  const est: any = await estadoVersion(env.OAUTH_KV as any, canal(env), email);
+  const seccionTxt = seccion(texto, args?.paso ? String(args.paso) : undefined);
+  const out = seccionTxt === null ? null : avisoVersion(agente, v.version, est) + seccionTxt;
   if (out === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
   return { agente, version: v.version, aviso: 'Método con licencia de CarrEar: síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: out };
 }

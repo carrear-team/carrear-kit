@@ -34,3 +34,22 @@ id = "4d7a4765480a40a1a3d0575f258eeda1"
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "none"
+
+# ---- Canal lab (Eric, 4-dic-2026): mismo código, otro Worker. Solo la cuenta de Eric (ericpulido).
+# Lee el método en vivo de GitHub (carrear-fuente, main, salida/lab/). Despliegue (Eric): npx wrangler deploy --env lab
+# En el Worker «carrear-conector-lab» (Settings › Variables): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (secreto),
+# LICENCIAS_ACTIVAS (el correo con el que entras), PUBLIC_URL (su dirección workers.dev) y GITHUB_TOKEN (secreto: solo lectura de carrear-fuente).
+# En Google Cloud, añadir <PUBLIC_URL>/callback a los URI de redirección autorizados. Comparte el KV (claves «lab:*» propias).
+[env.lab]
+name = "carrear-conector-lab"
+vars = { CANAL = "lab" }
+keep_vars = true
+
+[[env.lab.kv_namespaces]]
+binding = "OAUTH_KV"
+id = "4d7a4765480a40a1a3d0575f258eeda1"
+
+[env.lab.assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"

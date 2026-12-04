@@ -4,6 +4,7 @@
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, leerLic } from './web';
+import { metodoLab } from './lab';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 
 interface Env {
@@ -17,16 +18,21 @@ interface Env {
   STRIPE_SECRET_KEY?: string;    // secreto: clave de PRUEBA de Stripe (la pone Eric en Cloudflare)
   STRIPE_WEBHOOK_SECRET?: string;// secreto: whsec_… del aviso /stripe/webhook
   PUBLIC_URL?: string;
-  CANAL?: string;                // «real» (clientes) o «beta» (Eric y la cuenta de prueba). Sin la variable: real
+  CANAL?: string;                // «real» (clientes), «beta» (cuenta de prueba) o «lab» (cuenta de Eric). Sin la variable: real
+  GITHUB_TOKEN?: string;         // secreto, solo canal lab: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric)
+  FUENTE_REPO?: string;          // canal lab: «carrear-team/carrear-fuente» por defecto
+  FUENTE_RAMA?: string;          // canal lab: «main» por defecto
 }
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
 const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya'];
-const canal = (env: Env) => (String(env.CANAL || 'real').toLowerCase() === 'beta' ? 'beta' : 'real');
+const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
+const esLab = (env: Env) => canal(env) === 'lab';
+
 
 function page(title: string, body: string, status = 200, headers?: Headers) {
   const h = headers ?? new Headers();
@@ -177,6 +183,13 @@ async function instrucciones(env: Env, email: string, args: any) {
   if (lic.estado !== 'activa') return lic;
   const agente = String(args?.agente || '').toLowerCase();
   if (!AGENTES.includes(agente)) return { error: `Agente desconocido: ${agente}. Usa claire, leo, helena, nina, marco o maya.` };
+  if (esLab(env)) {
+    const m = await metodoLab(env, agente);
+    if (m.error) return { error: m.error };
+    const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined);
+    if (sec === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
+    return { agente, version: 'lab (' + m.origen + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
+  }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;
   const texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
@@ -232,7 +245,7 @@ const apiHandler = {
     switch (method) {
       case 'initialize':
         return rpc(id, { protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'carrear', title: 'CarrEar', version: VERSION },
+          serverInfo: { name: 'carrear', title: esLab(env) ? 'CarrEar Lab' : 'CarrEar', version: VERSION },
           instructions: 'Conector de CarrEar. Antes de cualquier trabajo de CarrEar llama a «licencia». Si está inactiva, muestra su mensaje y el enlace, y para. Si trae «version.disponible», avisa según el método (Claire lo ofrece; los demás, una línea). El método de cada agente se pide con «instrucciones»; la versión solo la cambia el Instalador con «fijar_version» y el sí del usuario.' });
       case 'ping': return rpc(id, {});
       case 'tools/list': return rpc(id, { tools: TOOLS });
@@ -242,11 +255,12 @@ const apiHandler = {
         if (name === 'hola') out = { ok: true, mensaje: `Hola, estás conectado a CarrEar ${VERSION} con ${props.email}.`, cuenta: props.email };
         else if (name === 'licencia') {
           out = await licencia(env, props.email);
-          if (out.estado === 'activa') out.version = await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
+          if (out.estado === 'activa') out.version = esLab(env) ? { instalada: 'lab', canal: 'lab', nota: 'Canal lab: siempre lo último de GitHub; sin versiones ni actualizaciones.' } : await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
         }
         else if (name === 'cambios' || name === 'fijar_version') {
           const lic = await licencia(env, props.email);
           if (lic.estado !== 'activa') out = lic;
+          else if (esLab(env)) out = { error: 'En el canal lab no hay versiones: el método es siempre lo último de GitHub. Nada que actualizar.' };
           else out = name === 'cambios' ? await cambiosDe(env.OAUTH_KV as any, canal(env), props.email, params?.arguments)
                                         : await fijarVersion(env.OAUTH_KV as any, canal(env), props.email, params?.arguments);
         }

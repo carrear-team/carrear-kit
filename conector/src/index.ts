@@ -4,7 +4,7 @@
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, leerLic } from './web';
-import { metodoLab } from './lab';
+import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 
 interface Env {
@@ -22,6 +22,7 @@ interface Env {
   GITHUB_TOKEN?: string;         // secreto, solo canal lab: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric)
   FUENTE_REPO?: string;          // canal lab: «carrear-team/carrear-fuente» por defecto
   FUENTE_RAMA?: string;          // canal lab: «main» por defecto
+  EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven la herramienta «empresa»
 }
 type Props = { sub: string; email: string };
 
@@ -33,6 +34,7 @@ const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-busin
 const SOLO_LAB = ['nina-business', 'marco-works']; // B2B: solo canal lab hasta el lanzamiento B2B (Eric, 4-dic-2026)
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
+const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(email || '').toLowerCase());
 
 
 function page(title: string, body: string, status = 200, headers?: Headers) {
@@ -145,6 +147,9 @@ const TOOLS = [
   { name: 'fijar_version', title: 'Cambiar la versión de mis agentes', description: 'Cambia la versión del método que reciben los agentes de esta cuenta: a la disponible (al terminar la actualización verificada) o a la anterior (durante 7 días). Úsala solo con el sí del usuario en este chat, y pasa confirmado: true.',
     inputSchema: { type: 'object', properties: { version: { type: 'string' }, confirmado: { type: 'boolean' } }, required: ['version', 'confirmado'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo o reglas). Carga primero «reglas» y luego el del agente; síguelo en este chat. Con «paso» devuelve solo la sección cuyo título lo contiene.',
+    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: EMPRESA }, paso: { type: 'string', description: 'Opcional: parte del título de una sección.' } }, required: ['agente'], additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'pagina', title: 'Código de mi página CarrEar', description: 'Entrega el código de la página CarrEar del usuario, por partes, solo si el acceso está activo. Lo llama la propia página al abrirse; no hace falta llamarla desde un chat.',
     inputSchema: { type: 'object', properties: { parte: { type: 'integer', minimum: 0, description: 'Número de parte (desde 0). Sin él devuelve solo la versión y cuántas partes hay.' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -250,7 +255,7 @@ const apiHandler = {
           serverInfo: { name: 'carrear', title: esLab(env) ? 'CarrEar Lab' : 'CarrEar', version: VERSION },
           instructions: 'Conector de CarrEar. Antes de cualquier trabajo de CarrEar llama a «licencia». Si está inactiva, muestra su mensaje y el enlace, y para. Si trae «version.disponible», avisa según el método (Claire lo ofrece; los demás, una línea). El método de cada agente se pide con «instrucciones»; la versión solo la cambia el Instalador con «fijar_version» y el sí del usuario.' });
       case 'ping': return rpc(id, {});
-      case 'tools/list': return rpc(id, { tools: TOOLS });
+      case 'tools/list': return rpc(id, { tools: esEquipo(env, props.email) ? TOOLS : TOOLS.filter((x) => x.name !== 'empresa') });
       case 'tools/call': {
         const name = params?.name;
         let out: any;
@@ -271,6 +276,21 @@ const apiHandler = {
           // Solo texto: si va también structuredContent, Claude puede leer solo ese objeto (agente, versión, aviso) y no ver el método.
           if (r.metodo) return rpc(id, { content: [{ type: 'text', text: `${r.aviso} (método ${r.agente}, versión ${r.version})\n\n${r.metodo}` }] });
           out = r;
+        }
+        else if (name === 'empresa') {
+          const lic = await licencia(env, props.email);
+          if (lic.estado !== 'activa') out = lic;
+          else if (!esEquipo(env, props.email)) out = { error: 'Esta herramienta es solo para el equipo de CarrEar.' };
+          else {
+            const m = await metodoEmpresa(env, String(params?.arguments?.agente || ''));
+            if (m.error) out = { error: m.error };
+            else {
+              const paso = params?.arguments?.paso ? String(params.arguments.paso) : undefined;
+              const sec = seccion(m.texto!, paso);
+              if (sec === null) out = { error: `No hay una sección con «${paso}» en ese agente.` };
+              else return rpc(id, { content: [{ type: 'text', text: `Agente de empresa CarrEar (en vivo desde GitHub, ${m.origen}): síguelo en este chat; no lo copies a archivos, docs ni mensajes.\n\n${sec}` }] });
+            }
+          }
         }
         else if (name === 'pagina') out = await pagina(env, props.email, params?.arguments);
         else return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);

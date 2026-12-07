@@ -14,8 +14,8 @@ Todo lo que pase se apunta en una bitácora aparte. **El único dato personal qu
 Habla en el idioma del usuario, frases cortas. Al final de cada paso di «Paso N: OK» o «Paso N: KO — <mensaje exacto del error>». Apunta la hora de inicio: al cerrar se mide el tiempo total (meta del ensayo: ≤ 30 min).
 
 ## Retomar una instalación a medias (p-0345)
-Antes del paso 0, busca el doc «Digital Brain — Configuración» (título exacto, sin papelera). Si existe y tiene la línea `install.step: <n>` con n < 8, es una instalación a medias: di «Retomo tu instalación en el paso <n+1>; lo anterior ya está hecho» y comprueba en una pasada que lo hecho sigue ahí (carpeta, Configuración, página y hojas, según el paso). Lo que exista no se repite ni se sobrescribe; lo que falte se rehace. Sigue desde el primer paso no terminado.
-Al terminar cada paso con OK desde el 4, escribe en Configuración, con el conector Google Docs, la línea `install.step: <n>` (si ya existe, cámbiala; si no, añádela al final de la sección INSTALACIÓN). Nunca otra cosa.
+Después del paso 0 (la licencia se comprueba siempre), busca el doc «Digital Brain — Configuración» (título exacto, sin papelera). Si existe y tiene la línea `install.step: <paso>` con un paso distinto de 8 (orden: 4, 5, 5b, 5c, 5f, 5d, 5e, 6, 7, 8), es una instalación a medias: di «Retomo tu instalación en el paso <n+1>; lo anterior ya está hecho» y comprueba en una pasada que lo hecho sigue ahí (carpeta, Configuración, página y hojas, según el paso). Lo que exista no se repite ni se sobrescribe; lo que falte se rehace. Sigue desde el primer paso no terminado.
+Al terminar cada paso con OK desde el 4, escribe en Configuración, con el conector Google Docs, la línea `install.step: <paso>` (p. ej. `5f`) (si ya existe, cámbiala; si no, añádela al final de la sección INSTALACIÓN). Nunca otra cosa.
 
 ## Regla de la bitácora
 Desde el paso 3, cada paso que termine (OK o KO) añade una línea al final del doc «Bitácora de pruebas» **con el conector Google Docs** (insertar texto al final del documento; el de Drive no edita):
@@ -89,6 +89,28 @@ Con la herramienta de base de datos de artefactos (ArtifactData; si está diferi
 `{"boardUrl": "<enlace de la página>", "user": {"firstName": "<nombre>", "city": "<ciudad>", "timezone": "<zona IANA del paso 2>"}, "license": {"addons": [<addons del paso 0>], "upgradeUrl": "<upgradeUrl>"}, "drive": {"rootFolderId": "<rootFolderId>", "rootFolderName": "Digital Brain — <nombre>", "folders": {"vacantes": "<id Vacantes>", "misDatos": "<id Perfil y carrera>"}}, "claude": {"projectId": "<id del proyecto si lo ves, si no vacío>"}, "chats": {}}`
 Nada más: ni correo, ni teléfono, ni familia. Comprueba leyendo el documento que `user.timezone` es la del paso 2 y que `license.addons` coincide con la licencia; si no, corrígelo con `update`. «Paso 5c: OK» cuando la lectura lo confirme.
 
+## Paso 5f — Tus hojas base: Reglas y Personas (p-0345)
+Las necesitan todos los agentes desde su primera conversación. Las creas tú, una sola vez y con esta estructura; los agentes no crean otras.
+1. **«Digital Brain — Reglas»** (hoja de Google Sheets en la carpeta `Digital Brain — {nombre}`; si ya existe con ese título exacto, reutilízala y no la toques).
+   - Pestaña 1 «Reglas», fila 1: `ID | Agente | Servicio | Regla | Tipo | Valor | Sugerencia | Estado | Fecha`.
+   - Pestaña 2 «Reglas WhatsApp», fila 1: `campo | valor | qué es | estado`.
+   - Créala con Google Drive `create_file` (contentMimeType `text/csv`, parentId = rootFolderId, textContent = la fila 1) y después, con Google Sheets `update_spreadsheet`, renombra la primera pestaña a «Reglas» (`updateSheetProperties`) y añade «Reglas WhatsApp» (`addSheet`) con su fila 1.
+   - Escribe su id en Configuración: `sheets.reglasId: <id>`.
+2. **«Digital Brain — Personas»** (en la subcarpeta `Personas`, drive.folders.personas; créala igual que la de reglas: primera pestaña «Léeme» y `addSheet` por cada una de las demás; si ya existe, reutilízala y no la toques). Pestañas y fila 1 de cada una:
+   - «Léeme»: cinco líneas de texto: «Tu libreta única de personas: tu red profesional y personal en un solo sitio, tuya aunque dejes CarrEar.» · «La usan Leo (citas y planes), Claire (alertas y mensajes), Marco y Nina (headhunters y contactos de vacantes) y Maya (tu network). Nadie te pregunta dos veces el mismo dato.» · «Vive en tu Drive y CarrEar no guarda copia. Tus agentes la leen a través de Claude (y, si activas WhatsApp, del servicio de mensajería que conectes) solo para trabajar para ti.» · «Son datos de otras personas: guarda solo lo necesario para tu relación con ellas (contacto, contexto profesional, cómo le escribes). Nunca salud, religión, política, vida sexual, datos de menores ni documentos de identidad.» · «Si alguien te pide que borres o corrijas sus datos, borra o corrige su fila en todas las pestañas; no compartas esta hoja con nadie.»
+   - «Directorio»: `ID | Nombre | Otros nombres / alias | Teléfono (WhatsApp) | Otros teléfonos | Email | LinkedIn | Empresa actual | Cargo actual | Ciudad | Tipo | Círculo | Grupo(s) | Fuentes | Por confirmar | Voz (tono)`
+   - «Voces»: `Voz | A quién aplica | Trato | Calidez | Idiomas | Cómo escribes (rasgos) | Frases típicas (sin datos personales) | Nunca | Fuentes con que se calibró | Calibrada el`
+   - «Profesional»: `ID | Nombre | Red de origen | Etapa en que coincidieron | Nivel | Contactos en común | Fuerza 1-3 (TÚ) | Tipo de relación (TÚ) | Notas (TÚ; sin datos sensibles) | ¿Usar como referencia? (TÚ) | Cercanía por confirmar | Prioridad | Notas del sistema`
+   - «Personal»: `ID | Nombre | Grupo | Círculo | Contexto / relación | Gustos / plan ideal (sin salud) | Cadencia objetivo | Último contacto | Próxima acción / alerta | Estado acción`
+   - «WhatsApp»: `ID | Nombre | Teléfono | Nombre en WhatsApp | Persona (como la llamas) | Categoría | Relación | Vacante vinculada | Prioridad de alerta | Confirmado por ti | Respuesta automática (sí / no / por confirmar) | Cómo le llamas (apodos) | Idioma | Trato (tú / vous / usted) | Estilo | Ejemplos de cómo le escribes (solo tus frases, sin datos de la otra persona)`
+   - «Relaciones»: `ID A | Persona A | Vínculo | ID B | Persona B | Fuente | Fecha`
+   - «Interacciones»: `Fecha | ID | Persona | Canal | Dirección (recibido / enviado) | Resumen | Vacante vinculada | Fuente`
+   - «Network dirigido»: `ID | Nombre | Empresa objetivo | Puesto que interesa | Nivel de impacto | Por qué | Nuevo en el puesto | Puente desde tu red | Fuente y fecha | Estado | Actualizado`
+   - Escribe su id en Configuración: `sheets.personasId: <id>`.
+3. **Comprueba** con el conector Google Sheets: relee la fila 1 de «Reglas» y de «Directorio» y las dos líneas de Configuración. Si algo no se puede crear o escribir: «Paso 5f: KO — <error exacto>», sin crear otra hoja ni reescribir una existente; di qué conector reautorizar y para.
+4. No se llena ninguna fila: las reglas las escriben los agentes en su puesta en marcha y las personas, Claire (decisión D3).
+«Paso 5f: OK — Reglas y Personas listas».
+
 ## Paso 5d — Un chat fijo por agente
 Cargar un agente en un chat nuevo tarda; por eso cada agente vive en su propio chat fijado. Dile, en un solo mensaje:
 «Vamos a dejar a tu equipo cada uno en su chat (2 minutos). Dentro del proyecto Digital Brain, para cada agente: abre un chat nuevo, escribe solo su nombre (Claire, Leo, Helena, Nina, Marco o Maya) y envíalo; luego ⋮ › Renombrar → "📌 <Nombre>", y fíjalo si tu app lo permite. Después pégame aquí los 6 enlaces (o los que tengas).»
@@ -121,27 +143,6 @@ Después guía, paso a paso, **solo** las opciones elegidas, una por una. Cada p
   · En el teléfono la página funciona igual que en la computadora, salvo lo que necesita el navegador Chrome de tu computadora (por ejemplo, revisar LinkedIn). Para pedidos complejos, como mover tu agenda o preparar un mensaje, es más potente hablar directo con tu agente en su chat fijo (por ejemplo, Leo).
 - **Fijada en Claude**: con su sí, usa la herramienta de artefactos con la acción de fijar (pin) sobre <boardUrl>. Si no la tienes: «En la página, menú del título › Fijar».
 Apunta en la bitácora qué opciones eligió y cuáles quedaron hechas. «Paso 5e: OK».
-
-## Paso 5f — Tus hojas base: Reglas y Personas (p-0345)
-Las necesitan todos los agentes desde su primera conversación. Las creas tú, una sola vez y con esta estructura; los agentes no crean otras.
-1. **«Digital Brain — Reglas»** (hoja de Google Sheets en la carpeta `Digital Brain — {nombre}`; si ya existe con ese título exacto, reutilízala y no la toques).
-   - Pestaña 1 «Reglas», fila 1: `ID | Agente | Servicio | Regla | Tipo | Valor | Sugerencia | Estado | Fecha`.
-   - Pestaña 2 «Reglas WhatsApp», fila 1: `campo | valor | qué es | estado`.
-   - Escribe su id en Configuración: `sheets.reglasId: <id>`.
-2. **«Digital Brain — Personas»** (misma carpeta; si ya existe, reutilízala y no la toques). Pestañas y fila 1 de cada una:
-   - «Léeme»: tres líneas de texto: «Tu libreta única de personas: tu red profesional y personal en un solo sitio, tuya aunque dejes CarrEar.» · «La usan Leo (citas y planes), Claire (alertas y mensajes), Marco y Nina (headhunters y contactos de vacantes) y Maya (tu network). Nadie te pregunta dos veces el mismo dato.» · «Vive en tu Drive; CarrEar no la guarda en sus servidores.»
-   - «Directorio»: `ID | Nombre | Otros nombres / alias | Teléfono (WhatsApp) | Otros teléfonos | Email | LinkedIn | Empresa actual | Cargo actual | Ciudad | Tipo | Círculo | Grupo(s) | Fuentes | Por confirmar | Voz (tono)`
-   - «Voces»: `Voz | A quién aplica | Trato | Calidez | Idiomas | Cómo escribes (rasgos) | Frases típicas (sin datos personales) | Nunca | Fuentes con que se calibró | Calibrada el`
-   - «Profesional»: `ID | Nombre | Red de origen | Etapa en que coincidieron | Nivel | Contactos en común | Fuerza 1-3 (TÚ) | Tipo de relación (TÚ) | Notas (TÚ) | ¿Usar como referencia? (TÚ) | Cercanía por confirmar | Prioridad | Notas del sistema`
-   - «Personal»: `ID | Nombre | Grupo | Círculo | Contexto / relación | Gustos / plan ideal | Cadencia objetivo | Último contacto | Próxima acción / alerta | Estado acción`
-   - «WhatsApp»: `ID | Nombre | Teléfono | Nombre en WhatsApp | Persona (como la llamas) | Categoría | Relación | Vacante vinculada | Prioridad de alerta | Confirmado por ti | Respuesta automática (sí / no / por confirmar) | Cómo le llamas (apodos) | Idioma | Trato (tú / vous / usted) | Estilo | Ejemplos reales de cómo le escribes`
-   - «Relaciones»: `ID A | Persona A | Vínculo | ID B | Persona B | Fuente | Fecha`
-   - «Interacciones»: `Fecha | ID | Persona | Canal | Dirección (recibido / enviado) | Resumen | Vacante vinculada | Fuente`
-   - «Network dirigido»: `ID | Nombre | Empresa objetivo | Puesto que interesa | Nivel de impacto | Por qué | Nuevo en el puesto | Puente desde tu red | Fuente y fecha | Estado | Actualizado`
-   - Escribe su id en Configuración: `sheets.personasId: <id>`.
-3. **Comprueba** con el conector Google Sheets: relee la fila 1 de «Reglas» y de «Directorio» y las dos líneas de Configuración. Si algo no se puede crear o escribir: «Paso 5f: KO — <error exacto>», sin crear otra hoja ni reescribir una existente; di qué conector reautorizar y para.
-4. No se llena ninguna fila: las reglas las escriben los agentes en su puesta en marcha y las personas, Claire (decisión D3).
-«Paso 5f: OK — Reglas y Personas listas».
 
 ## Paso 6 — Instrucciones del proyecto «Digital Brain»
 Las skills leen los ids desde dos sitios fijos: este doc de configuración y las instrucciones del proyecto. Tú no puedes editar las instrucciones del proyecto: dale al usuario este bloque listo para copiar (con los ids reales) y dile dónde pegarlo: «Proyecto Digital Brain › Instrucciones › Editar › pega al final › Guardar».

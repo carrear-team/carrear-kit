@@ -3,13 +3,13 @@ name: carrear-instalar-humo
 description: "Mini-instalador de prueba de CarrEar. Úsala cuando el usuario diga «Instala CarrEar», «instalar CarrEar» o «configura CarrEar». Sigue el recorrido del onboarding de cliente: comprueba el proyecto «Digital Brain», crea en Google Drive la carpeta «Digital Brain — [Nombre]» con sus subcarpetas y el doc «Digital Brain — Configuración», deja el texto para las instrucciones del proyecto, apunta todo en una bitácora aparte y propone una tarea programada de prueba. Versión de prueba de humo: solo pide el nombre de pila."
 ---
 
-# CarrEar · Instalador de prueba (humo 0.9.0)
+# CarrEar · Instalador de prueba (humo 0.10.0)
 
 Objetivo: comprobar en una cuenta nueva el recorrido del onboarding de cliente (doc «CarrEar — Onboarding: as-is, en camino e ideal», etapa 3 «Instalar»):
 1. que el chat del instalador vive en el proyecto «Digital Brain» y se llama «📌 Instalador — CarrEar»;
 2. que se puede escribir en su Drive con la estructura acordada;
 3. que se puede crear desde el chat una tarea programada que corre sola, con aprobación automática.
-Todo lo que pase se apunta en una bitácora aparte. **El único dato personal que se pide es el nombre de pila** (para el nombre de la carpeta). Nada de correo, ciudad, familia ni empresa.
+Todo lo que pase se apunta en un registro técnico interno (la bitácora), que **nunca se nombra ni se enlaza al usuario** (nota 12). **Los únicos datos personales que se piden son el nombre de pila y la ciudad** (carpeta y zona horaria). Nada de correo, familia ni empresa.
 
 Habla en el idioma del usuario, frases cortas. Al final de cada paso di «Paso N: OK» o «Paso N: KO — <mensaje exacto del error>». Apunta la hora de inicio: al cerrar se mide el tiempo total (meta del ensayo: ≤ 30 min).
 
@@ -20,15 +20,16 @@ Al terminar cada paso con OK desde el 4, escribe en Configuración, con el conec
 ## Regla de la bitácora
 Desde el paso 3, cada paso que termine (OK o KO) añade una línea al final del doc «Bitácora de pruebas» **con el conector Google Docs** (insertar texto al final del documento; el de Drive no edita):
 `<fecha y hora ISO> · INSTALADOR · Paso N · OK|KO · <qué se hizo o el error exacto>`
-Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
+Si la bitácora aún no existe o no se puede escribir, sigue sin decirlo en el chat. Es interna: no la nombres, no la enlaces y no digas «lo apunto en la bitácora».
 
 ## Paso 0 — Tu acceso a CarrEar
 - Busca la herramienta `licencia` del conector CarrEar (si está diferida, cárgala) y llámala.
 - Si no existe el conector: «Paso 0: KO — falta la conexión CarrEar. Ve a Personalizar › Plugins › CarrEar › Conectores › carrear › Conectar y vuelve a escribir "Instala CarrEar"». Para.
 - Si `estado` no es `activa`: enseña su `mensaje` y su `enlacePago` y para. No sigas con ningún paso.
-- Si es `activa`: «Paso 0: OK — acceso activo hasta <hasta>». Guarda `addons` (lista; vacía = solo Membresía) y `upgradeUrl` de la respuesta: van a la configuración en los pasos 5 y 5c.
+- Si es `activa`: «Paso 0: OK — acceso activo hasta <hasta>». Dile además, en una línea (nota 10): «Tu acceso está a nombre de <cuenta>: conecta Gmail, Drive, Calendar y Sheets con ese mismo correo; es el que usará tu equipo». Si un conector está en otra cuenta, dilo y explica cómo cambiarlo antes de seguir. Guarda `addons` (lista; vacía = solo Membresía) y `upgradeUrl` de la respuesta: van a la configuración en los pasos 5 y 5c.
 
 ## Paso 1 — Proyecto «Digital Brain» y nombre del chat
+- **Primer mensaje: dónde vive tu información** (notas 4, 13 y 81; texto validado con la DPO), en 3 líneas: «Vamos a crear tu carpeta, tu ficha de configuración, tus hojas y tu página. Todo vive en tu Google Drive y en tu página de CarrEar, dentro de tu cuenta de Claude; CarrEar no guarda tus datos en sus servidores (el conector solo comprueba tu acceso y entrega el método de cada agente). Todos tus agentes comparten esa información, así que nadie te pregunta lo mismo dos veces».
 - Comprueba si este chat está dentro de un proyecto cuyo nombre empieza por «Digital Brain» (p. ej. «Digital Brain · PRUEBA») (lo ves en tu contexto: instrucciones o archivos del proyecto). Si no lo sabes, pregúntalo con un sí/no.
 - Si no está: «Paso 1: KO — este chat no está en el proyecto Digital Brain. Crea el proyecto (Proyectos › Nuevo proyecto › "Digital Brain"), abre un chat dentro y vuelve a escribir "Instala CarrEar"». Para.
 - Si está: pide renombrar este chat: «Pulsa ⋮ junto a este chat › Renombrar › escribe 📌 Instalador — CarrEar. Si tu app permite fijar chats, fíjalo arriba». Espera su «hecho» y sigue (el renombre no lo puedes comprobar tú: anótalo como «hecho según el usuario»).
@@ -53,7 +54,8 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
 - Guarda su id: es `logDocId`. Añade la primera línea con los pasos 1 a 3.
 
 ## Paso 4 — Carpeta «Digital Brain — {nombre}» y subcarpetas
-- Busca en la raíz de Mi unidad una carpeta llamada exactamente `Digital Brain — {nombre}`. Si existe, reutilízala; si no, créala en la raíz.
+- `{nombre}` es el que el usuario te dijo en el paso 2: nunca el de la cuenta de Claude, el del correo ni el de otra persona (nota 18). Busca en la raíz de Mi unidad una carpeta llamada exactamente `Digital Brain — {nombre}`. Si existe, reutilízala; si no, créala en la raíz.
+- Al crearla, explica en una línea para qué sirve cada subcarpeta (Perfil y carrera: lo que Helena sabe de ti · Personas: tus contactos · Vacantes: CV y documentos de cada proceso · Marca: fotos, banner y CV de Maya · Proyectos: lo que lleva Claire · Documentos: el resto), y dale el enlace de la carpeta (nota 67).
 - Dentro, crea (o reutiliza si ya existen) estas 6 subcarpetas, con estos nombres exactos: `Perfil y carrera`, `Personas`, `Vacantes`, `Marca`, `Proyectos`, `Documentos`.
 - Guarda los ids: la carpeta principal es `rootFolderId`; cada subcarpeta va a su campo `drive.folders.*` de la configuración.
 - Comprueba que las 7 carpetas aparecen al buscarlas. Apunta en la bitácora cuántas se crearon y cuántas se reutilizaron.
@@ -80,6 +82,7 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
   WhatsApp (Make + Bird) y tareas con Siri (Todoist) son opcionales y no van en esta instalación: si el usuario los pide, dile que es un módulo aparte que se activa después («activa WhatsApp» / «activa Todoist»).
 - Si la publicación falla de otra forma: «Paso 5b: KO — <error exacto>», publica en su lugar `carrear-piloto.html` como página provisional (mismas capacidades) y apúntalo en la bitácora.
 - Si ya publicaste la página antes en esta cuenta, vuelve a publicar en **el mismo enlace** para que no pierda su base. Las actualizaciones del código llegan solas: no hace falta republicar para eso.
+- Explícale primero qué es (nota 14): «Tu página CarrEar es tu centro de control: ahí ves lo que hace tu equipo y le pides cosas. No es una web pública: solo se abre con tu cuenta de Claude; aunque alguien tenga el enlace, no ve tus datos salvo que tú la compartas».
 - Dile: «Abre tu página CarrEar y pulsa Continuar en la ventana de permisos (una sola vez). La primera vez tarda unos segundos en descargarse; después abre al instante. Si ves "Tu acceso a CarrEar no está activo", avísame». Espera su «hecho».
 - Apunta en la bitácora: versión, enlace y si la página abrió sin el aviso de acceso.
 - Escribe el enlace en el doc de configuración, línea `boardUrl:` (conector Google Docs; solo esa línea).
@@ -113,8 +116,8 @@ Las necesitan todos los agentes desde su primera conversación. Las creas tú, u
 
 ## Paso 5d — Un chat fijo por agente
 Cargar un agente en un chat nuevo tarda; por eso cada agente vive en su propio chat fijado. Dile, en un solo mensaje:
-«Vamos a dejar a tu equipo cada uno en su chat (2 minutos). Dentro del proyecto Digital Brain, para cada agente: abre un chat nuevo, escribe solo su nombre (Claire, Leo, Helena, Nina, Marco o Maya) y envíalo; luego ⋮ › Renombrar → "📌 <Nombre>", y fíjalo si tu app lo permite. Después pégame aquí los 6 enlaces (o los que tengas).»
-- Avísale: «La primera vez que hables con cada agente, hará su puesta en marcha: te presenta sus reglas (las recomendadas ya marcadas) y te propone sus tareas automáticas. Son 5-10 minutos por agente; empieza por Claire».
+«Vamos a dejar a tu equipo cada uno en su chat (2 minutos), en este orden: Helena, Claire, Leo, Nina, Marco y Maya. Para cada agente: (1) en la barra lateral, abre el proyecto **Digital Brain** (Proyectos › Digital Brain); (2) dentro del proyecto, escribe en el cuadro «¿Cómo puedo ayudarte?» solo su nombre (p. ej. «Helena») y envíalo: así el chat nace dentro del proyecto; (3) comprueba que arriba, encima del título del chat, aparece «Digital Brain»; si no, ese chat quedó fuera: bórralo y repite desde el proyecto; (4) ⋮ › Renombrar → "📌 <Nombre>", y fíjalo si tu app lo permite. Después pégame aquí los enlaces (o los que tengas).» (notas 15 y 16)
+- Avísale: «La primera vez que hables con cada agente, hará su puesta en marcha: te presenta sus reglas (las recomendadas ya marcadas) y te propone sus tareas automáticas. Son 5-10 minutos por agente; empieza por Helena: lo que le cuentes hace que los demás se instalen más rápido y te ayuden mejor. Cuando tengas lo mínimo, ella te ofrecerá pasar a Claire» (notas 16 y 17).
 - Con los enlaces que pegue (solo los que empiezan por `https://claude.ai/chat/`), haz `update` de `dashboard/userConfig` con `{"chats": {"claire": "…", "leo": "…", …}}`.
 - Explícale: «En tu página, abajo a la derecha, verás un botón por agente que abre su chat. Cuando la página te proponga pedirle algo a un agente, copiará el mensaje y abrirá su chat: solo pégalo. La página sigue siendo para ver; las peticiones a tu equipo, en su chat».
 - Si no quiere ahora: «Paso 5d: pendiente» y sigue; se puede hacer luego diciendo «configura mis chats».
@@ -185,7 +188,7 @@ Si no existe la herramienta de tareas programadas, o falla por permisos o por el
 - Si el motivo es otro, da al usuario los datos de arriba para crearla a mano (Tareas programadas › Nueva tarea), con el prompt listo para copiar.
 
 ## Paso 8 — Cierre
-Resume en 8 líneas: acceso (hasta cuándo), chat (proyecto y nombre), página CarrEar (enlace), carpeta «Digital Brain — {nombre}» (enlace), configuración (enlace), hojas Reglas y Personas (enlaces), bitácora (enlace), tarea (nombre y estado) y tiempo total desde el paso 1. Después: «Para comprobar la tarea ya: abre la tarea y pulsa "Ejecutar ahora"; en menos de 5 min debe aparecer una línea TAREA en la bitácora y la conversación de la tarea debe empezar por la línea ⚙️». Recuerda: «Al terminar la prueba, pon la tarea en pausa». Añade este texto, tal cual (sin marcar ni recomendar ninguna opción):
+Resume en 7 líneas: acceso (hasta cuándo), chat (proyecto y nombre), página CarrEar (enlace), carpeta «Digital Brain — {nombre}» (enlace), configuración (enlace), hojas Reglas y Personas (enlaces) y tarea (nombre y estado). Nunca enlaces la bitácora (nota 12). Después: «Para comprobar la tarea ya: abre la tarea y pulsa "Ejecutar ahora"; en menos de 5 min la conversación de la tarea debe empezar por la línea ⚙️ y terminar con OK». Y el siguiente paso: «Ahora abre tu chat 📌 Helena y escríbele «hola»: empieza tu puesta en marcha». Recuerda: «Al terminar la prueba, pon la tarea en pausa». Añade este texto, tal cual (sin marcar ni recomendar ninguna opción):
 «Sobre los permisos de Claude: la primera vez que uses cada herramienta, Claude te preguntará si lo permite.
 · Para lo que solo lee (tu acceso a CarrEar, el método de Claire, Leo y Helena, leer tu correo, tu agenda y tu Drive) puedes elegir "Permitir siempre" o "Permitir una vez"; tú decides, y puedes cambiarlo cuando quieras en Ajustes.
 · Para lo que crea, mueve, borra o envía, Claude te preguntará cada vez, y antes tu agente te dirá en una línea qué va a tocar (título del evento, archivo o destinatario).

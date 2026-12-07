@@ -10,3 +10,11 @@ No contiene datos de ninguna persona.
 ## Instalar
 En Claude Code: `/plugin install carrear --marketplace carrear-team/carrear-kit`
 En claude.ai: Personalizar › Plugins › Añadir marketplace › `carrear-team/carrear-kit` › instalar «carrear».
+
+## Despliegue del conector (Cloudflare Workers Builds)
+Cada cambio en `main` (carpeta `conector/`) se despliega solo en los tres workers:
+- `carrear-conector` (Real, clientes): `npx wrangler deploy`
+- `carrear-conector-beta` (Beta, cuenta de prueba): `npx wrangler deploy --env beta`
+- `carrear-conector-lab` (Lab, cuenta de la empresa): `npx wrangler deploy --env lab`
+
+Variables y secretos (GOOGLE_*, LICENCIAS_ACTIVAS, EQUIPO, GITHUB_TOKEN) viven en el panel de Cloudflare, nunca en el repo. Sin `EQUIPO`, nadie ve la herramienta «empresa».

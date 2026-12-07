@@ -170,7 +170,7 @@ async function pagina(env: Env, email: string, args: any) {
 }
 
 // Secciones largas que solo se sirven a petición (paso): el catálogo de reglas.
-const BAJO_DEMANDA = /^## catálogo de reglas/i;
+const BAJO_DEMANDA = /^## (catálogo de reglas|núcleo para tareas frecuentes)/i;
 
 function seccion(texto: string, paso?: string) {
   const partes = texto.split(/\n(?=## )/);

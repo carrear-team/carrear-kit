@@ -115,3 +115,4 @@ install.claudePlan: —
 install.onboardings: —
 install.projectName: Digital Brain
 install.installerChat: 📌 Instalador — CarrEar
+install.step: —

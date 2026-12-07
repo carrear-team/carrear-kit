@@ -30,3 +30,19 @@ test('respuesta corta (no es un método) no se acepta', async () => {
   const r = await metodoLab({ OAUTH_KV: kv(), GITHUB_TOKEN: 't' }, 'nina', (async () => new Response('Not Found', { status: 200 })) as any);
   assert.match(r.error!, /No pude leer/);
 });
+
+import { metodoEmpresa } from '../src/lab.ts';
+
+test('empresa: lee empresa/carrear-<x>/SKILL.md de main y acepta el prefijo carrear-', async () => {
+  const K = kv(); let pedida = '';
+  const f: any = async (u: string) => { pedida = u; return new Response(TXT, { status: 200 }); };
+  const r = await metodoEmpresa({ OAUTH_KV: K, GITHUB_TOKEN: 't' }, 'carrear-CTO', f);
+  assert.equal(r.texto, TXT);
+  assert.match(pedida, /contents\/empresa\/carrear-cto\/SKILL\.md\?ref=main$/);
+  assert.ok(K.m.get('lab:ultimo:empresa-cto'));
+});
+
+test('empresa: agente desconocido no llama a GitHub', async () => {
+  const r = await metodoEmpresa({ OAUTH_KV: kv(), GITHUB_TOKEN: 't' }, 'leo', (async () => { throw new Error('no debe llamar'); }) as any);
+  assert.match(r.error!, /desconocido/);
+});

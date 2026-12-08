@@ -7,8 +7,8 @@
 
 // Versión mínima de cada plugin. Súbela solo cuando un cambio de los cascarones sea obligatorio para todos.
 export const PLUGIN_MINIMO: Record<string, string> = {
-  'carrear': '1.1.4',
-  'carrear-beta': '1.1.2',
+  'carrear': '1.1.2',
+  'carrear-beta': '1.1.1',
 };
 
 const MARKETPLACE = 'carrear-kit';

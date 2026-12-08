@@ -30,7 +30,7 @@ const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeA
 const VERSION = '0.6.1';
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
-const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas']; // «reglas» = reglas comunes de clientes (comun/carrear-reglas), p-0331
+const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador']; // «instalador» = método del Instalador, versionado como los agentes (1.1) // «reglas» = reglas comunes de clientes (comun/carrear-reglas), p-0331
 const SOLO_LAB = ['nina-business', 'marco-works']; // B2B: solo canal lab hasta el lanzamiento B2B (Eric, 4-dic-2026)
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
@@ -139,7 +139,7 @@ const TOOLS = [
   { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) o, con agente «reglas», las reglas comunes que toda tarea carga primero, en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
-    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' } }, required: ['agente'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'cambios', title: 'Qué cambia en la versión nueva', description: 'Para el Instalador (modo ACTUALIZAR): devuelve lo que cambia en la versión disponible de esta cuenta. Sin «parte», la lista de partes y las novedades; con «parte» (procedimiento, reglas, tareas, config o novedades), su texto (CSV o Markdown).',
     inputSchema: { type: 'object', properties: { version: { type: 'string' }, parte: { type: 'string', enum: ['procedimiento', 'reglas', 'tareas', 'config', 'novedades'] } }, additionalProperties: false },
@@ -155,11 +155,12 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
-// Código de la página (capa 2): vive en el KV («pagina:actual» = {version, partes}; «pagina:<version>:<n>» = texto), nunca en el repo.
+// Código de la página (capa 2): vive en el KV («pagina:<canal>» o, si no existe, «pagina:actual» = {version, partes}; «pagina:<version>:<n>» = texto), nunca en el repo público.
+// 1.1: versión de página por canal (lab, beta, real), igual que los métodos; «pagina:actual» queda como respaldo común.
 async function pagina(env: Env, email: string, args: any) {
   const lic = await licencia(env, email);
   if (lic.estado !== 'activa') return lic;
-  const man = await env.OAUTH_KV.get('pagina:actual', 'json') as any;
+  const man = (await env.OAUTH_KV.get(`pagina:${canal(env)}`, 'json') as any) || (await env.OAUTH_KV.get('pagina:actual', 'json') as any);
   if (!man || !man.version) return { error: 'El código de la página no está disponible ahora mismo. Inténtalo más tarde.' };
   if (args?.parte === undefined || args?.parte === null) return { version: man.version, partes: man.partes, sha: man.sha || '' };
   const n = Number(args.parte);
@@ -188,7 +189,7 @@ async function instrucciones(env: Env, email: string, args: any) {
   const lic = await licencia(env, email);
   if (lic.estado !== 'activa') return lic;
   const agente = String(args?.agente || '').toLowerCase();
-  if (!AGENTES.includes(agente)) return { error: `Agente desconocido: ${agente}. Usa claire, leo, helena, nina, marco, maya o reglas.` };
+  if (!AGENTES.includes(agente)) return { error: `Agente desconocido: ${agente}. Usa claire, leo, helena, nina, marco, maya, reglas o instalador.` };
   if (SOLO_LAB.includes(agente) && !esLab(env)) return { error: `${agente} todavía no está disponible en tu plan.` };
   if (esLab(env)) {
     const m = await metodoLab(env, agente);
@@ -199,7 +200,12 @@ async function instrucciones(env: Env, email: string, args: any) {
   }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;
-  const texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  let texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  // El Instalador existe como método desde la 1.1: si la versión de la cuenta no lo trae (p. ej. 1.0), se sirve el del canal.
+  if (!texto && agente === 'instalador') {
+    const pub: any = await env.OAUTH_KV.get(`version:${canal(env)}`, 'json');
+    if (pub && pub.version) texto = await env.OAUTH_KV.get(claveAgente(agente, pub.version));
+  }
   if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
   const est: any = await estadoVersion(env.OAUTH_KV as any, canal(env), email);
   const seccionTxt = seccion(texto, args?.paso ? String(args.paso) : undefined);

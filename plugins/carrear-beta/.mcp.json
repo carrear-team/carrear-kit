@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "carrear": {
+      "type": "http",
+      "url": "https://beta.mycarrear.com/mcp"
+    }
+  }
+}

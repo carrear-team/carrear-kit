@@ -3,7 +3,7 @@
 // Guarda solo: id y correo de Google (cifrados en el token, como props). Nunca contenido del usuario.
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
-import { webRoute, leerLic } from './web';
+import { webRoute, licVigente } from './web';
 import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 
@@ -231,7 +231,7 @@ async function licencia(env: Env, email: string): Promise<any> {
   const web = String(env.PUBLIC_URL || 'https://mycarrear.com').replace(/\/$/, '');
   const pago = env.PAGO_URL || web + '/empezar';
   // 1) Licencia de pago (Stripe, modo prueba): la escribe la web al confirmar el pago y los avisos de Stripe.
-  const l = await leerLic(env as any, email);
+  const l = await licVigente(env as any, email);
   if (l && l.estado === 'activa' && (!l.hasta || l.hasta >= new Date().toISOString().slice(0, 10)))
     return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: web + '/cuenta' };
   // 2) Licencias de piloto dadas a mano (variable LICENCIAS_ACTIVAS).

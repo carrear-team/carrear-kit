@@ -66,6 +66,21 @@ async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
   });
 }
 
+// Licencia vigente: si viene de Stripe y lleva más de 6 h sin confirmar (o ya pasó su fecha), se vuelve a leer la suscripción
+// en Stripe. Así la licencia sigue activa mientras el pago lo esté aunque un aviso (webhook) se pierda, y se apaga si se cancela.
+const REFRESCO_MS = 6 * 3600 * 1000;
+export async function licVigente(env: WebEnv, email: string): Promise<Lic | null> {
+  const l = await leerLic(env, email);
+  if (!l || !l.subId || !esPrueba(env)) return l;
+  const vieja = !l.updatedAt || Date.now() - Date.parse(l.updatedAt) > REFRESCO_MS;
+  const vencida = !!l.hasta && l.hasta < new Date().toISOString().slice(0, 10);
+  if (!vieja && !vencida) return l;
+  try {
+    const sub = await stripe(env, 'GET', 'subscriptions/' + encodeURIComponent(l.subId));
+    return (await desdeSuscripcion(env, sub, email)) || l;
+  } catch { return l; }
+}
+
 // ---------- Stripe ----------
 function esPrueba(env: WebEnv) { return /^(sk|rk)_test_/.test(String(env.STRIPE_SECRET_KEY || '')); }
 function form(obj: Record<string, string | number>) { const p = new URLSearchParams(); for (const [k, v] of Object.entries(obj)) p.append(k, String(v)); return p; }

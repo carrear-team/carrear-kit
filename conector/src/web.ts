@@ -179,7 +179,7 @@ ${filas}
 <input type="hidden" name="extras" id="ex" value="">
 <label class="chk"><input type="checkbox" id="acepto"><span>Acepto las condiciones de uso y la política de privacidad (versión de prueba).</span></label>
 <button class="btn" id="go" disabled>Continuar con Google</button>
-<p class="note" style="margin-top:10px">Usa la misma cuenta de Google que tu Claude: así tu equipo te reconoce al instalarlo.</p></div>
+<p class="note" style="margin-top:10px">Paga y conecta CarrEar con tu Gmail (el de tu calendario); tu cuenta de Claude puede usar otro correo.</p></div>
 </form>
 <p class="note">¿Ya eres cliente? <a href="/cuenta">Mi cuenta</a></p>
 <script>(function(){var f=document.getElementById('f'),go=document.getElementById('go'),ac=document.getElementById('acepto');
@@ -188,7 +188,7 @@ function upd(){var x=[].slice.call(f.querySelectorAll('input[name=x]:checked')).
 var n=x.indexOf('nina')>-1,m=x.indexOf('marco')>-1,c=${PLANES.base.cts}+(x.indexOf('pro')>-1?${PLANES.pro.cts}:0)+(n&&m?${PLANES.ambos.cts}:(n?${PLANES.nina.cts}:0)+(m?${PLANES.marco.cts}:0));
 document.getElementById('tot').textContent=eur(c);document.getElementById('ex').value=x.join(',');
 var cl=(f.querySelector('input[name=claude]:checked')||{}).value,t='';
-if(cl==='no'||cl==='free')t='Te recomendamos Claude Pro (unos 20 $ al mes) para tu equipo. Puedes contratarlo después de este paso.';
+if(cl==='no'||cl==='free')t='El plan gratis de Claude no permite instalar plugins: necesitas un plan de pago; te recomendamos Pro (unos 20 $ al mes). Puedes contratarlo después de este paso.';
 else if(x.indexOf('pro')>-1&&cl!=='max')t='Día a día Pro trabaja cada día: te recomendamos Claude Max. Con Pro funciona, pero gastarás tu límite antes.';
 else t='Perfecto: tu plan de Claude basta para este equipo.';
 document.getElementById('cl').textContent=t;go.disabled=!ac.checked;}
@@ -199,9 +199,9 @@ function graciasPage(email: string, l: Lic | null, base: string) {
   const mcp = base + '/mcp';
   return `<h1>¡Bienvenido a tu equipo!</h1>
 <p class="ok">${l && l.estado === 'activa' ? '✓ Acceso activo para ' + esc(email) + (l.hasta ? ' · primer cobro el ' + esc(l.hasta) : '') : 'Estamos confirmando tu pago… recarga en unos segundos.'}</p>
-<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con la cuenta de ${esc(email)}.</p>
+<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con tu cuenta de Claude; al conectar CarrEar y Google, elige ${esc(email)}.</p>
 <div class="card"><ol class="pasos">
-<li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai: <b>Personalizar › Plug-ins › Añadir › Gestionar marketplaces › Añadir</b> y pega:<br>
+<li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai: <b>Personalizar › Plugins › Agregar › Agregar mercado › Agregar desde un repositorio</b> y pega:<br>
 <code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego instala <b>«${PLUGIN}»</b>.</li>
 <li><b>Conecta tu acceso.</b><br>En el plug-in, abre <b>Conectores › carrear › Conectar</b>, entra con Google (<b>${esc(email)}</b>) y pulsa <b>Permitir</b>.</li>
 <li><b>Crea tu proyecto.</b><br><b>Proyectos › Nuevo proyecto</b>, llámalo <b>Digital Brain</b> y abre un chat dentro.</li>

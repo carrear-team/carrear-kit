@@ -155,11 +155,12 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
-// Código de la página (capa 2): vive en el KV («pagina:actual» = {version, partes}; «pagina:<version>:<n>» = texto), nunca en el repo.
+// Código de la página (capa 2): vive en el KV («pagina:<canal>» o, si no existe, «pagina:actual» = {version, partes}; «pagina:<version>:<n>» = texto), nunca en el repo público.
+// 1.1: versión de página por canal (lab, beta, real), igual que los métodos; «pagina:actual» queda como respaldo común.
 async function pagina(env: Env, email: string, args: any) {
   const lic = await licencia(env, email);
   if (lic.estado !== 'activa') return lic;
-  const man = await env.OAUTH_KV.get('pagina:actual', 'json') as any;
+  const man = (await env.OAUTH_KV.get(`pagina:${canal(env)}`, 'json') as any) || (await env.OAUTH_KV.get('pagina:actual', 'json') as any);
   if (!man || !man.version) return { error: 'El código de la página no está disponible ahora mismo. Inténtalo más tarde.' };
   if (args?.parte === undefined || args?.parte === null) return { version: man.version, partes: man.partes, sha: man.sha || '' };
   const n = Number(args.parte);

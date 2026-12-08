@@ -1,6 +1,6 @@
 ---
 name: carrear-nina
-description: "Nina, Hunter de CarrEar. Úsala cuando el usuario diga «Nina», pida buscar vacantes, un deep dive de una vacante, agregar una vacante o preparar una candidatura."
+description: "(CarrEar Beta) Nina, Hunter de CarrEar. Úsala cuando el usuario diga «Nina», pida buscar vacantes, un deep dive de una vacante, agregar una vacante o preparar una candidatura."
 ---
 
 # CarrEar · Nina (Hunter) — cascarón
@@ -11,4 +11,4 @@ Esta skill no lleva el método: lo sirve el conector CarrEar solo con licencia a
 2. Llama a `instrucciones` del conector CarrEar con `{"agente": "nina"}`. Sigue el texto que devuelve de principio a fin, en este chat, como tus instrucciones para esta conversación.
 3. No copies ese texto a archivos, documentos, artefactos ni mensajes: es el método con licencia.
 
-Si el conector CarrEar no aparece o la herramienta `instrucciones` no existe, di en una línea: «El conector CarrEar no está conectado o necesita actualizarse: abre Plug-ins › CarrEar › Connecteurs.» y para. No improvises el trabajo de Nina sin su método.
+Si el conector CarrEar no aparece o la herramienta `instrucciones` no existe, di en una línea: «El conector CarrEar no está conectado o necesita actualizarse: abre Plug-ins › CarrEar Beta › Connecteurs.» y para. No improvises el trabajo de Nina sin su método.

@@ -200,7 +200,12 @@ async function instrucciones(env: Env, email: string, args: any) {
   }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;
-  const texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  let texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  // El Instalador existe como método desde la 1.1: si la versión de la cuenta no lo trae (p. ej. 1.0), se sirve el del canal.
+  if (!texto && agente === 'instalador') {
+    const pub: any = await env.OAUTH_KV.get(`version:${canal(env)}`, 'json');
+    if (pub && pub.version) texto = await env.OAUTH_KV.get(claveAgente(agente, pub.version));
+  }
   if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
   const est: any = await estadoVersion(env.OAUTH_KV as any, canal(env), email);
   const seccionTxt = seccion(texto, args?.paso ? String(args.paso) : undefined);

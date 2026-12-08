@@ -1,6 +1,6 @@
 ---
 name: carrear-instalar
-description: "Instalador de CarrEar (canal Beta). Úsala cuando el usuario diga «Instala CarrEar», «instalar CarrEar», «configura CarrEar» o quiera retomar una instalación a medias. Crea su carpeta, su configuración, sus hojas y su página CarrEar, y deja a cada agente en su chat."
+description: "(CarrEar Beta) Instalador de CarrEar (canal Beta). Úsala cuando el usuario diga «Instala CarrEar», «instalar CarrEar», «configura CarrEar» o quiera retomar una instalación a medias. Crea su carpeta, su configuración, sus hojas y su página CarrEar, y deja a cada agente en su chat."
 ---
 
 # CarrEar · Instalador (Beta) — cascarón

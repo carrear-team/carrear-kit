@@ -18,3 +18,5 @@ Cada cambio en `main` (carpeta `conector/`) se despliega solo en los tres worker
 - `carrear-conector-lab` (Lab, cuenta de la empresa): `npx wrangler deploy --env lab`
 
 Variables y secretos (GOOGLE_*, LICENCIAS_ACTIVAS, EQUIPO, GITHUB_TOKEN) viven en el panel de Cloudflare, nunca en el repo. Sin `EQUIPO`, nadie ve la herramienta «empresa».
+
+Herramientas solo para el equipo (correos en `EQUIPO`): «empresa» (agentes de empresa en vivo desde carrear-fuente, todos los canales) y «estado» (0.7.0, solo lectura, canales beta y lab: liberaciones, versiones beta/real y huellas; caché 60 s en el KV). Ambas leen con `GITHUB_TOKEN` (solo lectura), que debe estar en el worker de cada canal donde se usen. Pruebas: `cd conector && npm test`.

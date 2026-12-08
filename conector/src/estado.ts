@@ -1,0 +1,82 @@
+// CarrEar · herramienta «estado» (fase 1 del estado compartido, Eric 8-dic-2026). SOLO LECTURA.
+// Lee de carrear-fuente (main) con el GITHUB_TOKEN de solo lectura del Worker: estado/liberaciones.md, un resumen de
+// salida/huellas.json y, si existe, VERSIONES.md; más la versión publicada en beta y real (KV, reusa versiones.ts).
+// Solo para correos del EQUIPO y solo en los canales beta y lab (el control de acceso lo hace index.ts).
+// Caché de 60 s en el KV (clave «estado:cache:<que>»). Nunca escribe en GitHub.
+import { leerPublicada } from './versiones.ts'; // con extensión: así lo importan también las pruebas de node
+
+export interface EstadoEnv {
+  OAUTH_KV: { get(k: string, t?: any): Promise<any>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> };
+  GITHUB_TOKEN?: string; FUENTE_REPO?: string; FUENTE_RAMA?: string;
+}
+
+export const QUE = ['liberaciones', 'versiones', 'todo'];
+export const CACHE_S = 60;
+
+// Lee un archivo de la fuente. null = no existe (404); lanza si GitHub falla.
+async function archivo(env: EstadoEnv, ruta: string, f: typeof fetch): Promise<string | null> {
+  const repo = env.FUENTE_REPO || 'carrear-team/carrear-fuente', rama = env.FUENTE_RAMA || 'main';
+  const r = await f(`https://api.github.com/repos/${repo}/contents/${ruta}?ref=${encodeURIComponent(rama)}`, {
+    headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github.raw', 'User-Agent': 'carrear-conector-estado', 'X-GitHub-Api-Version': '2022-11-28' },
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`GitHub ${r.status} en ${ruta}`);
+  return await r.text();
+}
+
+function resumenHuellas(txt: string | null): string {
+  if (txt === null) return '_No existe `salida/huellas.json` en main._';
+  try {
+    const h = JSON.parse(txt) as Record<string, string>;
+    const filas = Object.keys(h).sort().map((a) => `| ${a} | \`${String(h[a]).slice(0, 12)}\` |`);
+    return [`${filas.length} agentes con huella (sha256 del método generado; las 12 primeras cifras):`, '', '| agente | huella |', '|---|---|', ...filas].join('\n');
+  } catch { return '_`salida/huellas.json` no es un JSON válido._'; }
+}
+
+function lineaVersion(canal: string, pub: any): string {
+  if (!pub || !pub.version) return `- **${canal}**: sin versión publicada en el KV (los clientes reciben la versión por defecto 0.2).`;
+  const para = !pub.para || pub.para === 'todos' ? 'todos' : Array.isArray(pub.para) ? `${pub.para.length} cuenta(s) concretas` : String(pub.para);
+  return `- **${canal}**: versión **${pub.version}**` + (pub.publicada ? ` publicada el ${pub.publicada}` : '') + ` · para: ${para}` +
+    (pub.porDefecto ? ` · por defecto: ${pub.porDefecto}` : '') + (pub.plazoDias !== undefined ? ` · plazo ${pub.plazoDias} días` : '') + '.';
+}
+
+export async function leerEstado(env: EstadoEnv, args: any, canal: string, version: string, f: typeof fetch = fetch, now = new Date()): Promise<{ texto?: string; error?: string }> {
+  const que = String(args?.que || 'todo').toLowerCase();
+  if (!QUE.includes(que)) return { error: `«que» desconocido: ${que}. Usa liberaciones, versiones o todo.` };
+  const clave = 'estado:cache:' + que;
+  try {
+    const c = (await env.OAUTH_KV.get(clave, 'json')) as any;
+    if (c && c.texto && Date.parse(c.at) + CACHE_S * 1000 > now.getTime()) return { texto: c.texto };
+  } catch {}
+  if (!env.GITHUB_TOKEN) return { error: 'Falta el token de GitHub de solo lectura en este Worker (GITHUB_TOKEN; lo pone Eric en Cloudflare).' };
+
+  const partes: string[] = [`# Estado de CarrEar Works (solo lectura)`, `Leído ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC de carrear-fuente (main) y del KV · conector ${version}, canal ${canal}. Caché ${CACHE_S} s.`];
+  try {
+    if (que === 'liberaciones' || que === 'todo') {
+      const lib = await archivo(env, 'estado/liberaciones.md', f);
+      partes.push('', '## Liberaciones', lib === null ? '_Aún no existe `estado/liberaciones.md` en main. La fuente es la pantalla Liberaciones._' : lib.trim());
+    }
+    if (que === 'versiones' || que === 'todo') {
+      const [beta, real] = await Promise.all([leerPublicada(env.OAUTH_KV as any, 'beta'), leerPublicada(env.OAUTH_KV as any, 'real')]);
+      partes.push('', '## Versiones vigentes (KV)', lineaVersion('beta', beta), lineaVersion('real', real), '- **lab**: sin versiones; siempre lo último de `main`.');
+      const [hu, ver] = await Promise.all([archivo(env, 'salida/huellas.json', f), archivo(env, 'VERSIONES.md', f)]);
+      partes.push('', '## Agentes y huellas (salida/huellas.json)', resumenHuellas(hu));
+      if (ver !== null) partes.push('', '## VERSIONES.md', ver.trim());
+    }
+  } catch (e: any) {
+    return { error: `No pude leer el estado en GitHub (${e?.message || e}). Inténtalo en un minuto.` };
+  }
+  const texto = partes.join('\n');
+  try { await env.OAUTH_KV.put(clave, JSON.stringify({ at: now.toISOString(), texto }), { expirationTtl: CACHE_S }); } catch {}
+  return { texto };
+}
+
+// Visibilidad: solo equipo y solo canales beta y lab.
+export const estadoVisible = (canal: string, equipo: boolean) => equipo && (canal === 'beta' || canal === 'lab');
+
+// Línea que «initialize» añade a las instructions cuando conecta alguien del EQUIPO ('' para el resto).
+export function lineaEquipo(canal: string, equipo: boolean): string {
+  if (!equipo) return '';
+  return ' Equipo de CarrEar: los agentes de empresa (CTO, Arquitecto, Versiones, PMO, Finanzas, Comercial, Secretario General, DPO, Personas, Registro, Mejoras, Pruebas, Revisión) se cargan con la herramienta «empresa» (primero agente «reglas», luego el pedido); nunca se buscan en skills.' +
+    (estadoVisible(canal, equipo) ? ' El estado de la empresa (liberaciones abiertas, versiones beta/real, huellas de los agentes) se lee con la herramienta «estado» antes de contestar estatus.' : '');
+}

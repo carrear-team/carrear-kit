@@ -19,7 +19,8 @@ not_found_handling = "none"
 # ---- Canal beta (p-0322): mismo código, otro Worker. Lo usan Eric y la cuenta de prueba.
 # Despliegue (Eric): npx wrangler deploy --env beta
 # En el Worker «carrear-conector-beta» (Settings › Variables): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (secreto),
-# LICENCIAS_ACTIVAS (las cuentas de beta) y PUBLIC_URL (su dirección workers.dev). En Google Cloud, añadir <PUBLIC_URL>/callback
+# LICENCIAS_ACTIVAS (las cuentas de beta), PUBLIC_URL (su dirección workers.dev), EQUIPO y GITHUB_TOKEN (secreto: solo lectura de
+# carrear-fuente; lo usan «empresa» y «estado», solo para el equipo). En Google Cloud, añadir <PUBLIC_URL>/callback
 # a los URI de redirección autorizados. Comparte el KV con el real: «version:beta» y «version:real» son claves distintas.
 [env.beta]
 name = "carrear-conector-beta"

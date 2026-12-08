@@ -21,10 +21,10 @@ export const RUTA_SINCRONIZAR: Record<string, string> = {
   en: `Customize › Plugins › ${MARKETPLACE} › Check for updates`,
 };
 
-const TEXTO: Record<string, (nombre: string, inst: string, min: string, ruta: string) => string> = {
-  es: (n, i, m, r) => `Tu plugin ${n} está desactualizado (v${i}; hace falta v${m}). Para ponerlo al día: ${r}. Si ves la opción de sincronizar automáticamente esa marketplace, actívala y no tendrás que repetirlo.`,
-  fr: (n, i, m, r) => `Ton plugin ${n} n'est pas à jour (v${i} ; il faut la v${m}). Pour le mettre à jour : ${r}. Si tu vois l'option de synchronisation automatique de cette marketplace, active-la et tu n'auras plus à le refaire.`,
-  en: (n, i, m, r) => `Your ${n} plugin is out of date (v${i}; v${m} is required). To update it: ${r}. If you see the option to sync that marketplace automatically, turn it on so you don't have to do this again.`,
+const TEXTO: Record<string, (nombre: string, ruta: string) => string> = {
+  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. Si ves la opción de sincronizar automáticamente, actívala y no tendrás que repetirlo.`,
+  fr: (n, r) => `Ton équipe ${n} a une nouvelle version. Pour la mettre à jour (2 min) : ${r}. Si tu vois l'option de synchronisation automatique, active-la et tu n'auras plus à le refaire.`,
+  en: (n, r) => `Your ${n} team has a new version. To update it (2 min): ${r}. If you see the option to sync automatically, turn it on so you don't have to do this again.`,
 };
 
 const VALIDA = /^\d+(\.\d+){0,3}$/;
@@ -48,8 +48,10 @@ export function estadoPlugin(arg: any): any {
   const desactualizado = cmp(instalada, minima) < 0;
   const out: any = { nombre, instalada, minima, desactualizado };
   if (desactualizado) {
-    out.aviso = Object.fromEntries(Object.keys(TEXTO).map((l) => [l, TEXTO[l](nombre === 'carrear-beta' ? 'CarrEar Beta' : 'CarrEar', instalada, minima, RUTA_SINCRONIZAR[l])]));
-    out.nota = 'Muestra al usuario, en una línea y en su idioma, el texto de «aviso»; después sigue con el trabajo. No lo repitas más de una vez al día.';
+    const titulo = nombre === 'carrear-beta' ? 'CarrEar Beta' : 'CarrEar';
+    out.titulo = titulo;
+    out.aviso = Object.fromEntries(Object.keys(TEXTO).map((l) => [l, TEXTO[l](titulo, RUTA_SINCRONIZAR[l])]));
+    out.nota = 'Lo muestra el método (Claire o el Instalador), no el cascarón: una línea en el idioma del usuario; si su idioma no está, usa «en».';
   }
   return out;
 }

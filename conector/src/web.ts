@@ -188,7 +188,7 @@ function upd(){var x=[].slice.call(f.querySelectorAll('input[name=x]:checked')).
 var n=x.indexOf('nina')>-1,m=x.indexOf('marco')>-1,c=${PLANES.base.cts}+(x.indexOf('pro')>-1?${PLANES.pro.cts}:0)+(n&&m?${PLANES.ambos.cts}:(n?${PLANES.nina.cts}:0)+(m?${PLANES.marco.cts}:0));
 document.getElementById('tot').textContent=eur(c);document.getElementById('ex').value=x.join(',');
 var cl=(f.querySelector('input[name=claude]:checked')||{}).value,t='';
-if(cl==='no'||cl==='free')t='Necesitas Claude Pro (unos 20 $ al mes) para instalar tu equipo. Puedes contratarlo después de este paso.';
+if(cl==='no'||cl==='free')t='Te recomendamos Claude Pro (unos 20 $ al mes) para tu equipo. Puedes contratarlo después de este paso.';
 else if(x.indexOf('pro')>-1&&cl!=='max')t='Día a día Pro trabaja cada día: te recomendamos Claude Max. Con Pro funciona, pero gastarás tu límite antes.';
 else t='Perfecto: tu plan de Claude basta para este equipo.';
 document.getElementById('cl').textContent=t;go.disabled=!ac.checked;}

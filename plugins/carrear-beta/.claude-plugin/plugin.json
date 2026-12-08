@@ -1,0 +1,7 @@
+{
+  "name": "carrear-beta",
+  "version": "1.1.0",
+  "description": "CarrEar Beta: la versión de prueba de tu equipo de carrera (Claire, Leo, Helena, Nina, Marco y Maya) y su instalador, conectada al canal Beta. Solo para quien prueba antes del lanzamiento. No contiene datos de nadie: el método de cada agente y del instalador llega del conector CarrEar Beta con acceso activo.",
+  "author": { "name": "CarrEar" },
+  "keywords": ["carrear", "carrera", "beta"]
+}

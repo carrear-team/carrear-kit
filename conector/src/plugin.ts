@@ -1,4 +1,4 @@
-// CarrEar · versión del plugin (nota 8, cambio piloto del segundo desarrollador, 8-dic-2026).
+// CarrEar · versión del plugin (nota 8, 8-dic-2026). Autor: Eric Alexandre Pulido · escrito por el CTO (carrear-cto).
 // Problema: una cuenta que ya tenía la marketplace no recibió sola la versión nueva del plugin; hubo que sincronizarla a mano.
 // Según la documentación de Claude (claude.com/docs/plugins/overview › Manage installed plugins), una marketplace que el usuario
 // añade él mismo se pone al día con «Check for updates» o con el interruptor «Sync automatically», que hay que encender.
@@ -13,16 +13,21 @@ export const PLUGIN_MINIMO: Record<string, string> = {
 
 const MARKETPLACE = 'carrear-kit';
 
-// Rutas de pantalla para sincronizar la marketplace, por idioma.
-// fr: comprobada por Eric en su pantalla (8-dic-2026). es y en: POR CONFIRMAR en pantalla antes de fusionar.
+// Rutas de pantalla para sincronizar la marketplace, por idioma (fuentes comprobadas el 8-dic-2026):
+// - fr: comprobada por Eric en su pantalla.
+// - en: «Customize › Plugins › Add › Add marketplace» (support.claude.com/en/articles/13837440) y «Check for updates» /
+//   «Sync automatically» (claude.com/docs/plugins/overview). POR CONFIRMAR: el paso entre «Plugins» y «Check for updates».
+// - es: «Personalizar › Plugins › Agregar › Agregar mercado» (support.claude.com/es/articles/13837440): la app en español dice
+//   «mercado», no «marketplace». POR CONFIRMAR: el paso para gestionar los mercados y la etiqueta del botón de sincronizar.
+// No se fusiona hasta que es y en estén comprobadas con captura (Eric, 8-dic-2026).
 export const RUTA_SINCRONIZAR: Record<string, string> = {
   fr: `+ Ajouter › Gérer les marketplaces › ${MARKETPLACE} › Synchroniser`,
-  es: `+ Añadir › Gestionar marketplaces › ${MARKETPLACE} › Sincronizar`,
-  en: `Customize › Plugins › ${MARKETPLACE} › Check for updates`,
+  es: `Personalizar › Plugins › Agregar › Gestionar mercados › ${MARKETPLACE} › Sincronizar`,
+  en: `Customize › Plugins › Add › Manage marketplaces › ${MARKETPLACE} › Check for updates`,
 };
 
 const TEXTO: Record<string, (nombre: string, ruta: string) => string> = {
-  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. Si ves la opción de sincronizar automáticamente, actívala y no tendrás que repetirlo.`,
+  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. Si ves la opción de sincronizar automáticamente ese mercado, actívala y no tendrás que repetirlo.`,
   fr: (n, r) => `Ton équipe ${n} a une nouvelle version. Pour la mettre à jour (2 min) : ${r}. Si tu vois l'option de synchronisation automatique, active-la et tu n'auras plus à le refaire.`,
   en: (n, r) => `Your ${n} team has a new version. To update it (2 min): ${r}. If you see the option to sync automatically, turn it on so you don't have to do this again.`,
 };

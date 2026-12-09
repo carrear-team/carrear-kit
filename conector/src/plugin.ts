@@ -13,23 +13,24 @@ export const PLUGIN_MINIMO: Record<string, string> = {
 
 const MARKETPLACE = 'carrear-kit';
 
-// Rutas de pantalla para sincronizar la marketplace, por idioma (fuentes comprobadas el 8-dic-2026):
-// - fr: comprobada por Eric en su pantalla.
-// - en: etiquetas de la doc oficial (support.claude.com/en/articles/13837440 y claude.com/docs/plugins/overview), POR CONFIRMAR en pantalla.
-// - es: comprobado por Eric el 9-dic en la app de escritorio: «Configuración › Plugins › Explorar plugins» abre «Plugins» con el botón
-//   «Agregar» (menú: … · Agregar marketplace). Dice «marketplace», no «mercado», y no existe «Personalizar». POR CONFIRMAR: qué hay en
-//   el «⋯» de un marketplace ya añadido (sincronizar); de momento se nombra el marketplace sin inventar el botón.
-// Eric (9-dic): en queda «por confirmar» sin bloquear el PR; es se cierra con lo que se vea en la cuenta de prueba.
+// Rutas de pantalla para poner al día el marketplace ya añadido (comprobadas el 9-dic-2026):
+// - fr: comprobada por el CTO supervisor en claude.ai web (cuenta de prueba): Plug-ins › «De vos marketplaces» › Tout afficher › Ajouter ›
+//   Gérer les marketplaces › tarjeta carrear-kit («Synchronisé», commit) › «⋯» › «Rechercher des mises à jour»; ahí está también el
+//   interruptor «Synchroniser automatiquement» («Se resynchronise lors des modifications sur GitHub»).
+// - es: comprobado por Eric en la app de escritorio hasta «Agregar» (Configuración › Plugins › Explorar plugins › Agregar); «Gestionar
+//   marketplaces» solo aparece con un marketplace propio añadido. POR CONFIRMAR: las etiquetas «Buscar actualizaciones» y
+//   «Sincronizar automáticamente».
+// - en: etiquetas de la doc oficial (claude.com/docs/plugins/overview), POR CONFIRMAR en pantalla; no bloquea (Eric, 9-dic).
 export const RUTA_SINCRONIZAR: Record<string, string> = {
-  fr: `+ Ajouter › Gérer les marketplaces › ${MARKETPLACE} › Synchroniser`,
-  es: `Configuración › Plugins › Explorar plugins › marketplace ${MARKETPLACE} › «⋯» › sincronizar`,
-  en: `Customize › Plugins › Add › Manage marketplaces › ${MARKETPLACE} › Check for updates`,
+  fr: `Plug-ins › De vos marketplaces › Tout afficher › Ajouter › Gérer les marketplaces › ${MARKETPLACE} › ⋯ › Rechercher des mises à jour`,
+  es: `Configuración › Plugins › Explorar plugins › Agregar › Gestionar marketplaces › ${MARKETPLACE} › ⋯ › Buscar actualizaciones`,
+  en: `Customize › Plugins › Add › Manage marketplaces › ${MARKETPLACE} › ⋯ › Check for updates`,
 };
 
 const TEXTO: Record<string, (nombre: string, ruta: string) => string> = {
-  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. Si ves la opción de sincronizar automáticamente ese marketplace, actívala y no tendrás que repetirlo.`,
-  fr: (n, r) => `Ton équipe ${n} a une nouvelle version. Pour la mettre à jour (2 min) : ${r}. Si tu vois l'option de synchronisation automatique, active-la et tu n'auras plus à le refaire.`,
-  en: (n, r) => `Your ${n} team has a new version. To update it (2 min): ${r}. If you see the option to sync automatically, turn it on so you don't have to do this again.`,
+  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. En ese mismo menú enciende «Sincronizar automáticamente» y no tendrás que repetirlo.`,
+  fr: (n, r) => `Ton équipe ${n} a une nouvelle version. Pour la mettre à jour (2 min) : ${r}. Dans ce même menu, active « Synchroniser automatiquement » et tu n'auras plus à le refaire.`,
+  en: (n, r) => `Your ${n} team has a new version. To update it (2 min): ${r}. In the same menu, turn on “Sync automatically” so you don't have to do this again.`,
 };
 
 const VALIDA = /^\d+(\.\d+){0,3}$/;

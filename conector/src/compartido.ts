@@ -6,7 +6,7 @@
 // - Candado: una mejora la trabaja una sola cuenta a la vez (tomar/soltar; caduca a las 48 h sin renovar).
 // - Atómico: cada cambio relee el archivo y lo escribe con su sha; si otra cuenta escribió en medio, se reintenta.
 // - Sin datos sensibles (carrear-reglas §1): los textos con correos, teléfonos, IBAN, tarjetas o importes se rechazan.
-// Solo el EQUIPO y solo en los canales beta y lab (el control de acceso lo hace index.ts).
+// Solo el EQUIPO, en cualquier canal (el control de acceso lo hace index.ts).
 
 export interface CompartidoEnv {
   ESTADO_TOKEN?: string; ESTADO_REPO?: string; DECISORES?: string;

@@ -20,18 +20,19 @@ function gh(files: Record<string, string | null>, log: string[] = []) {
 }
 const NOW = new Date('2026-12-08T15:00:00Z');
 
-test('visibilidad: solo equipo y solo beta/lab', () => {
+test('visibilidad: solo el equipo, en cualquier canal', () => {
   assert.equal(estadoVisible('lab', true), true);
   assert.equal(estadoVisible('beta', true), true);
-  assert.equal(estadoVisible('real', true), false);
+  assert.equal(estadoVisible('real', true), true);
   assert.equal(estadoVisible('lab', false), false);
+  assert.equal(estadoVisible('real', false), false);
 });
 
-test('línea de instructions: vacía fuera del equipo; sin «estado» en real', () => {
+test('línea de instructions: vacía fuera del equipo; con «estado» también en real', () => {
   assert.equal(lineaEquipo('lab', false), '');
   assert.match(lineaEquipo('lab', true), /«empresa».*nunca se buscan en skills.*«estado»/);
   const real = lineaEquipo('real', true);
-  assert.match(real, /«empresa»/); assert.doesNotMatch(real, /«estado»/);
+  assert.match(real, /«empresa»/); assert.match(real, /«estado»/);
 });
 
 test('todo: liberaciones + versiones del KV + huellas + VERSIONES.md, y cachea 60 s', async () => {

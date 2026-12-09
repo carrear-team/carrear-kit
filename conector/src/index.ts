@@ -252,11 +252,14 @@ async function licencia(env: Env, email: string): Promise<any> {
   const pago = env.PAGO_URL || web + '/empezar';
   // 1) Licencia de pago (Stripe, modo prueba): la escribe la web al confirmar el pago y los avisos de Stripe.
   const l = await licVigente(env as any, email);
-  if (l && l.estado === 'activa' && (!l.hasta || l.hasta >= new Date().toISOString().slice(0, 10)))
+  const regalo = l?.origen === 'regalo';
+  if (l && l.estado === 'activa' && (l.hasta ? l.hasta >= new Date().toISOString().slice(0, 10) : !regalo)) // un regalo sin fecha de fin no vale
     return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: l.origen === 'regalo' ? 'regalo' : 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: l.origen === 'regalo' ? pago : web + '/cuenta' };
   // 2) Licencias de piloto dadas a mano (variable LICENCIAS_ACTIVAS).
   const lista = String(env.LICENCIAS_ACTIVAS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   if (lista.includes(email)) return { estado: 'activa', hasta: finDeMes(), cuenta: email, addons: extras(env, email), origen: 'piloto', upgradeUrl: pago };
+  if (regalo) return { estado: 'inactiva', cuenta: email, origen: 'regalo', enlacePago: pago,
+    mensaje: `Tu licencia regalo de CarrEar terminó${l!.hasta ? ' el ' + l!.hasta : ''}. Para seguir, suscríbete en el enlace con este mismo Gmail (${email}).` };
   return { estado: 'inactiva', cuenta: email, enlacePago: l ? web + '/cuenta' : pago,
     mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : `No encontramos un acceso a CarrEar para ${email}. Si pagaste con otro Gmail, conecta CarrEar en Claude con ese mismo correo (Personalizar › Plugins › ${canal(env) === 'beta' ? 'CarrEar Beta' : 'CarrEar'} › Conectores › CarrEar › Desconectar y volver a conectar). Si aún no tienes acceso, actívalo en el enlace con ${email}.` };
 }

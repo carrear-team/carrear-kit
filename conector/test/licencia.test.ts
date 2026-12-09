@@ -57,3 +57,9 @@ test('licencia regalo: sin Stripe, activa hasta su fecha y nunca llama a Stripe'
   const l = await licVigente(env({ 'lic:r@x.com': { estado: 'activa', addons: ['pro', 'nina', 'marco'], hasta: '2999-01-15', origen: 'regalo', updatedAt: hace(500) } }), 'r@x.com');
   assert.equal(l?.estado, 'activa'); assert.equal(l?.origen, 'regalo'); assert.equal(n(), 0);
 });
+
+test('regalo y luego se suscribe: Stripe sustituye el regalo (origen «suscripcion»)', async () => {
+  const n = stripeDevuelve({ id: 'sub_9', status: 'trialing', customer: 'cus_9', trial_end: ts(30), metadata: { email: 'r@x.com', addons: 'nina' } });
+  const l = await licVigente(env({ 'lic:r@x.com': { estado: 'activa', addons: ['pro', 'nina', 'marco'], hasta: '2020-01-01', origen: 'regalo', subId: 'sub_9', updatedAt: hace(48) } }), 'r@x.com');
+  assert.equal(n(), 1); assert.equal(l?.origen, 'suscripcion'); assert.deepEqual(l?.addons, ['nina']); assert.equal(l?.customerId, 'cus_9');
+});

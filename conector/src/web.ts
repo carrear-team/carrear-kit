@@ -64,6 +64,7 @@ async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
     estado: ACTIVOS.includes(sub.status) ? 'activa' : 'inactiva',
     addons: extrasValidos(sub.metadata?.addons || ''),
     hasta: fecha(fin), subId: sub.id, customerId: typeof sub.customer === 'string' ? sub.customer : sub.customer?.id, stripeStatus: sub.status,
+    origen: 'suscripcion', // si antes tenía licencia regalo, la suscripción la sustituye
   });
 }
 
@@ -271,7 +272,10 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
     const { email, st } = r;
     if (st.para === 'cuenta') {
       const l = await leerLic(env, email);
-      if (!l?.customerId && l?.origen === 'regalo') return html('Mi cuenta', `<h1>Mi cuenta</h1><div class="aviso">${esc(email)} tiene una licencia regalo ${l.estado === 'activa' ? 'activa hasta el ' + esc(l.hasta || '') : 'que ya terminó'}. No hay pagos ni tarjeta que gestionar. Si quieres seguir después, podrás suscribirte desde la página de inicio con este mismo Gmail.</div>`, 200);
+      if (!l?.customerId && l?.origen === 'regalo') {
+        const vigente = l.estado === 'activa' && !!l.hasta && l.hasta >= new Date().toISOString().slice(0, 10);
+        return html('Mi cuenta', `<h1>Mi cuenta</h1><div class="aviso">${esc(email)} tiene una licencia regalo ${vigente ? 'activa hasta el ' + esc(l.hasta) : 'que ya terminó'}. No hay pagos ni tarjeta que gestionar, y no pasa a ser de pago sola (<a href="${base}/condiciones/#regalo">condiciones, 5 bis</a>). Si quieres seguir después, puedes suscribirte en <a href="${base}/">la página de inicio</a> con este mismo Gmail.</div>`, 200);
+      }
       if (!l?.customerId) return Response.redirect(base + '/empezar-simple?e=' + encodeURIComponent(`No encontramos una suscripción para ${email}.`), 302);
       try {
         const s = await stripe(env, 'POST', 'billing_portal/sessions', form({ customer: l.customerId, return_url: base + '/', locale: 'es', configuration: await portalConfig(env, base) }));

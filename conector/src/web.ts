@@ -104,7 +104,8 @@ function igual(a: string, b: string) { if (a.length !== b.length) return false; 
 
 // Portal «Mi cuenta»: se crea por API la primera vez (cancelar, cambiar tarjeta, ver facturas).
 async function portalConfig(env: WebEnv, base: string) {
-  const k = 'stripe:portal:' + String(env.STRIPE_SECRET_KEY || '').slice(0, 16);
+  // v2: titular «My CarrEar» (sin «team»); la clave nueva crea la configuración con el titular nuevo sin tocar la vieja.
+  const k = 'stripe:portal:v2:' + String(env.STRIPE_SECRET_KEY || '').slice(0, 16);
   const id = await env.OAUTH_KV.get(k);
   if (id) return id;
   const c = await stripe(env, 'POST', 'billing_portal/configurations', form({
@@ -155,7 +156,7 @@ function html(title: string, body: string, status = 200, headers?: HeadersInit) 
   h.set('Cache-Control', 'no-store');
   return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="robots" content="noindex"><style>${CSS}</style></head><body><div class="w">
-<div class="top"><div class="logo">My <b>CarrEar</b> team</div><div class="test">Versión de prueba · no se cobra nada</div></div>
+<div class="top"><div class="logo">My <b>CarrEar</b></div><div class="test">Versión de prueba · no se cobra nada</div></div>
 ${body}<footer>My CarrEar by CarrEar Works · versión de prueba privada.</footer></div></body></html>`, { status, headers: h });
 }
 

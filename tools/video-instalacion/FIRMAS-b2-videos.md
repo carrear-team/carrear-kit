@@ -15,3 +15,7 @@ Revisión del 9-dic-2026 sobre `git diff 2e76feb..586c953 -- conector/public/ind
 - `img/team.jpg` no existe en el repo (404 en la pestaña de la película del equipo desde el primer commit de la web).
 - Con la vista de gracias abierta, la barra de idioma queda tapada (z-index 30 frente a 60): el idioma sale de la elección guardada o del navegador. Ya pasaba antes de este cambio.
 - `openFilm` no se llama desde ningún sitio (código muerto, inofensivo).
+
+**Ajustes del CTO tras las firmas (9-dic):**
+- ES: se vuelve a «Gestionar marketplaces», que es la etiqueta que Eric comprobó en pantalla; la del vídeo («Administrar marketplaces») está en LABELS_UNVERIFIED y es el vídeo el que hay que corregir en el próximo render. Regla: una etiqueta comprobada manda sobre una supuesta.
+- `img/team.jpg` (404 desde el primer commit de la web): póster sacado del primer plano de la película del equipo (foto de grupo, 1280 px).

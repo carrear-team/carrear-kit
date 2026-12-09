@@ -201,7 +201,7 @@ function graciasPage(email: string, l: Lic | null, base: string) {
 <p class="ok">${l && l.estado === 'activa' ? '✓ Acceso activo para ' + esc(email) + (l.hasta ? ' · primer cobro el ' + esc(l.hasta) : '') : 'Estamos confirmando tu pago… recarga en unos segundos.'}</p>
 <p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con tu cuenta de Claude; al conectar CarrEar y Google, elige ${esc(email)}.</p>
 <div class="card"><ol class="pasos">
-<li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai: <b>Personalizar › Plugins › Agregar › Agregar mercado › Agregar desde un repositorio</b> y pega:<br>
+<li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai: <b>Configuración › Plugins › Explorar plugins › Agregar › Agregar marketplace</b> y pega:<br>
 <code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego instala <b>«${PLUGIN}»</b>.</li>
 <li><b>Conecta tu acceso.</b><br>En el plug-in, abre <b>Conectores › carrear › Conectar</b>, entra con Google (<b>${esc(email)}</b>) y pulsa <b>Permitir</b>.</li>
 <li><b>Crea tu proyecto.</b><br><b>Proyectos › Nuevo proyecto</b>, llámalo <b>Digital Brain</b> y abre un chat dentro.</li>

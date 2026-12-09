@@ -21,11 +21,11 @@ interface Env {
   STRIPE_WEBHOOK_SECRET?: string;// secreto: whsec_… del aviso /stripe/webhook
   PUBLIC_URL?: string;
   CANAL?: string;                // «real» (clientes), «beta» (cuenta de prueba) o «lab» (cuenta de Eric). Sin la variable: real
-  GITHUB_TOKEN?: string;         // secreto, canales lab y beta: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric). Lab: métodos; lab y beta: «empresa» y «estado» (equipo)
+  GITHUB_TOKEN?: string;         // secreto: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric). Lab: métodos; todos los canales: «empresa» y «estado» (solo equipo)
   FUENTE_REPO?: string;          // «carrear-team/carrear-fuente» por defecto
   FUENTE_RAMA?: string;          // «main» por defecto
-  EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven la herramienta «empresa»
-  ESTADO_TOKEN?: string;         // secreto, canales lab y beta: token con escritura SOLO en el repo privado carrear-estado (lo pone Eric). Herramienta «mejora» (fase 2)
+  EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven «empresa», «estado» y «mejora» (cualquier canal)
+  ESTADO_TOKEN?: string;         // secreto (cualquier canal con equipo): token con escritura SOLO en el repo privado carrear-estado (lo pone Eric). Herramienta «mejora» (fase 2)
   ESTADO_REPO?: string;          // «carrear-team/carrear-estado» por defecto
   DECISORES?: string;            // secreto: correos que pueden «decidir» una mejora (Eric)
 }

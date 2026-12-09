@@ -13,6 +13,7 @@ export interface WebEnv {
 
 export const MARKETPLACE = 'carrear-team/carrear-kit';
 export const PLUGIN = 'carrear';
+const PLUGIN_REAL = PLUGIN;
 
 // Precios aprobados por Eric el 10-nov-2026 (céntimos, €/mes). Primer mes gratis.
 export const PLANES = {
@@ -197,6 +198,7 @@ f.addEventListener('change',upd);upd();})();</script>`;
 
 function graciasPage(email: string, l: Lic | null, base: string) {
   const mcp = base + '/mcp';
+  const PLUGIN = /\/\/beta\./.test(base) ? 'carrear-beta' : PLUGIN_REAL; // en Beta el plugin se llama «carrear-beta»
   return `<h1>¡Bienvenido a tu equipo!</h1>
 <p class="ok">${l && l.estado === 'activa' ? '✓ Acceso activo para ' + esc(email) + (l.hasta ? ' · primer cobro el ' + esc(l.hasta) : '') : 'Estamos confirmando tu pago… recarga en unos segundos.'}</p>
 <p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con la cuenta de ${esc(email)}; al conectar CarrEar y Google, elige ese mismo correo.</p>

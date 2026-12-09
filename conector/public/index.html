@@ -841,7 +841,7 @@ function renderRelay(){document.getElementById("relay").innerHTML=t("relay").map
 const SUBS={"video/hook.mp4":"hook","video/meet-your-team.mp4":"meet-your-team"},SUB_LB={en:"English",es:"Español",fr:"Français"};
 function syncSubs(v){const tt=v.textTracks;if(!tt)return;for(let i=0;i<tt.length;i++)tt[i].mode=tt[i].language===L?"showing":"disabled";}
 function subs(v){if(!v)return;v.querySelectorAll("track").forEach(t=>t.remove());const k=SUBS[(v.getAttribute("src")||"").split("#")[0]];if(!k)return;
-  ["en","es","fr"].forEach(l=>{const t=document.createElement("track");t.kind="subtitles";t.srclang=l;t.label=SUB_LB[l];t.src=`video/subs/${k}.${l}.vtt`;if(l===L)t.default=true;t.addEventListener("load",()=>syncSubs(v),{once:true});v.appendChild(t);});syncSubs(v);v.addEventListener("loadedmetadata",()=>syncSubs(v),{once:true});}
+  ["en","es","fr"].forEach(l=>{const t=document.createElement("track");t.kind="subtitles";t.srclang=l;t.label=SUB_LB[l];t.src=`video/subs/${k}.${l}.vtt`;if(l===L)t.default=true;t.addEventListener("load",()=>syncSubs(v),{once:true});v.appendChild(t);});syncSubs(v);v.addEventListener("loadedmetadata",()=>syncSubs(v),{once:true});if(v.textTracks&&!v._subOne){v._subOne=1;v.textTracks.addEventListener("change",()=>{let n=0;for(const t of v.textTracks)if(t.mode==="showing")n++;if(n>1)syncSubs(v);});}}
 const film=document.getElementById("film"),filmV=document.getElementById("filmV");
 function openFilm(src,at){filmV.src=src;subs(filmV);film.showModal();if(lenis)lenis.stop();filmV.addEventListener("loadedmetadata",()=>{filmV.currentTime=at||0;},{once:true});filmV.play().catch(()=>{});}
 const heroV=document.getElementById("heroV"),heroPlay=document.getElementById("heroPlay");subs(heroV);

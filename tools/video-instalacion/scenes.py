@@ -5,6 +5,8 @@
 # «Agregar marketplace») y el resto supuestas (ver LABELS_UNVERIFIED).
 
 MKT = "carrear-team/carrear-kit"
+# Nombre con el que el plugin aparece en Claude (el «name» de marketplace.json); Beta muestra «carrear-beta» (la página lo dice).
+PLUGIN = "carrear"
 
 L = {
  "en": dict(
@@ -24,7 +26,7 @@ L = {
  "es": dict(
   chip_before="Antes", chip_start="Inicio", chip_tip="Consejo", chip_s1="Paso 1", chip_s2="Paso 2", chip_s3="Paso 3", chip_done="Listo",
   new="Nuevo chat", search="Buscar", projects="Proyectos", artifacts="Artefactos", tasks="Tareas programadas", plugins="Plugins",
-  add="Agregar", import_="Importar un plugin", custom="Agregar un conector personalizado", create="Crear un plugin", addmkt="Agregar marketplace", managemkt="Administrar marketplaces",
+  add="Agregar", import_="Importar un plugin", custom="Agregar un conector personalizado", create="Crear un plugin", addmkt="Agregar marketplace", managemkt="Gestionar marketplaces",
   browse_src="Explorar las fuentes de Anthropic", browse_src_d="Marketplaces de plugins seleccionados por Anthropic y sus socios",
   from_repo="Agregar desde un repositorio", from_repo_d="Sincroniza un marketplace de plugins desde un repositorio de GitHub o una URL de Git",
   url="URL", url_hint="Un owner/repo de GitHub o la URL de un repositorio Git.", cancel="Cancelar", sync="Sincronizar",
@@ -53,7 +55,7 @@ L = {
 
 LABELS_UNVERIFIED = {
  "en": ["browse_src", "from_repo", "sync", "finish", "always", "your_plugins", "from_mkts"],
- "es": ["import_", "custom", "create", "managemkt", "browse_src", "from_repo", "sync", "your_plugins", "from_mkts", "finish", "sync_auto", "check_upd", "always"],
+ "es": ["import_", "custom", "create", "browse_src", "from_repo", "sync", "your_plugins", "from_mkts", "finish", "sync_auto", "check_upd", "always"],
  "fr": ["always"],
 }
 
@@ -68,9 +70,9 @@ T = {
   "s1_menu": ("chip_s1", "Add the CarrEar package", "Press {add} (top right), then {addmkt}."),
   "s1_repo": ("chip_s1", "Add the CarrEar package", "Choose {from_repo}."),
   "s1_url": ("chip_s1", "Paste the address", "Paste carrear-team/carrear-kit (you copied it on the «Thank you» page) and press {sync}."),
-  "s1_install": ("chip_s1", "Install My CarrEar", "In {from_mkts}, open My CarrEar and press {add}."),
+  "s1_install": ("chip_s1", "Install My CarrEar", "In {from_mkts}, open «carrear» and press {add}."),
   "s1_auto": ("chip_s1", "Get updates on their own", "{add} › {managemkt} › ⋯ next to carrear-kit › turn on {sync_auto}."),
-  "s2_finish": ("chip_s2", "Connect CarrEar to your account", "In {plugins}, next to My CarrEar, press {finish}, then {connect}."),
+  "s2_finish": ("chip_s2", "Connect CarrEar to your account", "In {plugins}, next to «carrear», press {finish}, then {connect}."),
   "s2_google": ("chip_s2", "Sign in with your Gmail", "Choose the same Gmail you paid with and press {allow}. CarrEar only sees your address to recognise you."),
   "s2_conn": ("chip_s2", "Connect your Google tools", "In {plugins} › {connectors}: connect Gmail, Google Drive, Google Calendar, Google Docs and Google Sheets."),
   "s2_perm": ("chip_s2", "Google asks to read and send", "That's normal: your team only leaves drafts and never sends anything without your yes."),
@@ -87,9 +89,9 @@ T = {
   "s1_menu": ("chip_s1", "Añade el paquete CarrEar", "Haz clic en {add} (arriba a la derecha) y luego en {addmkt}."),
   "s1_repo": ("chip_s1", "Añade el paquete CarrEar", "Elige {from_repo}."),
   "s1_url": ("chip_s1", "Pega la dirección", "Pega carrear-team/carrear-kit (la copiaste en la página «Gracias») y haz clic en {sync}."),
-  "s1_install": ("chip_s1", "Instala My CarrEar", "En {from_mkts}, abre My CarrEar y haz clic en {add}."),
+  "s1_install": ("chip_s1", "Instala My CarrEar", "En {from_mkts}, abre «carrear» y haz clic en {add}."),
   "s1_auto": ("chip_s1", "Recibe las novedades solas", "{add} › {managemkt} › ⋯ junto a carrear-kit › activa {sync_auto}."),
-  "s2_finish": ("chip_s2", "Conecta CarrEar a tu cuenta", "En {plugins}, junto a My CarrEar, haz clic en {finish} y luego en {connect}."),
+  "s2_finish": ("chip_s2", "Conecta CarrEar a tu cuenta", "En {plugins}, junto a «carrear», haz clic en {finish} y luego en {connect}."),
   "s2_google": ("chip_s2", "Entra con tu Gmail", "Elige el mismo Gmail con el que pagaste y haz clic en {allow}. CarrEar solo ve tu correo para reconocerte."),
   "s2_conn": ("chip_s2", "Conecta tus herramientas de Google", "En {plugins} › {connectors}: conecta Gmail, Google Drive, Google Calendar, Google Docs y Google Sheets."),
   "s2_perm": ("chip_s2", "Google pide permiso para leer y enviar", "Es normal: tu equipo solo deja borradores y nunca envía nada sin tu sí."),
@@ -106,9 +108,9 @@ T = {
   "s1_menu": ("chip_s1", "Ajoutez le paquet CarrEar", "Cliquez sur {add} (en haut à droite), puis {addmkt}."),
   "s1_repo": ("chip_s1", "Ajoutez le paquet CarrEar", "Choisissez {from_repo}."),
   "s1_url": ("chip_s1", "Collez l'adresse", "Collez carrear-team/carrear-kit (copiée sur la page « Merci ») et cliquez sur {sync}."),
-  "s1_install": ("chip_s1", "Installez My CarrEar", "Dans {from_mkts}, ouvrez My CarrEar et cliquez sur {add}."),
+  "s1_install": ("chip_s1", "Installez My CarrEar", "Dans {from_mkts}, ouvrez « carrear » et cliquez sur {add}."),
   "s1_auto": ("chip_s1", "Recevez les nouveautés toutes seules", "{add} › {managemkt} › ⋯ à côté de carrear-kit › activez {sync_auto}."),
-  "s2_finish": ("chip_s2", "Connectez CarrEar à votre compte", "Dans {plugins}, à côté de My CarrEar, cliquez sur {finish}, puis {connect}."),
+  "s2_finish": ("chip_s2", "Connectez CarrEar à votre compte", "Dans {plugins}, à côté de « carrear », cliquez sur {finish}, puis {connect}."),
   "s2_google": ("chip_s2", "Connectez-vous avec votre Gmail", "Choisissez le Gmail avec lequel vous avez payé et cliquez sur {allow}. CarrEar ne voit que votre adresse pour vous reconnaître."),
   "s2_conn": ("chip_s2", "Connectez vos outils Google", "Dans {plugins} › {connectors} : connectez Gmail, Google Drive, Google Agenda, Google Docs et Google Sheets."),
   "s2_perm": ("chip_s2", "Google demande de lire et d'envoyer", "C'est normal : votre équipe ne laisse que des brouillons et n'envoie rien sans votre accord."),

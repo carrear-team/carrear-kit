@@ -1,10 +1,10 @@
 import html, re, sys, os
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(__file__))
-from scenes import L, T, CHECK, ACCESS, INSTALLER_MSG, ORDER, MKT
+from scenes import L, T, CHECK, ACCESS, INSTALLER_MSG, ORDER, MKT, PLUGIN
 
-PUB = "/home/claude/kit/carrear-kit/conector/public"
-OUT = "/home/claude/work/install/frames"
+PUB = os.environ.get("PUB", os.path.abspath(os.path.join(os.path.dirname(__file__), "../../conector/public")))
+OUT = os.environ.get("OUT", "frames")
 e = html.escape
 
 CSS = f"""
@@ -83,7 +83,7 @@ def plugins_page(lab, add_hl=False, installed=False, finish_hl=False, tab=None):
         rows += f'<div class="sec">{e(lab["your_plugins"])}<span style="font:600 22px Inst;color:#4a5378">{e(lab["see_all"])} →</span></div>'
         if installed:
             fb = f'<span class="btn am {"hl left" if finish_hl else ""}" style="font-size:21px;padding:8px 18px">{e(lab["finish"])}</span>'
-            rows += f'<div class="row"><div>My CarrEar<small>{e(lab["connectors_and_skills"])}</small></div>{fb}</div>'
+            rows += f'<div class="row"><div>{PLUGIN}<small>{e(lab["connectors_and_skills"])}</small></div>{fb}</div>'
         rows += f'<div class="row"><div>Gmail<small>Google</small></div><span>⋯</span></div>'
         rows += f'<div class="sec">{e(lab["from_mkts"])}<span style="font:600 22px Inst;color:#4a5378">{e(lab["see_all"])} →</span></div>'
         rows += f'<div class="row" style="color:#737c9f">…</div>'
@@ -114,7 +114,7 @@ def mock(lang, key):
             body = f'<div style="font-size:24px;font-weight:600">{e(lab["url"])}</div><div class="field hl">{e(MKT)}</div><div style="font-size:21px;color:#737c9f">{e(lab["url_hint"])}</div><div style="text-align:right;margin-top:30px"><span class="btn q">{e(lab["cancel"])}</span> <span class="btn hl">{e(lab["sync"])}</span></div>'
         return side(lab, on="plugins") + plugins_page(lab) + f'<div class="dim"></div><div class="dlg"><h3>{e(lab["addmkt"])}</h3>{body}</div>'
     if key == "s1_install":
-        return side(lab, on="plugins") + f'<div class="main"><div style="color:#737c9f;font-size:24px">← {e(lab["plugins"])}</div><div class="h1" style="margin-top:18px">My CarrEar <span style="font-size:22px;color:#737c9f">· carrear-kit</span></div><span class="btn hl" style="position:absolute;right:90px;top:60px">{e(lab["add"])}</span><div style="font-size:26px;color:#4a5378;max-width:1000px">{e(lab["plugin_desc"])}</div><div class="sec">{e(lab["connectors"])}</div><div class="row">carrear<span style="color:#737c9f">mycarrear.com</span></div><div class="sec">{e(lab["skills"])}</div><div class="row">carrear-instalar</div><div class="row">carrear-claire</div></div>'
+        return side(lab, on="plugins") + f'<div class="main"><div style="color:#737c9f;font-size:24px">← {e(lab["plugins"])}</div><div class="h1" style="margin-top:18px">{PLUGIN} <span style="font-size:22px;color:#737c9f">· carrear-kit</span></div><span class="btn hl" style="position:absolute;right:90px;top:60px">{e(lab["add"])}</span><div style="font-size:26px;color:#4a5378;max-width:1000px">{e(lab["plugin_desc"])}</div><div class="sec">{e(lab["connectors"])}</div><div class="row">carrear<span style="color:#737c9f">mycarrear.com</span></div><div class="sec">{e(lab["skills"])}</div><div class="row">carrear-instalar</div><div class="row">carrear-claire</div></div>'
     if key == "s1_auto":
         d = f'<div class="dim"></div><div class="dlg"><h3>{e(lab["managemkt"])}</h3><div class="row"><div>carrear-kit<small>github.com/{e(MKT)}</small></div><span style="font-size:30px">⋯</span></div><div class="menu" style="position:relative;right:auto;top:auto;margin:16px 0 0 auto;width:600px"><div>{e(lab["check_upd"])}</div><div class="hl left" style="display:flex;justify-content:space-between;align-items:center">{e(lab["sync_auto"])} <span class="tog"></span></div></div></div>'
         return side(lab, on="plugins") + plugins_page(lab) + d
@@ -145,7 +145,7 @@ def page(lang, key, idx, total):
 if __name__ == "__main__":
     langs = sys.argv[1:] or ["en", "es", "fr"]
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files"])
+        b = p.chromium.launch(**({"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}), args=["--allow-file-access-from-files"])
         pg = b.new_page(viewport={"width": 1920, "height": 1080})
         for lang in langs:
             os.makedirs(f"{OUT}/{lang}", exist_ok=True)

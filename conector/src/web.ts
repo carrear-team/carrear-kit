@@ -179,7 +179,7 @@ ${filas}
 <input type="hidden" name="extras" id="ex" value="">
 <label class="chk"><input type="checkbox" id="acepto"><span>Acepto las condiciones de uso y la política de privacidad (versión de prueba).</span></label>
 <button class="btn" id="go" disabled>Continuar con Google</button>
-<p class="note" style="margin-top:10px">Paga y conecta CarrEar con tu Gmail (el de tu calendario); tu cuenta de Claude puede usar otro correo.</p></div>
+<p class="note" style="margin-top:10px">Usa un solo Gmail para todo: el de tu calendario y el de tu Claude. Así tu equipo te reconoce al instalarlo.</p></div>
 </form>
 <p class="note">¿Ya eres cliente? <a href="/cuenta">Mi cuenta</a></p>
 <script>(function(){var f=document.getElementById('f'),go=document.getElementById('go'),ac=document.getElementById('acepto');
@@ -199,7 +199,7 @@ function graciasPage(email: string, l: Lic | null, base: string) {
   const mcp = base + '/mcp';
   return `<h1>¡Bienvenido a tu equipo!</h1>
 <p class="ok">${l && l.estado === 'activa' ? '✓ Acceso activo para ' + esc(email) + (l.hasta ? ' · primer cobro el ' + esc(l.hasta) : '') : 'Estamos confirmando tu pago… recarga en unos segundos.'}</p>
-<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con tu cuenta de Claude; al conectar CarrEar y Google, elige ${esc(email)}.</p>
+<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con la cuenta de ${esc(email)}; al conectar CarrEar y Google, elige ese mismo correo.</p>
 <div class="card"><ol class="pasos">
 <li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai: <b>Configuración › Plugins › Explorar plugins › Agregar › Agregar marketplace</b> y pega:<br>
 <code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego instala <b>«${PLUGIN}»</b>.</li>

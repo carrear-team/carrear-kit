@@ -40,7 +40,7 @@ const SOLO_LAB = ['nina-business', 'marco-works']; // B2B: solo canal lab hasta 
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
 const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(email || '').toLowerCase());
-// «estado» (fase 1, solo lectura): solo equipo y solo canales beta y lab; en real no existe (estado.ts).
+// «estado» (fase 1, solo lectura) y «mejora»: solo el equipo (EQUIPO), en cualquier canal (estado.ts).
 const veEstado = (env: Env, email: string) => estadoVisible(canal(env), esEquipo(env, email));
 // Herramientas visibles para esta cuenta en este canal.
 function herramientasPara(env: Env, email: string) {
@@ -164,10 +164,10 @@ const TOOLS = [
   { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo o reglas). Es la única vía para cargar estos agentes: nunca los busques en skills. Carga primero «reglas» y luego el del agente; síguelo en este chat. Con «paso» devuelve solo la sección cuyo título lo contiene. El estado de la empresa (liberaciones, versiones) se lee con «estado».',
     inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: EMPRESA }, paso: { type: 'string', description: 'Opcional: parte del título de una sección.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (canales beta y lab), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main) y del KV. «que»: liberaciones (foto de las liberaciones abiertas), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
+  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main) y del KV. «que»: liberaciones (foto de las liberaciones abiertas), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
     inputSchema: { type: 'object', properties: { que: { type: 'string', enum: QUE, description: 'Opcional: liberaciones, versiones o todo (por defecto).' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (canales beta y lab): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
+  { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (cualquier canal): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
     inputSchema: { type: 'object', properties: { accion: { type: 'string', enum: ACCIONES }, id: { type: 'string', description: 'Id de la mejora (p. ej. m-20261209-firmas). En «pedir» es opcional.' }, titulo: { type: 'string' }, texto: { type: 'string', description: 'Texto del pedido, comentario, nota de firma o evidencia (máx. 1500; sin datos sensibles).' }, agente: { type: 'string', description: 'Agente con el que actúas (CTO, Arquitecto, Personas, Leo…). Obligatorio en «firmar».' }, ok: { type: 'boolean', description: 'Solo «firmar»: true = firma, false = no firma.' }, decision: { type: 'string', enum: DECISIONES }, estado: { type: 'string', description: 'Solo «listar»: filtra por estado (abierta, aprobada, en construcción, hecha…).' } }, required: ['accion'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: 'pagina', title: 'Código de mi página CarrEar', description: 'Entrega el código de la página CarrEar del usuario, por partes, solo si el acceso está activo. Lo llama la propia página al abrirse; no hace falta llamarla desde un chat.',
@@ -319,9 +319,8 @@ const apiHandler = {
           }
         }
         else if (name === 'estado') {
-          // Solo lectura. En real no existe (no aparece en tools/list y aquí se rechaza igual que una herramienta desconocida).
+          // Solo lectura. Solo para el equipo; a quien no lo es no le aparece en tools/list.
           if (!veEstado(env, props.email)) {
-            if (canal(env) === 'real') return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);
             out = { error: 'Esta herramienta es solo para el equipo de CarrEar.' };
           } else {
             const lic = await licencia(env, props.email);
@@ -334,9 +333,8 @@ const apiHandler = {
           }
         }
         else if (name === 'mejora') {
-          // Fase 2 (escritura con autor y candado). Misma visibilidad que «estado»: equipo, canales beta y lab.
+          // Fase 2 (escritura con autor y candado). Misma visibilidad que «estado»: solo el equipo.
           if (!veEstado(env, props.email)) {
-            if (canal(env) === 'real') return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);
             out = { error: 'Esta herramienta es solo para el equipo de CarrEar.' };
           } else {
             const lic = await licencia(env, props.email);

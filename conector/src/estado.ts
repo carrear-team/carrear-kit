@@ -78,5 +78,5 @@ export const estadoVisible = (canal: string, equipo: boolean) => equipo && (cana
 export function lineaEquipo(canal: string, equipo: boolean): string {
   if (!equipo) return '';
   return ' Equipo de CarrEar: los agentes de empresa (CTO, Arquitecto, Versiones, PMO, Finanzas, Comercial, Secretario General, DPO, Personas, Registro, Mejoras, Pruebas, Revisión) se cargan con la herramienta «empresa» (primero agente «reglas», luego el pedido); nunca se buscan en skills.' +
-    (estadoVisible(canal, equipo) ? ' El estado de la empresa (liberaciones abiertas, versiones beta/real, huellas de los agentes) se lee con la herramienta «estado» antes de contestar estatus.' : '');
+    (estadoVisible(canal, equipo) ? ' El estado de la empresa (liberaciones abiertas, versiones beta/real, huellas de los agentes) se lee con la herramienta «estado» antes de contestar estatus. Las mejoras se piden, comentan, firman y trabajan con «mejora»: antes de construir algo, tómala con accion «tomar»; si la tiene otra cuenta, no la toques.' : '');
 }

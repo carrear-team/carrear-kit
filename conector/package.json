@@ -1,6 +1,6 @@
 {
   "name": "carrear-conector",
-  "version": "0.7.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Conector de licencia de CarrEar (prueba T2): entrar con Google + MCP con hola y licencia.",
   "scripts": {

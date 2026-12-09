@@ -15,19 +15,19 @@ const MARKETPLACE = 'carrear-kit';
 
 // Rutas de pantalla para sincronizar la marketplace, por idioma (fuentes comprobadas el 8-dic-2026):
 // - fr: comprobada por Eric en su pantalla.
-// - en: «Customize › Plugins › Add › Add marketplace» (support.claude.com/en/articles/13837440) y «Check for updates» /
-//   «Sync automatically» (claude.com/docs/plugins/overview). POR CONFIRMAR: el paso entre «Plugins» y «Check for updates».
-// - es: «Personalizar › Plugins › Agregar › Agregar mercado» (support.claude.com/es/articles/13837440): la app en español dice
-//   «mercado», no «marketplace». POR CONFIRMAR: el paso para gestionar los mercados y la etiqueta del botón de sincronizar.
-// No se fusiona hasta que es y en estén comprobadas con captura (Eric, 8-dic-2026).
+// - en: etiquetas de la doc oficial (support.claude.com/en/articles/13837440 y claude.com/docs/plugins/overview), POR CONFIRMAR en pantalla.
+// - es: comprobado por Eric el 9-dic en la app de escritorio: «Configuración › Plugins › Explorar plugins» abre «Plugins» con el botón
+//   «Agregar» (menú: … · Agregar marketplace). Dice «marketplace», no «mercado», y no existe «Personalizar». POR CONFIRMAR: qué hay en
+//   el «⋯» de un marketplace ya añadido (sincronizar); de momento se nombra el marketplace sin inventar el botón.
+// Eric (9-dic): en queda «por confirmar» sin bloquear el PR; es se cierra con lo que se vea en la cuenta de prueba.
 export const RUTA_SINCRONIZAR: Record<string, string> = {
   fr: `+ Ajouter › Gérer les marketplaces › ${MARKETPLACE} › Synchroniser`,
-  es: `Personalizar › Plugins › Agregar › Gestionar mercados › ${MARKETPLACE} › Sincronizar`,
+  es: `Configuración › Plugins › Explorar plugins › marketplace ${MARKETPLACE} › «⋯» › sincronizar`,
   en: `Customize › Plugins › Add › Manage marketplaces › ${MARKETPLACE} › Check for updates`,
 };
 
 const TEXTO: Record<string, (nombre: string, ruta: string) => string> = {
-  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. Si ves la opción de sincronizar automáticamente ese mercado, actívala y no tendrás que repetirlo.`,
+  es: (n, r) => `Tu equipo ${n} tiene una versión nueva. Para ponerla al día (2 min): ${r}. Si ves la opción de sincronizar automáticamente ese marketplace, actívala y no tendrás que repetirlo.`,
   fr: (n, r) => `Ton équipe ${n} a une nouvelle version. Pour la mettre à jour (2 min) : ${r}. Si tu vois l'option de synchronisation automatique, active-la et tu n'auras plus à le refaire.`,
   en: (n, r) => `Your ${n} team has a new version. To update it (2 min): ${r}. If you see the option to sync automatically, turn it on so you don't have to do this again.`,
 };

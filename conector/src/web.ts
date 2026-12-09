@@ -77,8 +77,10 @@ export async function licVigente(env: WebEnv, email: string): Promise<Lic | null
   if (!vieja && !vencida) return l;
   try {
     const sub = await stripe(env, 'GET', 'subscriptions/' + encodeURIComponent(l.subId));
+    const deSub = String(sub?.metadata?.email || '').toLowerCase();
+    if (deSub && deSub !== email.toLowerCase()) return l; // nunca dar a un correo la licencia de otro
     return (await desdeSuscripcion(env, sub, email)) || l;
-  } catch { return l; }
+  } catch { return guardarLic(env, email, {}); } // se reintenta en 6 h; mientras, manda la fecha guardada
 }
 
 // ---------- Stripe ----------

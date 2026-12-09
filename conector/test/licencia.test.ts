@@ -45,3 +45,9 @@ test('sin licencia o sin suscripción: no llama a Stripe', async () => {
   const l = await licVigente(env({ 'lic:c@x.com': { estado: 'activa', addons: [], hasta: '', updatedAt: hace(99) } }), 'c@x.com');
   assert.equal(l?.estado, 'activa'); assert.equal(n(), 0);
 });
+
+test('la suscripción es de otro correo → no se toca', async () => {
+  stripeDevuelve({ id: 'sub_1', status: 'canceled', customer: 'cus_1', current_period_end: ts(-1), metadata: { email: 'otro@x.com' } });
+  const l = await licVigente(env({ 'lic:a@x.com': { estado: 'activa', addons: [], hasta: '2999-01-01', subId: 'sub_1', updatedAt: hace(10) } }), 'a@x.com');
+  assert.equal(l?.estado, 'activa');
+});

@@ -258,7 +258,7 @@ async function licencia(env: Env, email: string): Promise<any> {
   const lista = String(env.LICENCIAS_ACTIVAS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   if (lista.includes(email)) return { estado: 'activa', hasta: finDeMes(), cuenta: email, addons: extras(env, email), origen: 'piloto', upgradeUrl: pago };
   return { estado: 'inactiva', cuenta: email, enlacePago: l ? web + '/cuenta' : pago,
-    mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : 'Tu acceso a CarrEar no está activo. Actívalo en el enlace y vuelve a intentarlo.' };
+    mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : `No encontramos un acceso a CarrEar para ${email}. Si pagaste con otro Gmail, conecta CarrEar en Claude con ese mismo correo (Personalizar › Plugins › CarrEar › Conectores › CarrEar › Desconectar y volver a conectar). Si aún no tienes acceso, actívalo en el enlace con ${email}.` };
 }
 
 const rpc = (id: any, result: any) => Response.json({ jsonrpc: '2.0', id, result });

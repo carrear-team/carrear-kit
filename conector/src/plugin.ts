@@ -17,14 +17,15 @@ const MARKETPLACE = 'carrear-kit';
 // - fr: comprobada por el CTO supervisor en claude.ai web (cuenta de prueba): Plug-ins › «De vos marketplaces» › Tout afficher › Ajouter ›
 //   Gérer les marketplaces › tarjeta carrear-kit («Synchronisé», commit) › «⋯» › «Rechercher des mises à jour»; ahí está también el
 //   interruptor «Synchroniser automatiquement» («Se resynchronise lors des modifications sur GitHub»).
-// - es: comprobado por Eric en la app de escritorio hasta «Agregar» (Configuración › Plugins › Explorar plugins › Agregar); «Gestionar
-//   marketplaces» solo aparece con un marketplace propio añadido. POR CONFIRMAR: las etiquetas «Buscar actualizaciones» y
-//   «Sincronizar automáticamente».
-// - en: etiquetas de la doc oficial (claude.com/docs/plugins/overview), POR CONFIRMAR en pantalla; no bloquea (Eric, 9-dic).
+// - es: comprobada por Eric en la app de escritorio (Configuración › Plugins › Explorar plugins › Agregar › Agregar marketplace;
+//   «Gestionar marketplaces» aparece con un marketplace propio); opciones de la tarjeta: «Buscar actualizaciones» y
+//   «Sincronizar automáticamente» (Eric, 9-dic).
+// - en: comprobada por Eric (Settings › Plugins › Browse plugins › Add › Add marketplace); opciones de la tarjeta según la doc
+//   oficial, con el mismo patrón que en francés: «Check for updates» y «Sync automatically» (Eric, 9-dic).
 export const RUTA_SINCRONIZAR: Record<string, string> = {
   fr: `Plug-ins › De vos marketplaces › Tout afficher › Ajouter › Gérer les marketplaces › ${MARKETPLACE} › ⋯ › Rechercher des mises à jour`,
   es: `Configuración › Plugins › Explorar plugins › Agregar › Gestionar marketplaces › ${MARKETPLACE} › ⋯ › Buscar actualizaciones`,
-  en: `Customize › Plugins › Add › Manage marketplaces › ${MARKETPLACE} › ⋯ › Check for updates`,
+  en: `Settings › Plugins › Browse plugins › Add › Manage marketplaces › ${MARKETPLACE} › ⋯ › Check for updates`,
 };
 
 const TEXTO: Record<string, (nombre: string, ruta: string) => string> = {

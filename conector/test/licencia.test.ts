@@ -51,3 +51,9 @@ test('la suscripción es de otro correo → no se toca', async () => {
   const l = await licVigente(env({ 'lic:a@x.com': { estado: 'activa', addons: [], hasta: '2999-01-01', subId: 'sub_1', updatedAt: hace(10) } }), 'a@x.com');
   assert.equal(l?.estado, 'activa');
 });
+
+test('licencia regalo: sin Stripe, activa hasta su fecha y nunca llama a Stripe', async () => {
+  const n = stripeDevuelve({});
+  const l = await licVigente(env({ 'lic:r@x.com': { estado: 'activa', addons: ['pro', 'nina', 'marco'], hasta: '2999-01-15', origen: 'regalo', updatedAt: hace(500) } }), 'r@x.com');
+  assert.equal(l?.estado, 'activa'); assert.equal(l?.origen, 'regalo'); assert.equal(n(), 0);
+});

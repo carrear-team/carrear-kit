@@ -7,6 +7,7 @@ import { webRoute, licVigente } from './web';
 import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
+import { estadoPlugin } from './plugin';
 import { mejora, ACCIONES, DECISIONES } from './compartido';
 
 interface Env {
@@ -32,7 +33,7 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
 const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador']; // «instalador» = método del Instalador, versionado como los agentes (1.1) // «reglas» = reglas comunes de clientes (comun/carrear-reglas), p-0331
@@ -150,8 +151,8 @@ const defaultHandler = {
 const TOOLS = [
   { name: 'hola', title: 'Hola CarrEar', description: 'Comprueba la conexión con CarrEar y devuelve con qué cuenta estás conectado.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar. Las skills del plugin pasan «plugin» con su nombre y versión: si el plugin está viejo, la respuesta trae «plugin.aviso» con los pasos para ponerlo al día.',
+    inputSchema: { type: 'object', properties: { plugin: { type: 'object', description: 'Opcional, lo pasan las skills del plugin CarrEar: su nombre y su versión.', properties: { nombre: { type: 'string' }, version: { type: 'string' } }, additionalProperties: false } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) o, con agente «reglas», las reglas comunes que toda tarea carga primero, en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
     inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -252,11 +253,14 @@ async function licencia(env: Env, email: string): Promise<any> {
   const pago = env.PAGO_URL || web + '/empezar';
   // 1) Licencia de pago (Stripe, modo prueba): la escribe la web al confirmar el pago y los avisos de Stripe.
   const l = await licVigente(env as any, email);
-  if (l && l.estado === 'activa' && (!l.hasta || l.hasta >= new Date().toISOString().slice(0, 10)))
-    return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: web + '/cuenta' };
+  const regalo = l?.origen === 'regalo';
+  if (l && l.estado === 'activa' && (l.hasta ? l.hasta >= new Date().toISOString().slice(0, 10) : !regalo)) // un regalo sin fecha de fin no vale
+    return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: l.origen === 'regalo' ? 'regalo' : 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: l.origen === 'regalo' ? pago : web + '/cuenta' };
   // 2) Licencias de piloto dadas a mano (variable LICENCIAS_ACTIVAS).
   const lista = String(env.LICENCIAS_ACTIVAS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   if (lista.includes(email)) return { estado: 'activa', hasta: finDeMes(), cuenta: email, addons: extras(env, email), origen: 'piloto', upgradeUrl: pago };
+  if (regalo) return { estado: 'inactiva', cuenta: email, origen: 'regalo', enlacePago: pago,
+    mensaje: `Tu licencia regalo de CarrEar terminó${l!.hasta ? ' el ' + l!.hasta : ''}. Para seguir, suscríbete en el enlace con este mismo Gmail (${email}).` };
   return { estado: 'inactiva', cuenta: email, enlacePago: l ? web + '/cuenta' : pago,
     mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : `No encontramos un acceso a CarrEar para ${email}. Si pagaste con otro Gmail, conecta CarrEar en Claude con ese mismo correo (Plugins › ${canal(env) === 'beta' ? 'carrear-beta' : 'carrear'} › Conectores › carrear › Desconectar y volver a conectar). Si aún no tienes acceso, actívalo en el enlace con ${email}.` };
 }
@@ -289,6 +293,8 @@ const apiHandler = {
         else if (name === 'licencia') {
           out = await licencia(env, props.email);
           if (out.estado === 'activa') out.version = esLab(env) ? { instalada: 'lab', canal: 'lab', nota: 'Canal lab: siempre lo último de GitHub; sin versiones ni actualizaciones.' } : await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
+          const pl = estadoPlugin(params?.arguments?.plugin); // nota 8: aviso si el plugin está viejo (también con licencia inactiva: no cuesta nada)
+          if (pl) out.plugin = pl;
         }
         else if (name === 'cambios' || name === 'fijar_version') {
           const lic = await licencia(env, props.email);

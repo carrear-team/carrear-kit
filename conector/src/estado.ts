@@ -1,8 +1,8 @@
 // CarrEar · herramienta «estado» (fase 1 del estado compartido, Eric 8-dic-2026). SOLO LECTURA.
 // Lee de carrear-fuente (main) con el GITHUB_TOKEN de solo lectura del Worker: estado/liberaciones.md, un resumen de
 // salida/huellas.json y, si existe, VERSIONES.md; más la versión publicada en beta y real (KV, reusa versiones.ts).
-// Solo para correos del EQUIPO y solo en los canales beta y lab (el control de acceso lo hace index.ts).
-// Caché de 60 s en el KV (clave «estado:cache:<que>»). Nunca escribe en GitHub.
+// Solo para correos del EQUIPO, en cualquier canal (lab, beta y real; 9-dic-2026: depende solo de EQUIPO). El control de acceso lo hace index.ts.
+// Caché de 60 s en el KV (clave «estado:cache:<canal>:<que>»: lab, beta y real comparten el KV). Nunca escribe en GitHub.
 import { leerPublicada } from './versiones.ts'; // con extensión: así lo importan también las pruebas de node
 
 export interface EstadoEnv {
@@ -43,7 +43,7 @@ function lineaVersion(canal: string, pub: any): string {
 export async function leerEstado(env: EstadoEnv, args: any, canal: string, version: string, f: typeof fetch = fetch, now = new Date()): Promise<{ texto?: string; error?: string }> {
   const que = String(args?.que || 'todo').toLowerCase();
   if (!QUE.includes(que)) return { error: `«que» desconocido: ${que}. Usa liberaciones, versiones o todo.` };
-  const clave = 'estado:cache:' + que;
+  const clave = `estado:cache:${canal}:${que}`;
   try {
     const c = (await env.OAUTH_KV.get(clave, 'json')) as any;
     if (c && c.texto && Date.parse(c.at) + CACHE_S * 1000 > now.getTime()) return { texto: c.texto };
@@ -71,8 +71,8 @@ export async function leerEstado(env: EstadoEnv, args: any, canal: string, versi
   return { texto };
 }
 
-// Visibilidad: solo equipo y solo canales beta y lab.
-export const estadoVisible = (canal: string, equipo: boolean) => equipo && (canal === 'beta' || canal === 'lab');
+// Visibilidad: solo el equipo (EQUIPO), en cualquier canal. El canal ya no cuenta (homologación Beta/Real, 9-dic-2026).
+export const estadoVisible = (_canal: string, equipo: boolean) => equipo;
 
 // Línea que «initialize» añade a las instructions cuando conecta alguien del EQUIPO ('' para el resto).
 export function lineaEquipo(canal: string, equipo: boolean): string {

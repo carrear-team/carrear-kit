@@ -19,7 +19,7 @@ Cada cambio en `main` (carpeta `conector/`) se despliega solo en los tres worker
 
 Variables y secretos (GOOGLE_*, LICENCIAS_ACTIVAS, EQUIPO, GITHUB_TOKEN) viven en el panel de Cloudflare, nunca en el repo. Sin `EQUIPO`, nadie ve la herramienta «empresa».
 
-Herramientas solo para el equipo (correos en `EQUIPO`): «empresa» (agentes de empresa en vivo desde carrear-fuente, todos los canales) y «estado» (0.7.0, solo lectura, canales beta y lab: liberaciones, versiones beta/real y huellas; caché 60 s en el KV). Ambas leen con `GITHUB_TOKEN` (solo lectura), que debe estar en el worker de cada canal donde se usen. Pruebas: `cd conector && npm test`.
+Herramientas solo para el equipo (correos en `EQUIPO`): «empresa» (agentes de empresa en vivo desde carrear-fuente, todos los canales) «estado» (0.7.0, solo lectura: liberaciones, versiones beta/real y huellas; caché 60 s en el KV por canal) y «mejora» (registro compartido en carrear-estado), las tres en todos los canales desde el 9-dic. «empresa» y «estado» leen con `GITHUB_TOKEN` (solo lectura) y «mejora» escribe con `ESTADO_TOKEN` (solo carrear-estado; «decidir» solo para `DECISORES`): deben estar en el worker de cada canal donde se usen. Pruebas: `cd conector && npm test`.
 
 ## Licencias regalo (amigos y familia, piloto)
 Acceso gratuito por invitación, sin Stripe (decisión del frente Onboarding, 9-dic-2026). **Solo las da Eric**, con wrangler desde su Mac; nadie más escribe en el KV.

@@ -20,18 +20,19 @@ function gh(files: Record<string, string | null>, log: string[] = []) {
 }
 const NOW = new Date('2026-12-08T15:00:00Z');
 
-test('visibilidad: solo equipo y solo beta/lab', () => {
+test('visibilidad: solo el equipo, en cualquier canal', () => {
   assert.equal(estadoVisible('lab', true), true);
   assert.equal(estadoVisible('beta', true), true);
-  assert.equal(estadoVisible('real', true), false);
+  assert.equal(estadoVisible('real', true), true);
   assert.equal(estadoVisible('lab', false), false);
+  assert.equal(estadoVisible('real', false), false);
 });
 
-test('línea de instructions: vacía fuera del equipo; sin «estado» en real', () => {
+test('línea de instructions: vacía fuera del equipo; con «estado» también en real', () => {
   assert.equal(lineaEquipo('lab', false), '');
   assert.match(lineaEquipo('lab', true), /«empresa».*nunca se buscan en skills.*«estado»/);
   const real = lineaEquipo('real', true);
-  assert.match(real, /«empresa»/); assert.doesNotMatch(real, /«estado»/);
+  assert.match(real, /«empresa»/); assert.match(real, /«estado»/);
 });
 
 test('todo: liberaciones + versiones del KV + huellas + VERSIONES.md, y cachea 60 s', async () => {
@@ -46,10 +47,14 @@ test('todo: liberaciones + versiones del KV + huellas + VERSIONES.md, y cachea 6
   assert.match(r.texto!, /\| claire \| `bbbbbbbbbbbb` \|/);
   assert.match(r.texto!, /## VERSIONES\.md/);
   assert.ok(log.every((u) => /carrear-team\/carrear-fuente\/contents\/.+\?ref=main$/.test(u)));
-  assert.equal(K.ttl.get('estado:cache:todo'), CACHE_S);
+  assert.equal(K.ttl.get('estado:cache:lab:todo'), CACHE_S);
   // segunda llamada dentro de 60 s: no toca GitHub
   const r2 = await leerEstado({ OAUTH_KV: K, GITHUB_TOKEN: 't' }, { que: 'todo' }, 'lab', '0.7.0', (async () => { throw new Error('no debe llamar'); }) as any, new Date(NOW.getTime() + 30000));
   assert.equal(r2.texto, r.texto);
+  // otro canal (el KV es compartido): no reusa la caché de lab
+  const log3: string[] = [];
+  const r3 = await leerEstado({ OAUTH_KV: K, GITHUB_TOKEN: 't' }, { que: 'todo' }, 'real', '0.7.0', gh({ 'estado/liberaciones.md': LIB, 'salida/huellas.json': HU, 'VERSIONES.md': VER }, log3), new Date(NOW.getTime() + 30000));
+  assert.ok(log3.length > 0); assert.match(r3.texto!, /canal real/);
 });
 
 test('liberaciones: solo lee ese archivo; sin VERSIONES.md no falla', async () => {
@@ -61,7 +66,7 @@ test('liberaciones: solo lee ese archivo; sin VERSIONES.md no falla', async () =
 });
 
 test('caché caducada vuelve a GitHub; sin token: error claro; «que» inválido', async () => {
-  const K = kv({ 'estado:cache:liberaciones': { at: '2026-12-08T14:00:00Z', texto: 'viejo' } });
+  const K = kv({ 'estado:cache:lab:liberaciones': { at: '2026-12-08T14:00:00Z', texto: 'viejo' } });
   const r = await leerEstado({ OAUTH_KV: K, GITHUB_TOKEN: 't' }, { que: 'liberaciones' }, 'lab', '0.7.0', gh({ 'estado/liberaciones.md': LIB }), NOW);
   assert.match(r.texto!, /Liberaciones abiertas/);
   const s = await leerEstado({ OAUTH_KV: kv() }, {}, 'lab', '0.7.0', (async () => { throw new Error('no'); }) as any, NOW);

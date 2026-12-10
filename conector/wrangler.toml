@@ -4,6 +4,8 @@ compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 # Las variables (GOOGLE_CLIENT_ID, PUBLIC_URL, PAGO_URL, LICENCIAS_ACTIVAS) y el secreto GOOGLE_CLIENT_SECRET
 # se ponen en Cloudflare › Worker › Settings › Variables. keep_vars evita que un despliegue las borre.
+# Equipo (cualquier canal, también real): EQUIPO, GITHUB_TOKEN (solo lectura de carrear-fuente: «empresa» y «estado»),
+# ESTADO_TOKEN (solo carrear-estado: «mejora») y DECISORES. Sin ellos, esas herramientas responden que falta el token.
 keep_vars = true
 
 [[kv_namespaces]]

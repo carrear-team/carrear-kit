@@ -4,6 +4,7 @@
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
+import { correosDelDia } from './correo';
 import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
@@ -365,5 +366,10 @@ export default {
       providers.set(base, provider);
     }
     return provider.fetch(req, env, ctx);
+  },
+  // Cron diario (wrangler.toml, Real y Beta): correos de bienvenida de los regalos y avisos de fin de acceso gratis.
+  async scheduled(_ev: any, env: Env & { PUBLIC_URL: string }, ctx: ExecutionContext) {
+    const base = String(env.PUBLIC_URL || 'https://mycarrear.com').replace(/\/$/, '');
+    ctx.waitUntil(correosDelDia(env as any, base).then((r) => console.log('correos del día', JSON.stringify(r))));
   },
 };

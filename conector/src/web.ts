@@ -9,6 +9,9 @@ export interface WebEnv {
   STRIPE_SECRET_KEY?: string;      // secreto, clave de PRUEBA (sk_test_… o rk_test_…)
   STRIPE_WEBHOOK_SECRET?: string;  // secreto, whsec_… del punto de aviso /stripe/webhook
   PUBLIC_URL?: string;
+  CANAL?: string;                  // «real» (sin variable), «beta» o «lab»: cada canal guarda sus licencias aparte (10-dic-2026)
+  BIRD_API_KEY?: string;           // secreto: clave de Bird para los correos (bk_eu1_… / bk_us1_…); sin ella no se manda correo
+  MAIL_FROM?: string;              // remitente; por defecto «My CarrEar <hello@carrearworks.com>»
 }
 
 export const MARKETPLACE = 'carrear-team/carrear-kit';
@@ -41,24 +44,38 @@ function lineas(extras: string[]) {
   return l.map((x) => ({ k: x.k, ...PLANES[x.k] }));
 }
 
+import { correoUnaVez } from './correo.ts'; // con extensión: así lo importan también las pruebas de node
+
 // ---------- Licencias en el KV («lic:<correo>») ----------
 // origen «regalo» (9-dic-2026): licencia gratuita de amigos y familia, sin Stripe; la escribe solo Eric en el KV con fecha de fin («hasta»).
-export type Lic = { estado: 'activa' | 'inactiva'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; updatedAt: string };
+export type Lic = { estado: 'activa' | 'inactiva'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; modo?: 'prueba' | 'real'; lang?: string; canal?: string; updatedAt: string };
+
+// Licencias por canal (10-dic-2026). Real usa «lic:<correo>» (las de siempre, y los regalos); Beta «lic:beta:<correo>», Lab «lic:lab:<correo>».
+// Una compra hecha en Beta (tarjeta de prueba 4242) ya no vale en Real. Beta y Lab leen además la de Real (solo lectura),
+// para que un regalo o una suscripción de Real del equipo también sirva al probar; nunca al revés.
+export function canalDe(env: { CANAL?: string }) { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; }
+export function claveLic(env: { CANAL?: string }, email: string) { const c = canalDe(env); return 'lic:' + (c === 'real' ? '' : c + ':') + email.toLowerCase(); }
+function claveSub(env: { CANAL?: string }, subId: string) { const c = canalDe(env); return 'sub:' + (c === 'real' ? '' : c + ':') + subId; }
 export async function leerLic(env: WebEnv, email: string): Promise<Lic | null> {
-  return (await env.OAUTH_KV.get('lic:' + email.toLowerCase(), 'json')) as Lic | null;
+  const propia = (await env.OAUTH_KV.get(claveLic(env, email), 'json')) as Lic | null;
+  if (propia || canalDe(env) === 'real') return propia;
+  const deReal = (await env.OAUTH_KV.get('lic:' + email.toLowerCase(), 'json')) as Lic | null;
+  return deReal ? { ...deReal, canal: 'real' } : null; // marcada: no se reescribe en el canal de Real
 }
 async function guardarLic(env: WebEnv, email: string, l: Partial<Lic>) {
-  const prev = (await leerLic(env, email)) || ({} as any);
+  const k = claveLic(env, email);
+  const prev = ((await env.OAUTH_KV.get(k, 'json')) as any) || ({} as any);
   const nue = { ...prev, ...l, updatedAt: new Date().toISOString() };
-  await env.OAUTH_KV.put('lic:' + email.toLowerCase(), JSON.stringify(nue));
-  if (nue.subId) await env.OAUTH_KV.put('sub:' + nue.subId, email.toLowerCase());
+  delete (nue as any).canal;
+  await env.OAUTH_KV.put(k, JSON.stringify(nue));
+  if (nue.subId) await env.OAUTH_KV.put(claveSub(env, nue.subId), email.toLowerCase());
   return nue as Lic;
 }
 const ACTIVOS = ['trialing', 'active', 'past_due'];
 function fecha(ts?: number | null) { return ts ? new Date(ts * 1000).toISOString().slice(0, 10) : ''; }
 
 async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
-  const email = String(sub?.metadata?.email || emailHint || (await env.OAUTH_KV.get('sub:' + sub.id)) || '').toLowerCase();
+  const email = String(sub?.metadata?.email || emailHint || (await env.OAUTH_KV.get(claveSub(env, sub.id))) || '').toLowerCase();
   if (!email) return null;
   const fin = sub.current_period_end || sub.items?.data?.[0]?.current_period_end || sub.trial_end;
   return guardarLic(env, email, {
@@ -66,6 +83,8 @@ async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
     addons: extrasValidos(sub.metadata?.addons || ''),
     hasta: fecha(fin), subId: sub.id, customerId: typeof sub.customer === 'string' ? sub.customer : sub.customer?.id, stripeStatus: sub.status,
     origen: 'suscripcion', // si antes tenía licencia regalo, la suscripción la sustituye
+    modo: sub.livemode ? 'real' : 'prueba', // una suscripción de prueba (4242) nunca pasa sola a cobro real
+    ...(sub.metadata?.lang ? { lang: String(sub.metadata.lang).slice(0, 2) } : {}),
   });
 }
 
@@ -74,7 +93,8 @@ async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
 const REFRESCO_MS = 6 * 3600 * 1000;
 export async function licVigente(env: WebEnv, email: string): Promise<Lic | null> {
   const l = await leerLic(env, email);
-  if (!l || !l.subId || !esPrueba(env)) return l;
+  if (!l || !l.subId || !esPrueba(env) || l.canal === 'real') return l; // en modo real, una suscripción de prueba no se consulta en Stripe
+  if (l.modo === 'real') return l;
   const vieja = !l.updatedAt || Date.now() - Date.parse(l.updatedAt) > REFRESCO_MS;
   const vencida = !!l.hasta && l.hasta < new Date().toISOString().slice(0, 10);
   if (!vieja && !vencida) return l;
@@ -286,7 +306,9 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       } catch (e: any) { return html('Mi cuenta', `<h1>Mi cuenta</h1><div class="aviso">No se pudo abrir tu cuenta: ${esc(e.message)}</div>`, 502); }
     }
     const prev = await leerLic(env, email);
-    if (prev?.estado === 'activa' && prev.subId) {
+    const regaloVigente = canalDe(env) === 'real' && prev?.origen === 'regalo' // solo Real (Eric, 10-dic): en Beta el equipo compra con 4242 sin problema
+      && prev.estado === 'activa' && !!prev.hasta && prev.hasta >= new Date().toISOString().slice(0, 10);
+    if ((prev?.estado === 'activa' && prev.subId) || regaloVigente) { // con suscripción o con regalo vigente no se pasa por Stripe: directo a la bienvenida
       const g = crypto.randomUUID();
       await env.OAUTH_KV.put('gr:' + g, email, { expirationTtl: 900 });
       return Response.redirect(base + '/gracias?g=' + g, 302);
@@ -296,7 +318,7 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       mode: 'subscription', customer_email: email, client_reference_id: email,
       success_url: base + '/gracias?session_id={CHECKOUT_SESSION_ID}', cancel_url: base + '/#c7', locale: ['es', 'fr', 'en'].includes(st.lang) ? st.lang : 'auto',
       'subscription_data[trial_period_days]': DIAS_GRATIS,
-      'subscription_data[metadata][email]': email, 'subscription_data[metadata][addons]': extras.join(','),
+      'subscription_data[metadata][email]': email, 'subscription_data[metadata][addons]': extras.join(','), 'subscription_data[metadata][lang]': st.lang || 'es',
       'metadata[email]': email, 'metadata[addons]': extras.join(','), 'metadata[meta]': st.meta || '', 'metadata[claude]': st.claude || '',
       payment_method_collection: 'always', billing_address_collection: 'auto',
     };
@@ -324,6 +346,7 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
         const s = await stripe(env, 'GET', `checkout/sessions/${encodeURIComponent(sid)}?expand[]=subscription`);
         email = String(s.metadata?.email || s.customer_details?.email || s.customer_email || '').toLowerCase();
         if (s.status === 'complete' && s.subscription && typeof s.subscription === 'object') l = await desdeSuscripcion(env, s.subscription, email);
+        if (l && l.estado === 'activa') await correoUnaVez(env, 'bienvenida', email, l, base); // por si el aviso de Stripe llega tarde (una sola vez)
       } catch (e: any) { return html('Gracias', `<h1>Casi listo</h1><div class="aviso">No pudimos confirmar el pago todavía: ${esc(e.message)}. Recarga en unos segundos.</div>`, 502); }
     } else if (url.searchParams.get('g')) {
       email = String((await env.OAUTH_KV.get('gr:' + url.searchParams.get('g'))) || '');
@@ -355,7 +378,8 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
     const o = ev.data?.object;
     if (ev.type === 'checkout.session.completed' && o?.subscription) {
       const sub = await stripe(env, 'GET', 'subscriptions/' + encodeURIComponent(typeof o.subscription === 'string' ? o.subscription : o.subscription.id));
-      await desdeSuscripcion(env, sub, o.metadata?.email || o.customer_details?.email);
+      const lic = await desdeSuscripcion(env, sub, o.metadata?.email || o.customer_details?.email);
+      if (lic && lic.estado === 'activa') await correoUnaVez(env, 'bienvenida', String(sub?.metadata?.email || o.metadata?.email || o.customer_details?.email || ''), lic, String(env.PUBLIC_URL || new URL(req.url).origin).replace(/\/$/, ''));
     } else if (ev.type?.startsWith('customer.subscription.')) {
       await desdeSuscripcion(env, o);
     }

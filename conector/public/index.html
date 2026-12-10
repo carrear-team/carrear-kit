@@ -830,7 +830,7 @@ document.getElementById("tSteps").innerHTML=canalSteps(j("steps")).map((s,i)=>`<
 let thxEmail="";
 function openThanks(email){thxEmail=email||"";renderThanks(thxEmail);thanks.hidden=false;document.documentElement.style.overflow="hidden";if(lenis)lenis.stop();thanks.scrollTop=0;}
 document.getElementById("tBack").addEventListener("click",()=>{thanks.hidden=true;document.documentElement.style.overflow="";document.getElementById("tVid").pause();if(lenis)lenis.start();});
-function fromHash(){const h=location.hash||"";if(!h.startsWith("#gracias"))return;const p=new URLSearchParams(h.replace(/^#gracias&?/,"").replace(/^\?/,""));openThanks(p.get("email")||"");}
+function fromHash(){const h=location.hash||"";if(!h.startsWith("#gracias"))return;const p=new URLSearchParams(h.replace(/^#gracias&?/,"").replace(/^\?/,""));const hl=p.get("lang");if(hl&&T[hl]&&hl!==L){L=hl;try{localStorage.setItem("mct-lang",L)}catch(e){}apply();}openThanks(p.get("email")||"");}
 
 /* ch7 */
 function renderFaq(){document.getElementById("faq").innerHTML=t("faq").map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("");}

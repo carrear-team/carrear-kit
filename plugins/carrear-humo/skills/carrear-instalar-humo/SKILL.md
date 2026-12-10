@@ -20,7 +20,7 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
 
 ## Paso 0 — Tu acceso a CarrEar
 - Busca la herramienta `licencia` del conector CarrEar (si está diferida, cárgala) y llámala.
-- Si no existe el conector: «Paso 0: KO — falta la conexión CarrEar. Ve a Personalizar › Plugins › CarrEar › Conectores › carrear › Conectar y vuelve a escribir "Instala CarrEar"». Para.
+- Si no existe el conector: «Paso 0: KO — falta la conexión CarrEar. Ve a Plugins › carrear › Conectores › carrear › Conectar y vuelve a escribir "Instala CarrEar"». Para.
 - Si `estado` no es `activa`: enseña su `mensaje` y su `enlacePago` y para. No sigas con ningún paso.
 - Si es `activa`: «Paso 0: OK — acceso activo hasta <hasta>». Guarda `addons` (lista; vacía = solo Membresía) y `upgradeUrl` de la respuesta: van a la configuración en los pasos 5 y 5c.
 
@@ -31,8 +31,8 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
 
 ## Paso 2 — Comprobar Google Drive y pedir el nombre
 - Busca las herramientas del conector Google Drive (por ejemplo `search_files` y `create_file`). Si están diferidas, cárgalas.
-- Si no hay conector de Drive: «Paso 2: KO — falta el conector Google Drive. Actívalo en Ajustes › Conectores y vuelve a escribir "Instala CarrEar"». Para.
-- Busca también las herramientas del conector Google Docs (las que editan un doc, por ejemplo `update_doc`). Si no está: «Paso 2: KO — falta el conector Google Docs (sirve para que tu equipo apunte cosas en tus documentos). Actívalo en Personalizar › Conectores › Google Docs › Conectar y vuelve a escribir "Instala CarrEar"». Para.
+- Si no hay conector de Drive: «Paso 2: KO — falta el conector Google Drive. Actívalo en Plugins › Conectores y vuelve a escribir "Instala CarrEar"». Para.
+- Busca también las herramientas del conector Google Docs (las que editan un doc, por ejemplo `update_doc`). Si no está: «Paso 2: KO — falta el conector Google Docs (sirve para que tu equipo apunte cosas en tus documentos). Actívalo en Plugins › Conectores › Google Docs › Conectar y vuelve a escribir "Instala CarrEar"». Para.
 - Pregunta en un solo mensaje: «¿Cómo te llamas (solo tu nombre de pila) y en qué ciudad vives? El nombre es para tu carpeta; la ciudad, para que tu equipo te agende a tu hora». Guarda `{nombre}` y `{ciudad}`.
 - Con la ciudad, pon su zona horaria IANA (París → `Europe/Paris`, Madrid → `Europe/Madrid`, Ciudad de México → `America/Mexico_City`…) como `{timezone}`. Nunca la adivines por el navegador ni por el idioma. Si la ciudad es ambigua o no la reconoces, pregunta el país; si sigue sin estar clara, confírmala con un sí/no («¿Tu hora es la de <zona>?»).
 
@@ -68,7 +68,7 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
 - Guarda su id: es `configDocId`. Enseña el enlace al doc.
 
 ## Paso 5b — Tu página CarrEar (completa)
-- Antes de publicar, comprueba que Google Sheets está conectado (la página lo usa para tus personas y alertas). Si no: «Conecta Google Sheets en Ajustes › Conectores y dime "hecho"» y espera.
+- Antes de publicar, comprueba que Google Sheets está conectado (la página lo usa para tus personas y alertas). Si no: «Conecta Google Sheets en Plugins › Conectores y dime "hecho"» y espera.
 - Si la herramienta de publicar no acepta la ruta de la carpeta de la skill, no la copies con un comando (pide permisos de más): lee `carrear.html` con tu herramienta de lectura y escríbelo tal cual, sin cambiar nada, con tu herramienta de crear archivos en tu carpeta de trabajo; publica esa copia.
 - Publica `carrear.html` (carpeta de esta skill) como artefacto nuevo, **exactamente como está, sin cambiar ni una letra y sin archivos adicionales** (nada en `files`: el código de la página lo descarga ella misma del conector CarrEar al abrirse, solo con licencia activa). Capacidades:
   `{"db": {}, "sample": {}, "mcp": {"servers": [{"server": "carrear", "tools": ["licencia", "pagina"]}, {"server": "Gmail", "tools": ["search_threads", "get_thread", "label_thread", "unlabel_thread", "trash_thread", "mark_thread_spam", "create_draft"]}, {"server": "Google Calendar", "tools": ["list_events", "create_event", "update_event", "get_event", "delete_event", "respond_to_event"]}, {"server": "Google Drive", "tools": ["search_files", "read_file_content", "download_file_content", "create_file", "update_file"]}, {"server": "Google Sheets", "tools": ["get_values", "update_values", "append_values"]}]}}`

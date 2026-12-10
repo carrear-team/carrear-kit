@@ -20,7 +20,7 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
 
 ## Paso 0 — Tu acceso a CarrEar
 - Busca la herramienta `licencia` del conector CarrEar (si está diferida, cárgala) y llámala.
-- Si no existe el conector: «Paso 0: KO — falta la conexión CarrEar. Ve a Personalizar › Plugins › CarrEar › Conectores › carrear › Conectar y vuelve a escribir "Instala CarrEar"». Para.
+- Si no existe el conector: «Paso 0: KO — falta la conexión CarrEar. Ve a Plugins › carrear › Conectores › carrear › Conectar y vuelve a escribir "Instala CarrEar"». Para.
 - Si `estado` no es `activa`: enseña su `mensaje` y su `enlacePago` y para. No sigas con ningún paso.
 - Si es `activa`: «Paso 0: OK — acceso activo hasta <hasta>». Guarda `addons` (lista; vacía = solo Membresía) y `upgradeUrl` de la respuesta: van a la configuración en los pasos 5 y 5c.
 
@@ -32,7 +32,7 @@ Si la bitácora aún no existe o no se puede escribir, sigue y dilo en el chat.
 ## Paso 2 — Comprobar Google Drive y pedir el nombre
 - Busca las herramientas del conector Google Drive (por ejemplo `search_files` y `create_file`). Si están diferidas, cárgalas.
 - Si no hay conector de Drive: «Paso 2: KO — falta el conector Google Drive. Actívalo en Ajustes › Conectores y vuelve a escribir "Instala CarrEar"». Para.
-- Busca también las herramientas del conector Google Docs (las que editan un doc, por ejemplo `update_doc`). Si no está: «Paso 2: KO — falta el conector Google Docs (sirve para que tu equipo apunte cosas en tus documentos). Actívalo en Personalizar › Conectores › Google Docs › Conectar y vuelve a escribir "Instala CarrEar"». Para.
+- Busca también las herramientas del conector Google Docs (las que editan un doc, por ejemplo `update_doc`). Si no está: «Paso 2: KO — falta el conector Google Docs (sirve para que tu equipo apunte cosas en tus documentos). Actívalo en Plugins › Conectores › Google Docs › Conectar y vuelve a escribir "Instala CarrEar"». Para.
 - Pregunta en un solo mensaje: «¿Cómo te llamas (solo tu nombre de pila) y en qué ciudad vives? El nombre es para tu carpeta; la ciudad, para que tu equipo te agende a tu hora». Guarda `{nombre}` y `{ciudad}`.
 - Con la ciudad, pon su zona horaria IANA (París → `Europe/Paris`, Madrid → `Europe/Madrid`, Ciudad de México → `America/Mexico_City`…) como `{timezone}`. Nunca la adivines por el navegador ni por el idioma. Si la ciudad es ambigua o no la reconoces, pregunta el país; si sigue sin estar clara, confírmala con un sí/no («¿Tu hora es la de <zona>?»).
 

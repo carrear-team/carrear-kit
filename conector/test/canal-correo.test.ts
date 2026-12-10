@@ -64,3 +64,15 @@ test('sin BIRD_API_KEY no se manda nada', async () => {
   const r = await correoUnaVez({ OAUTH_KV: kv() } as any, 'bienvenida', 'a@x.com', { estado: 'activa', addons: [], hasta: en(5), updatedAt: ahora } as any, 'https://mycarrear.com');
   assert.equal(r.ok, false);
 });
+
+test('suscripción de prueba (4242) en periodo gratis: sin aviso de «primer cobro»; con modo real, sí', async () => {
+  const enviados: any[] = [];
+  (globalThis as any).fetch = async (_u: string, o: any) => { enviados.push(JSON.parse(o.body)); return new Response('{}', { status: 202 }); };
+  const k = kv({
+    'lic:t@x.com': { estado: 'activa', addons: [], hasta: en(7), origen: 'suscripcion', stripeStatus: 'trialing', updatedAt: ahora },
+    'lic:v@x.com': { estado: 'activa', addons: [], hasta: en(7), origen: 'suscripcion', stripeStatus: 'trialing', modo: 'real', updatedAt: ahora },
+  });
+  await correosDelDia({ OAUTH_KV: k, BIRD_API_KEY: 'bk_eu1_x' } as any, 'https://mycarrear.com', hoy);
+  assert.deepEqual(enviados.map((e) => e.to[0]), ['v@x.com']);
+  assert.ok(![...k.m.keys()].some((x) => x.includes('@')&&x.startsWith('mail:')), 'la marca no guarda el correo en claro');
+});

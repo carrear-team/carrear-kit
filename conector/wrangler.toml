@@ -8,9 +8,9 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 # ESTADO_TOKEN (solo carrear-estado: «mejora») y DECISORES. Sin ellos, esas herramientas responden que falta el token.
 keep_vars = true
 
-# Correos automáticos (10-dic-2026): una corrida al día, 8:07 UTC. Secreto BIRD_API_KEY en cada Worker; sin él no sale nada.
+# Correos automáticos (10-dic-2026): una corrida al día, 8:37 UTC (9:37 en París, dentro de la ventana 9:30–21:30). Secreto BIRD_API_KEY en cada Worker; sin él no sale nada.
 [triggers]
-crons = ["7 8 * * *"]
+crons = ["37 8 * * *"]
 
 [[kv_namespaces]]
 binding = "OAUTH_KV"
@@ -34,7 +34,7 @@ vars = { CANAL = "beta" }
 keep_vars = true
 
 [env.beta.triggers]
-crons = ["7 8 * * *"]
+crons = ["37 8 * * *"]
 
 [[env.beta.kv_namespaces]]
 binding = "OAUTH_KV"

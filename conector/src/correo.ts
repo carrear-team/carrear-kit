@@ -1,12 +1,16 @@
 // Correos automáticos de CarrEar (10-dic-2026, Eric): bienvenida al comprar o al recibir un regalo, aviso 7 días antes del fin
 // y aviso el día en que termina el acceso gratis. Salen de hello@carrearworks.com con Bird (POST /v1/email/messages).
-// Sin BIRD_API_KEY no se manda nada (el Worker sigue igual). Cada correo se manda una sola vez: marca «mail:<tipo>:<canal>:<correo>[:<fecha>]».
+// Sin BIRD_API_KEY no se manda nada (el Worker sigue igual). Cada correo se manda una sola vez: marca «mail:<tipo>:<canal>:<huella del correo>[:<fecha>]» (400 días).
 // Solo correo transaccional del contrato (RGPD art. 6.1.b): nada de marketing.
 import { canalDe, claveLic, MARKETPLACE, PLUGIN, type Lic, type WebEnv } from './web.ts';
 
 type Tipo = 'bienvenida' | 'aviso7' | 'fin';
 const hoy = () => new Date().toISOString().slice(0, 10);
 const masDias = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+async function huella(email: string) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.toLowerCase()));
+  return [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function fechaLarga(d: string, lang: string) {
@@ -17,9 +21,9 @@ const T: Record<string, any> = {
   es: {
     bienvenida: { asunto: 'Bienvenido a My CarrEar: así instalas tu equipo', titulo: '¡Bienvenido a tu equipo!' },
     aviso7: { asunto: 'Tu acceso gratis a My CarrEar termina en 7 días' },
-    fin: { asunto: 'Tu acceso gratis a My CarrEar terminó hoy' },
-    acceso: (h: string, regalo: boolean) => regalo ? `Tu acceso gratis está activo hasta el ${h}.` : `Tu mes gratis está activo hasta el ${h}; ese día es el primer cobro.`,
-    intro: 'Te toma unos 10 minutos, en tu ordenador, en claude.ai, con la misma cuenta de Google de este correo.',
+    fin: { asunto: 'Tu acceso gratis a My CarrEar termina hoy' },
+    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Tu acceso gratis está activo hasta el ${h}. Como entraste en la prueba, mantienes 12 meses el precio de hoy (desde 2,90 €/mes) si decides seguir.` : real ? `Tu mes gratis está activo hasta el ${h}; ese día es el primer cobro.` : `Tu mes gratis está activo hasta el ${h}.`,
+    intro: 'Te toma unos 10 minutos, en tu computadora, en claude.ai, con la misma cuenta de Google de este correo.',
     pasos: (p: string) => [
       `<b>Añade CarrEar a tu Claude.</b> En la barra izquierda: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio. Pega <code>${MARKETPLACE}</code>, haz clic en Sincronizar y luego, en «De tus marketplaces», abre «${p}» y haz clic en Agregar.`,
       `<b>Conecta tu acceso.</b> En Plugins, junto a «${p}»: Terminar la configuración › Conectar, entra con Google con este mismo correo y haz clic en Permitir.`,
@@ -28,17 +32,17 @@ const T: Record<string, any> = {
     ],
     boton: 'Ver los pasos con imágenes',
     aviso7txt: (h: string, regalo: boolean) => regalo
-      ? `Tu acceso gratis a My CarrEar termina el ${h}. Para seguir con tu equipo, suscríbete con este mismo Gmail; como entraste en la prueba, mantienes el precio actual 12 meses. Tus datos se quedan donde están, en tu Drive y tu Claude.`
+      ? `Tu acceso gratis a My CarrEar termina el ${h}. Para seguir con tu equipo, suscríbete con este mismo Gmail; como entraste en la prueba, mantienes 12 meses el precio de hoy (desde 2,90 €/mes). Tus datos se quedan donde están, en tu Drive y tu Claude.`
       : `Tu mes gratis termina el ${h}; ese día se hace el primer cobro de tu suscripción. Si quieres cambiar de plan o cancelar, puedes hacerlo antes en Mi cuenta.`,
-    fintxt: 'Tu acceso gratis a My CarrEar terminó hoy. Para seguir con tu equipo, suscríbete con este mismo Gmail; como entraste en la prueba, mantienes el precio actual 12 meses. Tus datos no se pierden.',
+    fintxt: 'Tu acceso gratis a My CarrEar termina hoy. Para seguir con tu equipo, suscríbete con este mismo Gmail; como entraste en la prueba, mantienes 12 meses el precio de hoy (desde 2,90 €/mes). Tus datos no se pierden.',
     seguir: 'Seguir con My CarrEar', cuenta: 'Mi cuenta',
-    pie: 'Este correo te llega porque tienes un acceso a My CarrEar. ¿Dudas? Responde a este correo.',
+    pie: 'Este correo te llega porque tienes acceso a My CarrEar. ¿Dudas? Responde a este correo.',
   },
   fr: {
     bienvenida: { asunto: 'Bienvenue sur My CarrEar : installez votre équipe', titulo: 'Bienvenue dans votre équipe !' },
     aviso7: { asunto: 'Votre accès gratuit à My CarrEar se termine dans 7 jours' },
-    fin: { asunto: 'Votre accès gratuit à My CarrEar s’est terminé aujourd’hui' },
-    acceso: (h: string, regalo: boolean) => regalo ? `Votre accès gratuit est actif jusqu’au ${h}.` : `Votre mois gratuit est actif jusqu’au ${h} ; ce jour-là a lieu le premier prélèvement.`,
+    fin: { asunto: 'Votre accès gratuit à My CarrEar se termine aujourd’hui' },
+    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Votre accès gratuit est actif jusqu’au ${h}. Comme vous avez participé à l’essai, vous gardez pendant 12 mois le prix d’aujourd’hui (à partir de 2,90 €/mois) si vous continuez.` : real ? `Votre mois gratuit est actif jusqu’au ${h} ; ce jour-là a lieu le premier prélèvement.` : `Votre mois gratuit est actif jusqu’au ${h}.`,
     intro: 'Comptez environ 10 minutes, sur votre ordinateur, sur claude.ai, avec le même compte Google que cet e-mail.',
     pasos: (p: string) => [
       `<b>Ajoutez CarrEar à Claude.</b> Dans la barre de gauche : Plug-ins › Ajouter › Ajouter une marketplace › Depuis un dépôt. Collez <code>${MARKETPLACE}</code>, cliquez sur Synchroniser puis, dans vos marketplaces, ouvrez « ${p} » et cliquez sur Ajouter.`,
@@ -48,17 +52,17 @@ const T: Record<string, any> = {
     ],
     boton: 'Voir les étapes en images',
     aviso7txt: (h: string, regalo: boolean) => regalo
-      ? `Votre accès gratuit à My CarrEar se termine le ${h}. Pour garder votre équipe, abonnez-vous avec ce même Gmail ; comme vous avez participé à l’essai, vous gardez le prix actuel pendant 12 mois. Vos données restent dans votre Drive et votre Claude.`
+      ? `Votre accès gratuit à My CarrEar se termine le ${h}. Pour garder votre équipe, abonnez-vous avec ce même Gmail ; comme vous avez participé à l’essai, vous gardez pendant 12 mois le prix d’aujourd’hui (à partir de 2,90 €/mois). Vos données restent dans votre Drive et votre Claude.`
       : `Votre mois gratuit se termine le ${h} ; ce jour-là a lieu le premier prélèvement. Pour changer d’offre ou résilier, rendez-vous avant dans Mon compte.`,
-    fintxt: 'Votre accès gratuit à My CarrEar s’est terminé aujourd’hui. Pour garder votre équipe, abonnez-vous avec ce même Gmail ; vous gardez le prix actuel pendant 12 mois. Vos données ne sont pas perdues.',
+    fintxt: 'Votre accès gratuit à My CarrEar se termine aujourd’hui. Pour garder votre équipe, abonnez-vous avec ce même Gmail ; comme vous avez participé à l’essai, vous gardez pendant 12 mois le prix d’aujourd’hui (à partir de 2,90 €/mois). Vos données ne sont pas perdues.',
     seguir: 'Continuer avec My CarrEar', cuenta: 'Mon compte',
     pie: 'Vous recevez cet e-mail car vous avez un accès à My CarrEar. Une question ? Répondez à cet e-mail.',
   },
   en: {
     bienvenida: { asunto: 'Welcome to My CarrEar: set up your team', titulo: 'Welcome to your team!' },
     aviso7: { asunto: 'Your free access to My CarrEar ends in 7 days' },
-    fin: { asunto: 'Your free access to My CarrEar ended today' },
-    acceso: (h: string, regalo: boolean) => regalo ? `Your free access is active until ${h}.` : `Your free month is active until ${h}; your first payment is on that day.`,
+    fin: { asunto: 'Your free access to My CarrEar ends today' },
+    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Your free access is active until ${h}. As an early tester, you keep today’s price (from €2.90/month) for 12 months if you continue.` : real ? `Your free month is active until ${h}; your first payment is on that day.` : `Your free month is active until ${h}.`,
     intro: 'It takes about 10 minutes, on your computer, at claude.ai, with the same Google account as this email.',
     pasos: (p: string) => [
       `<b>Add CarrEar to Claude.</b> In the left bar: Plugins › Add › Add marketplace › Add from a repository. Paste <code>${MARKETPLACE}</code>, click Sync, then under your marketplaces open “${p}” and click Add.`,
@@ -68,9 +72,9 @@ const T: Record<string, any> = {
     ],
     boton: 'See the steps with pictures',
     aviso7txt: (h: string, regalo: boolean) => regalo
-      ? `Your free access to My CarrEar ends on ${h}. To keep your team, subscribe with this same Gmail; as an early tester you keep today’s price for 12 months. Your data stays where it is, in your Drive and your Claude.`
+      ? `Your free access to My CarrEar ends on ${h}. To keep your team, subscribe with this same Gmail; as an early tester you keep today’s price (from €2.90/month) for 12 months. Your data stays where it is, in your Drive and your Claude.`
       : `Your free month ends on ${h}; your first payment is on that day. To change plan or cancel, go to My account before then.`,
-    fintxt: 'Your free access to My CarrEar ended today. To keep your team, subscribe with this same Gmail; you keep today’s price for 12 months. Your data is not lost.',
+    fintxt: 'Your free access to My CarrEar ends today. To keep your team, subscribe with this same Gmail; as an early tester you keep today’s price (from €2.90/month) for 12 months. Your data is not lost.',
     seguir: 'Continue with My CarrEar', cuenta: 'My account',
     pie: 'You get this email because you have access to My CarrEar. Questions? Just reply.',
   },
@@ -95,7 +99,7 @@ export function armarCorreo(tipo: Tipo, l: Lic, base: string) {
   if (tipo === 'bienvenida') {
     const pasos = t.pasos(plugin).map((x: string) => `<li style="margin:0 0 12px">${x}</li>`).join('');
     const html = marco(`<h1 style="font-size:22px;margin:0 0 10px">${esc(t.bienvenida.titulo)}</h1>
-<p>${esc(t.acceso(h, regalo))}</p><p style="color:#555">${esc(t.intro)}</p>
+<p>${esc(t.acceso(h, regalo, l.modo === 'real'))}</p><p style="color:#555">${esc(t.intro)}</p>
 <ol style="padding-left:20px">${pasos}</ol>${boton(base + '/#gracias', t.boton)}`, t.pie);
     return { asunto: t.bienvenida.asunto, html };
   }
@@ -122,7 +126,7 @@ async function enviar(env: WebEnv, para: string, asunto: string, html: string, i
 export async function correoUnaVez(env: WebEnv, tipo: Tipo, email: string, l: Lic, base: string) {
   try {
     if (canalDe(env) === 'lab' || !l || !email) return { ok: false, motivo: 'no aplica' };
-    const marca = `mail:${tipo}:${canalDe(env)}:${email.toLowerCase()}` + (tipo === 'bienvenida' ? '' : ':' + l.hasta);
+    const marca = `mail:${tipo}:${canalDe(env)}:${await huella(email)}` + (tipo === 'bienvenida' ? '' : ':' + l.hasta); // huella, no el correo en claro (DPO)
     if (await env.OAUTH_KV.get(marca)) return { ok: false, motivo: 'ya enviado' };
     const { asunto, html } = armarCorreo(tipo, l, base);
     const r = await enviar(env, email, asunto, html, `${tipo}/${marca}`);
@@ -146,7 +150,8 @@ export async function correosDelDia(env: WebEnv, base: string, ahora = hoy()) {
       const l = (await env.OAUTH_KV.get(k.name, 'json')) as Lic | null;
       if (!l || !l.hasta) continue;
       revisadas++;
-      const gratis = l.origen === 'regalo' || l.stripeStatus === 'trialing';
+      // Aviso de suscripción solo si habrá cobro de verdad (modo real); las de prueba (4242) no cobran nada.
+      const gratis = l.origen === 'regalo' || (l.stripeStatus === 'trialing' && l.modo === 'real');
       if (l.estado === 'activa' && l.origen === 'regalo' && l.hasta >= ahora) {
         const r = await correoUnaVez(env, 'bienvenida', email, l, base); if (r.ok) enviados++;
       }

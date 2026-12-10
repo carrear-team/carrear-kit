@@ -16,7 +16,7 @@ export const PLUGIN = 'carrear';
 
 // Precios aprobados por Eric el 10-nov-2026 (céntimos, €/mes). Primer mes gratis.
 export const PLANES = {
-  base: { nombre: 'Membresía My CarrEar team', desc: 'Tu Coach (Helena), tu marca (Maya) y tu página CarrEar', cts: 290 },
+  base: { nombre: 'Membresía My CarrEar', desc: 'Tu Coach (Helena), tu marca (Maya) y tu página CarrEar', cts: 290 },
   pro: { nombre: 'Día a día Pro', desc: 'Claire (tu jefa de gabinete) y Leo (tu agenda) cada día', cts: 290 },
   nina: { nombre: 'Nina · tu Hunter', desc: 'Vacantes con match, bolsas de empleo y headhunters', cts: 500 },
   marco: { nombre: 'Marco · tu Dealmaker', desc: 'Decisores, entrevistas y cierre de oferta', cts: 500 },
@@ -106,11 +106,12 @@ function igual(a: string, b: string) { if (a.length !== b.length) return false; 
 
 // Portal «Mi cuenta»: se crea por API la primera vez (cancelar, cambiar tarjeta, ver facturas).
 async function portalConfig(env: WebEnv, base: string) {
-  const k = 'stripe:portal:' + String(env.STRIPE_SECRET_KEY || '').slice(0, 16);
+  // v2: titular «My CarrEar» (sin «team»); la clave nueva crea la configuración con el titular nuevo sin tocar la vieja.
+  const k = 'stripe:portal:v2:' + String(env.STRIPE_SECRET_KEY || '').slice(0, 16);
   const id = await env.OAUTH_KV.get(k);
   if (id) return id;
   const c = await stripe(env, 'POST', 'billing_portal/configurations', form({
-    'business_profile[headline]': 'My CarrEar team · tu suscripción',
+    'business_profile[headline]': 'My CarrEar · tu suscripción',
     'default_return_url': base + '/',
     'features[invoice_history][enabled]': 'true',
     'features[payment_method_update][enabled]': 'true',
@@ -157,8 +158,8 @@ function html(title: string, body: string, status = 200, headers?: HeadersInit) 
   h.set('Cache-Control', 'no-store');
   return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="robots" content="noindex"><style>${CSS}</style></head><body><div class="w">
-<div class="top"><div class="logo">My <b>CarrEar</b> team</div><div class="test">Versión de prueba · no se cobra nada</div></div>
-${body}<footer>My CarrEar team by CarrEar Works · versión de prueba privada.</footer></div></body></html>`, { status, headers: h });
+<div class="top"><div class="logo">My <b>CarrEar</b></div><div class="test">Versión de prueba · no se cobra nada</div></div>
+${body}<footer>My CarrEar by CarrEar Works · versión de prueba privada.</footer></div></body></html>`, { status, headers: h });
 }
 
 function empezarPage(err = '') {
@@ -170,7 +171,7 @@ ${err ? `<div class="aviso">${esc(err)}</div>` : ''}
 <div class="card"><h2>1 · ¿Qué quieres lograr primero?</h2>
 <div class="opts">${[['trabajo', 'Encontrar trabajo'], ['crecer', 'Crecer en mi puesto'], ['dia', 'Ordenar mi día'], ['marca', 'Mi marca personal']].map(([v, t], i) => `<label class="opt"><input type="radio" name="meta" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
 <div class="card"><h2>2 · ¿Qué plan de Claude tienes?</h2>
-<p class="note">My CarrEar team funciona dentro de tu Claude, con tu cuenta. Claude se paga aparte, a Anthropic.</p>
+<p class="note">My CarrEar funciona dentro de tu Claude, con tu cuenta. Claude se paga aparte, a Anthropic.</p>
 <div class="opts">${[['no', 'No tengo'], ['free', 'Gratis'], ['pro', 'Pro'], ['max', 'Max']].map(([v, t]) => `<label class="opt"><input type="radio" name="claude" value="${v}"${v === 'pro' ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>
 <div class="aviso" id="cl"></div></div>
 <div class="card"><h2>3 · Tu equipo</h2>
@@ -257,10 +258,10 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
 
   // La web de verdad (sitio B2C del CCO) se sirve como archivos estáticos en «/». /empezar queda como atajo a sus precios.
   if (p === '/empezar') return Response.redirect(base + '/#c7', 302);
-  if (p === '/empezar-simple') return html('My CarrEar team · Empezar', empezarPage(url.searchParams.get('e') || ''));
+  if (p === '/empezar-simple') return html('My CarrEar · Empezar', empezarPage(url.searchParams.get('e') || ''));
 
   if (p === '/web/entrar') {
-    if (!esPrueba(env)) return html('My CarrEar team', '<h1>Casi listo</h1><div class="aviso">El pago de prueba aún no está activado. Vuelve en un rato.</div>', 503);
+    if (!esPrueba(env)) return html('My CarrEar', '<h1>Casi listo</h1><div class="aviso">El pago de prueba aún no está activado. Vuelve en un rato.</div>', 503);
     const ex = url.searchParams.get('modules') ?? url.searchParams.get('extras') ?? '';
     return googleLogin(env, url.origin, { para: 'pagar', extras: extrasValidos(ex).join(','), meta: String(url.searchParams.get('profile') || url.searchParams.get('meta') || '').slice(0, 40), claude: String(url.searchParams.get('lane') || url.searchParams.get('claude') || '').slice(0, 40), lang: String(url.searchParams.get('lang') || 'es').slice(0, 2) } as any);
   }
@@ -333,7 +334,7 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       const masked = m ? m[1].charAt(0) + '…@' + m[2] : '';
       return Response.redirect(base + '/#gracias&email=' + encodeURIComponent(masked), 302);
     }
-    return html('My CarrEar team · Bienvenido', graciasPage(email, l, base));
+    return html('My CarrEar · Bienvenido', graciasPage(email, l, base));
   }
 
   if (p === '/stripe/webhook' && req.method === 'POST') {

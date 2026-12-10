@@ -306,7 +306,8 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       } catch (e: any) { return html('Mi cuenta', `<h1>Mi cuenta</h1><div class="aviso">No se pudo abrir tu cuenta: ${esc(e.message)}</div>`, 502); }
     }
     const prev = await leerLic(env, email);
-    const regaloVigente = prev?.origen === 'regalo' && prev.estado === 'activa' && !!prev.hasta && prev.hasta >= new Date().toISOString().slice(0, 10);
+    const regaloVigente = canalDe(env) === 'real' && prev?.origen === 'regalo' // solo Real (Eric, 10-dic): en Beta el equipo compra con 4242 sin problema
+      && prev.estado === 'activa' && !!prev.hasta && prev.hasta >= new Date().toISOString().slice(0, 10);
     if ((prev?.estado === 'activa' && prev.subId) || regaloVigente) { // con suscripción o con regalo vigente no se pasa por Stripe: directo a la bienvenida
       const g = crypto.randomUUID();
       await env.OAUTH_KV.put('gr:' + g, email, { expirationTtl: 900 });

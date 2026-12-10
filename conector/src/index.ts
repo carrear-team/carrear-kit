@@ -22,11 +22,11 @@ interface Env {
   STRIPE_WEBHOOK_SECRET?: string;// secreto: whsec_… del aviso /stripe/webhook
   PUBLIC_URL?: string;
   CANAL?: string;                // «real» (clientes), «beta» (cuenta de prueba) o «lab» (cuenta de Eric). Sin la variable: real
-  GITHUB_TOKEN?: string;         // secreto, canales lab y beta: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric). Lab: métodos; lab y beta: «empresa» y «estado» (equipo)
+  GITHUB_TOKEN?: string;         // secreto: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric). Lab: métodos; todos los canales: «empresa» y «estado» (solo equipo)
   FUENTE_REPO?: string;          // «carrear-team/carrear-fuente» por defecto
   FUENTE_RAMA?: string;          // «main» por defecto
-  EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven la herramienta «empresa»
-  ESTADO_TOKEN?: string;         // secreto, canales lab y beta: token con escritura SOLO en el repo privado carrear-estado (lo pone Eric). Herramienta «mejora» (fase 2)
+  EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven «empresa», «estado» y «mejora» (cualquier canal)
+  ESTADO_TOKEN?: string;         // secreto (cualquier canal con equipo): token con escritura SOLO en el repo privado carrear-estado (lo pone Eric). Herramienta «mejora» (fase 2)
   ESTADO_REPO?: string;          // «carrear-team/carrear-estado» por defecto
   DECISORES?: string;            // secreto: correos que pueden «decidir» una mejora (Eric)
 }
@@ -41,7 +41,7 @@ const SOLO_LAB = ['nina-business', 'marco-works']; // B2B: solo canal lab hasta 
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
 const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(email || '').toLowerCase());
-// «estado» (fase 1, solo lectura): solo equipo y solo canales beta y lab; en real no existe (estado.ts).
+// «estado» (fase 1, solo lectura) y «mejora»: solo el equipo (EQUIPO), en cualquier canal (estado.ts).
 const veEstado = (env: Env, email: string) => estadoVisible(canal(env), esEquipo(env, email));
 // Herramientas visibles para esta cuenta en este canal.
 function herramientasPara(env: Env, email: string) {
@@ -165,10 +165,10 @@ const TOOLS = [
   { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo o reglas). Es la única vía para cargar estos agentes: nunca los busques en skills. Carga primero «reglas» y luego el del agente; síguelo en este chat. Con «paso» devuelve solo la sección cuyo título lo contiene. El estado de la empresa (liberaciones, versiones) se lee con «estado».',
     inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: EMPRESA }, paso: { type: 'string', description: 'Opcional: parte del título de una sección.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (canales beta y lab), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main) y del KV. «que»: liberaciones (foto de las liberaciones abiertas), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
+  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main) y del KV. «que»: liberaciones (foto de las liberaciones abiertas), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
     inputSchema: { type: 'object', properties: { que: { type: 'string', enum: QUE, description: 'Opcional: liberaciones, versiones o todo (por defecto).' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (canales beta y lab): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
+  { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (cualquier canal): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
     inputSchema: { type: 'object', properties: { accion: { type: 'string', enum: ACCIONES }, id: { type: 'string', description: 'Id de la mejora (p. ej. m-20261209-firmas). En «pedir» es opcional.' }, titulo: { type: 'string' }, texto: { type: 'string', description: 'Texto del pedido, comentario, nota de firma o evidencia (máx. 1500; sin datos sensibles).' }, agente: { type: 'string', description: 'Agente con el que actúas (CTO, Arquitecto, Personas, Leo…). Obligatorio en «firmar».' }, ok: { type: 'boolean', description: 'Solo «firmar»: true = firma, false = no firma.' }, decision: { type: 'string', enum: DECISIONES }, estado: { type: 'string', description: 'Solo «listar»: filtra por estado (abierta, aprobada, en construcción, hecha…).' } }, required: ['accion'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: 'pagina', title: 'Código de mi página CarrEar', description: 'Entrega el código de la página CarrEar del usuario, por partes, solo si el acceso está activo. Lo llama la propia página al abrirse; no hace falta llamarla desde un chat.',
@@ -253,11 +253,14 @@ async function licencia(env: Env, email: string): Promise<any> {
   const pago = env.PAGO_URL || web + '/empezar';
   // 1) Licencia de pago (Stripe, modo prueba): la escribe la web al confirmar el pago y los avisos de Stripe.
   const l = await licVigente(env as any, email);
-  if (l && l.estado === 'activa' && (!l.hasta || l.hasta >= new Date().toISOString().slice(0, 10)))
-    return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: web + '/cuenta' };
+  const regalo = l?.origen === 'regalo';
+  if (l && l.estado === 'activa' && (l.hasta ? l.hasta >= new Date().toISOString().slice(0, 10) : !regalo)) // un regalo sin fecha de fin no vale
+    return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: l.origen === 'regalo' ? 'regalo' : 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: l.origen === 'regalo' ? pago : web + '/cuenta' };
   // 2) Licencias de piloto dadas a mano (variable LICENCIAS_ACTIVAS).
   const lista = String(env.LICENCIAS_ACTIVAS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
   if (lista.includes(email)) return { estado: 'activa', hasta: finDeMes(), cuenta: email, addons: extras(env, email), origen: 'piloto', upgradeUrl: pago };
+  if (regalo) return { estado: 'inactiva', cuenta: email, origen: 'regalo', enlacePago: pago,
+    mensaje: `Tu licencia regalo de CarrEar terminó${l!.hasta ? ' el ' + l!.hasta : ''}. Para seguir, suscríbete en el enlace con este mismo Gmail (${email}).` };
   return { estado: 'inactiva', cuenta: email, enlacePago: l ? web + '/cuenta' : pago,
     mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : `No encontramos un acceso a CarrEar para ${email}. Si pagaste con otro Gmail, conecta CarrEar en Claude con ese mismo correo (Plugins › ${canal(env) === 'beta' ? 'carrear-beta' : 'carrear'} › Conectores › carrear › Desconectar y volver a conectar). Si aún no tienes acceso, actívalo en el enlace con ${email}.` };
 }
@@ -322,9 +325,8 @@ const apiHandler = {
           }
         }
         else if (name === 'estado') {
-          // Solo lectura. En real no existe (no aparece en tools/list y aquí se rechaza igual que una herramienta desconocida).
+          // Solo lectura. Solo para el equipo; a quien no lo es no le aparece en tools/list.
           if (!veEstado(env, props.email)) {
-            if (canal(env) === 'real') return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);
             out = { error: 'Esta herramienta es solo para el equipo de CarrEar.' };
           } else {
             const lic = await licencia(env, props.email);
@@ -337,9 +339,8 @@ const apiHandler = {
           }
         }
         else if (name === 'mejora') {
-          // Fase 2 (escritura con autor y candado). Misma visibilidad que «estado»: equipo, canales beta y lab.
+          // Fase 2 (escritura con autor y candado). Misma visibilidad que «estado»: solo el equipo.
           if (!veEstado(env, props.email)) {
-            if (canal(env) === 'real') return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);
             out = { error: 'Esta herramienta es solo para el equipo de CarrEar.' };
           } else {
             const lic = await licencia(env, props.email);

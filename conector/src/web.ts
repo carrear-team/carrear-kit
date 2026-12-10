@@ -13,10 +13,11 @@ export interface WebEnv {
 
 export const MARKETPLACE = 'carrear-team/carrear-kit';
 export const PLUGIN = 'carrear';
+const PLUGIN_REAL = PLUGIN;
 
 // Precios aprobados por Eric el 10-nov-2026 (céntimos, €/mes). Primer mes gratis.
 export const PLANES = {
-  base: { nombre: 'Membresía My CarrEar team', desc: 'Tu Coach (Helena), tu marca (Maya) y tu página CarrEar', cts: 290 },
+  base: { nombre: 'Membresía My CarrEar', desc: 'Tu Coach (Helena), tu marca (Maya) y tu página CarrEar', cts: 290 },
   pro: { nombre: 'Día a día Pro', desc: 'Claire (tu jefa de gabinete) y Leo (tu agenda) cada día', cts: 290 },
   nina: { nombre: 'Nina · tu Hunter', desc: 'Vacantes con match, bolsas de empleo y headhunters', cts: 500 },
   marco: { nombre: 'Marco · tu Dealmaker', desc: 'Decisores, entrevistas y cierre de oferta', cts: 500 },
@@ -41,7 +42,8 @@ function lineas(extras: string[]) {
 }
 
 // ---------- Licencias en el KV («lic:<correo>») ----------
-export type Lic = { estado: 'activa' | 'inactiva'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; updatedAt: string };
+// origen «regalo» (9-dic-2026): licencia gratuita de amigos y familia, sin Stripe; la escribe solo Eric en el KV con fecha de fin («hasta»).
+export type Lic = { estado: 'activa' | 'inactiva'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; updatedAt: string };
 export async function leerLic(env: WebEnv, email: string): Promise<Lic | null> {
   return (await env.OAUTH_KV.get('lic:' + email.toLowerCase(), 'json')) as Lic | null;
 }
@@ -63,6 +65,7 @@ async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
     estado: ACTIVOS.includes(sub.status) ? 'activa' : 'inactiva',
     addons: extrasValidos(sub.metadata?.addons || ''),
     hasta: fecha(fin), subId: sub.id, customerId: typeof sub.customer === 'string' ? sub.customer : sub.customer?.id, stripeStatus: sub.status,
+    origen: 'suscripcion', // si antes tenía licencia regalo, la suscripción la sustituye
   });
 }
 
@@ -104,11 +107,12 @@ function igual(a: string, b: string) { if (a.length !== b.length) return false; 
 
 // Portal «Mi cuenta»: se crea por API la primera vez (cancelar, cambiar tarjeta, ver facturas).
 async function portalConfig(env: WebEnv, base: string) {
-  const k = 'stripe:portal:' + String(env.STRIPE_SECRET_KEY || '').slice(0, 16);
+  // v2: titular «My CarrEar» (sin «team»); la clave nueva crea la configuración con el titular nuevo sin tocar la vieja.
+  const k = 'stripe:portal:v2:' + String(env.STRIPE_SECRET_KEY || '').slice(0, 16);
   const id = await env.OAUTH_KV.get(k);
   if (id) return id;
   const c = await stripe(env, 'POST', 'billing_portal/configurations', form({
-    'business_profile[headline]': 'My CarrEar team · tu suscripción',
+    'business_profile[headline]': 'My CarrEar · tu suscripción',
     'default_return_url': base + '/',
     'features[invoice_history][enabled]': 'true',
     'features[payment_method_update][enabled]': 'true',
@@ -155,8 +159,8 @@ function html(title: string, body: string, status = 200, headers?: HeadersInit) 
   h.set('Cache-Control', 'no-store');
   return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="robots" content="noindex"><style>${CSS}</style></head><body><div class="w">
-<div class="top"><div class="logo">My <b>CarrEar</b> team</div><div class="test">Versión de prueba · no se cobra nada</div></div>
-${body}<footer>My CarrEar team by CarrEar Works · versión de prueba privada.</footer></div></body></html>`, { status, headers: h });
+<div class="top"><div class="logo">My <b>CarrEar</b></div><div class="test">Versión de prueba · no se cobra nada</div></div>
+${body}<footer>My CarrEar by CarrEar Works · versión de prueba privada.</footer></div></body></html>`, { status, headers: h });
 }
 
 function empezarPage(err = '') {
@@ -168,7 +172,7 @@ ${err ? `<div class="aviso">${esc(err)}</div>` : ''}
 <div class="card"><h2>1 · ¿Qué quieres lograr primero?</h2>
 <div class="opts">${[['trabajo', 'Encontrar trabajo'], ['crecer', 'Crecer en mi puesto'], ['dia', 'Ordenar mi día'], ['marca', 'Mi marca personal']].map(([v, t], i) => `<label class="opt"><input type="radio" name="meta" value="${v}"${i === 0 ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
 <div class="card"><h2>2 · ¿Qué plan de Claude tienes?</h2>
-<p class="note">My CarrEar team funciona dentro de tu Claude, con tu cuenta. Claude se paga aparte, a Anthropic.</p>
+<p class="note">My CarrEar funciona dentro de tu Claude, con tu cuenta. Claude se paga aparte, a Anthropic.</p>
 <div class="opts">${[['no', 'No tengo'], ['free', 'Gratis'], ['pro', 'Pro'], ['max', 'Max']].map(([v, t]) => `<label class="opt"><input type="radio" name="claude" value="${v}"${v === 'pro' ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>
 <div class="aviso" id="cl"></div></div>
 <div class="card"><h2>3 · Tu equipo</h2>
@@ -179,7 +183,7 @@ ${filas}
 <input type="hidden" name="extras" id="ex" value="">
 <label class="chk"><input type="checkbox" id="acepto"><span>Acepto las condiciones de uso y la política de privacidad (versión de prueba).</span></label>
 <button class="btn" id="go" disabled>Continuar con Google</button>
-<p class="note" style="margin-top:10px">Usa la misma cuenta de Google que tu Claude: así tu equipo te reconoce al instalarlo.</p></div>
+<p class="note" style="margin-top:10px">Usa un solo Gmail para todo: el de tu calendario y el de tu Claude. Así tu equipo te reconoce al instalarlo.</p></div>
 </form>
 <p class="note">¿Ya eres cliente? <a href="/cuenta">Mi cuenta</a></p>
 <script>(function(){var f=document.getElementById('f'),go=document.getElementById('go'),ac=document.getElementById('acepto');
@@ -188,7 +192,7 @@ function upd(){var x=[].slice.call(f.querySelectorAll('input[name=x]:checked')).
 var n=x.indexOf('nina')>-1,m=x.indexOf('marco')>-1,c=${PLANES.base.cts}+(x.indexOf('pro')>-1?${PLANES.pro.cts}:0)+(n&&m?${PLANES.ambos.cts}:(n?${PLANES.nina.cts}:0)+(m?${PLANES.marco.cts}:0));
 document.getElementById('tot').textContent=eur(c);document.getElementById('ex').value=x.join(',');
 var cl=(f.querySelector('input[name=claude]:checked')||{}).value,t='';
-if(cl==='no'||cl==='free')t='Necesitas Claude Pro (unos 20 $ al mes) para instalar tu equipo. Puedes contratarlo después de este paso.';
+if(cl==='no'||cl==='free')t='Con el plan gratuito de Claude el uso es limitado: te recomendamos un plan de pago (Pro, unos 20 $ al mes; con uso intenso, Max). Puedes contratarlo después de este paso.';
 else if(x.indexOf('pro')>-1&&cl!=='max')t='Día a día Pro trabaja cada día: te recomendamos Claude Max. Con Pro funciona, pero gastarás tu límite antes.';
 else t='Perfecto: tu plan de Claude basta para este equipo.';
 document.getElementById('cl').textContent=t;go.disabled=!ac.checked;}
@@ -197,13 +201,14 @@ f.addEventListener('change',upd);upd();})();</script>`;
 
 function graciasPage(email: string, l: Lic | null, base: string) {
   const mcp = base + '/mcp';
+  const PLUGIN = /\/\/beta\./.test(base) ? 'carrear-beta' : PLUGIN_REAL; // en Beta el plugin se llama «carrear-beta»
   return `<h1>¡Bienvenido a tu equipo!</h1>
 <p class="ok">${l && l.estado === 'activa' ? '✓ Acceso activo para ' + esc(email) + (l.hasta ? ' · primer cobro el ' + esc(l.hasta) : '') : 'Estamos confirmando tu pago… recarga en unos segundos.'}</p>
-<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con la cuenta de ${esc(email)}.</p>
+<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con la cuenta de ${esc(email)}; al conectar CarrEar y Google, elige ese mismo correo.</p>
 <div class="card"><ol class="pasos">
-<li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai: <b>Personalizar › Plug-ins › Añadir › Gestionar marketplaces › Añadir</b> y pega:<br>
-<code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego instala <b>«${PLUGIN}»</b>.</li>
-<li><b>Conecta tu acceso.</b><br>En el plug-in, abre <b>Conectores › carrear › Conectar</b>, entra con Google (<b>${esc(email)}</b>) y pulsa <b>Permitir</b>.</li>
+<li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai, en la barra izquierda: <b>Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio</b>, pega esta dirección y haz clic en <b>Sincronizar</b>:<br>
+<code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego, en <b>De tus marketplaces</b>, abre <b>«${PLUGIN}»</b> y haz clic en <b>Agregar</b>.</li>
+<li><b>Conecta tu acceso.</b><br>En <b>Plugins</b>, junto a <b>«${PLUGIN}»</b>: <b>Terminar la configuración › Conectar</b>, entra con Google (<b>${esc(email)}</b>) y haz clic en <b>Permitir</b>.</li>
 <li><b>Crea tu proyecto.</b><br><b>Proyectos › Nuevo proyecto</b>, llámalo <b>Digital Brain</b> y abre un chat dentro.</li>
 <li><b>Escribe «Instala CarrEar».</b><br>Tu instalador hace el resto: carpetas en tu Drive, tu página CarrEar y tu primer agente.</li>
 </ol></div>
@@ -255,10 +260,10 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
 
   // La web de verdad (sitio B2C del CCO) se sirve como archivos estáticos en «/». /empezar queda como atajo a sus precios.
   if (p === '/empezar') return Response.redirect(base + '/#c7', 302);
-  if (p === '/empezar-simple') return html('My CarrEar team · Empezar', empezarPage(url.searchParams.get('e') || ''));
+  if (p === '/empezar-simple') return html('My CarrEar · Empezar', empezarPage(url.searchParams.get('e') || ''));
 
   if (p === '/web/entrar') {
-    if (!esPrueba(env)) return html('My CarrEar team', '<h1>Casi listo</h1><div class="aviso">El pago de prueba aún no está activado. Vuelve en un rato.</div>', 503);
+    if (!esPrueba(env)) return html('My CarrEar', '<h1>Casi listo</h1><div class="aviso">El pago de prueba aún no está activado. Vuelve en un rato.</div>', 503);
     const ex = url.searchParams.get('modules') ?? url.searchParams.get('extras') ?? '';
     return googleLogin(env, url.origin, { para: 'pagar', extras: extrasValidos(ex).join(','), meta: String(url.searchParams.get('profile') || url.searchParams.get('meta') || '').slice(0, 40), claude: String(url.searchParams.get('lane') || url.searchParams.get('claude') || '').slice(0, 40), lang: String(url.searchParams.get('lang') || 'es').slice(0, 2) } as any);
   }
@@ -270,6 +275,10 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
     const { email, st } = r;
     if (st.para === 'cuenta') {
       const l = await leerLic(env, email);
+      if (!l?.customerId && l?.origen === 'regalo') {
+        const vigente = l.estado === 'activa' && !!l.hasta && l.hasta >= new Date().toISOString().slice(0, 10);
+        return html('Mi cuenta', `<h1>Mi cuenta</h1><div class="aviso">${esc(email)} tiene una licencia regalo ${vigente ? 'activa hasta el ' + esc(l.hasta) : 'que ya terminó'}. No hay pagos ni tarjeta que gestionar, y no pasa a ser de pago sola (<a href="${base}/condiciones/#regalo">condiciones, 5 bis</a>). Si quieres seguir después, puedes suscribirte en <a href="${base}/">la página de inicio</a> con este mismo Gmail.</div>`, 200);
+      }
       if (!l?.customerId) return Response.redirect(base + '/empezar-simple?e=' + encodeURIComponent(`No encontramos una suscripción para ${email}.`), 302);
       try {
         const s = await stripe(env, 'POST', 'billing_portal/sessions', form({ customer: l.customerId, return_url: base + '/', locale: 'es', configuration: await portalConfig(env, base) }));
@@ -327,7 +336,7 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       const masked = m ? m[1].charAt(0) + '…@' + m[2] : '';
       return Response.redirect(base + '/#gracias&email=' + encodeURIComponent(masked), 302);
     }
-    return html('My CarrEar team · Bienvenido', graciasPage(email, l, base));
+    return html('My CarrEar · Bienvenido', graciasPage(email, l, base));
   }
 
   if (p === '/stripe/webhook' && req.method === 'POST') {

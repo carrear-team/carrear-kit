@@ -9,7 +9,7 @@ No contiene datos de ninguna persona.
 
 ## Instalar
 En Claude Code: `/plugin install carrear --marketplace carrear-team/carrear-kit`
-En claude.ai: Personalizar › Plugins › Añadir marketplace › `carrear-team/carrear-kit` › instalar «carrear».
+En claude.ai: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio › `carrear-team/carrear-kit` › Sincronizar; luego, en De tus marketplaces, «carrear» › Agregar (en Beta, «carrear-beta»; solo uno de los dos).
 
 ## Despliegue del conector (Cloudflare Workers Builds)
 Cada cambio en `main` (carpeta `conector/`) se despliega solo en los tres workers:

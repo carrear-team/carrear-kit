@@ -5,21 +5,21 @@
   },
   "metadata": {
     "description": "Marketplace de CarrEar (versión de prueba): solo cascarones, sin datos de nadie.",
-    "version": "1.1.1"
+    "version": "1.1.2"
   },
   "plugins": [
     {
       "name": "carrear",
       "source": "./plugins/carrear-humo",
       "description": "CarrEar: tu equipo de carrera (Claire, Leo, Helena, Nina, Marco y Maya) y su instalador. Instala y escribe «Instala CarrEar» en un chat de tu proyecto «Digital Brain». El método de cada agente llega del conector CarrEar con tu suscripción activa.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "category": "productivity"
     },
     {
       "name": "carrear-beta",
       "source": "./plugins/carrear-beta",
       "description": "CarrEar Beta: el equipo y el instalador del canal de pruebas, antes del lanzamiento. Instala solo uno de los dos («carrear» o «carrear-beta»). Después escribe «Instala CarrEar» en un chat de tu proyecto «Digital Brain».",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "productivity"
     }
   ]

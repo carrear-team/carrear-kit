@@ -100,7 +100,7 @@ export function armarCorreo(tipo: Tipo, l: Lic, base: string) {
     const pasos = t.pasos(plugin).map((x: string) => `<li style="margin:0 0 12px">${x}</li>`).join('');
     const html = marco(`<h1 style="font-size:22px;margin:0 0 10px">${esc(t.bienvenida.titulo)}</h1>
 <p>${esc(t.acceso(h, regalo, l.modo === 'real'))}</p><p style="color:#555">${esc(t.intro)}</p>
-<ol style="padding-left:20px">${pasos}</ol>${boton(base + '/#gracias', t.boton)}`, t.pie);
+<ol style="padding-left:20px">${pasos}</ol>${boton(base + '/#gracias&lang=' + lang, t.boton)}`, t.pie);
     return { asunto: t.bienvenida.asunto, html };
   }
   const txt = tipo === 'aviso7' ? t.aviso7txt(h, regalo) : t.fintxt;

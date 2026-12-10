@@ -36,7 +36,7 @@ test('Beta lee el regalo de Real (solo lectura) y no lo revalida', async () => {
 test('correo de bienvenida: enlace a la bienvenida, pasos y plugin del canal', () => {
   const l: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'regalo', updatedAt: ahora };
   const r = armarCorreo('bienvenida', l, 'https://mycarrear.com');
-  assert.match(r.html, /https:\/\/mycarrear\.com\/#gracias/); assert.match(r.html, /Instala CarrEar/); assert.match(r.html, /«carrear»/); assert.match(r.html, /20 de enero de 2027/);
+  assert.match(r.html, /https:\/\/mycarrear\.com\/#gracias&lang=es/); assert.match(r.html, /Instala CarrEar/); assert.match(r.html, /«carrear»/); assert.match(r.html, /20 de enero de 2027/);
   assert.match(armarCorreo('bienvenida', l, 'https://beta.mycarrear.com').html, /«carrear-beta»/);
   assert.match(armarCorreo('bienvenida', { ...l, lang: 'fr' }, 'https://mycarrear.com').asunto, /Bienvenue/);
 });

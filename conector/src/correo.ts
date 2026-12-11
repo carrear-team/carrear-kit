@@ -41,7 +41,7 @@ const T: Record<string, any> = {
       tiempo: '<b>Cuánto tarda:</b> unos 90 minutos, mejor en dos ratos. Hoy, unos 30: instalar y conocer a Helena, tu coach. Otro día, unos 60: los otros 5 agentes, unos 10 minutos cada uno. Tarda porque tu equipo aprende de ti; cuanto más le cuentas, mejor trabaja.',
       pasosT: 'Instálalo en 4 pasos',
       mision: '<b>Tu misión de la primera semana:</b> una cosa con cada agente. Con Helena, termina tus criterios de trabajo ideal · a Claire, pídele tus prioridades de mañana · con Leo, agenda una cita real · con Nina, revisa 3 vacantes · con Marco, abre la ficha de un proceso · a Maya, pídele que revise tu CV.',
-      ayuda: '<b>Si algo no funciona,</b> pídeselo a tu agente. Si no puede resolverlo, él mismo te ofrece mandarnos el caso por correo, ya redactado; también puedes responder a este correo. Te contestamos en 24 horas (4 si estás bloqueado) y te contamos lo que cambia gracias a ti.',
+      ayuda: '<b>Si algo no funciona,</b> pídeselo a tu agente. Si no puede resolverlo, él mismo te ofrece mandarnos el caso por correo, ya redactado; también puedes responder a este correo. Solemos contestar en menos de 24 horas (antes si estás bloqueado) y te contamos lo que cambia gracias a ti.',
     },
     pasos: (p: string) => [
       `<b>Añade CarrEar a tu Claude.</b> En la barra izquierda: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio. Pega <code>${MARKETPLACE}</code>, haz clic en Sincronizar y luego, en «De tus marketplaces», abre «${p}» y haz clic en Agregar.`,
@@ -71,7 +71,7 @@ const T: Record<string, any> = {
       tiempo: '<b>Durée :</b> environ 90 minutes, de préférence en deux fois. Aujourd’hui, environ 30 : l’installation et la rencontre avec Helena, votre coach. Un autre jour, environ 60 : les 5 autres agents, environ 10 minutes chacun. Cela prend du temps parce que votre équipe apprend de vous : plus vous lui en dites, mieux elle travaille.',
       pasosT: 'Installez-le en 4 étapes',
       mision: '<b>Votre mission de la première semaine :</b> une chose avec chaque agent. Avec Helena, terminez vos critères de poste idéal · demandez à Claire vos priorités de demain · avec Leo, planifiez un vrai rendez-vous · avec Nina, passez en revue 3 offres · avec Marco, ouvrez la fiche d’un processus · demandez à Maya de relire votre CV.',
-      ayuda: '<b>Si quelque chose ne marche pas,</b> demandez-le à votre agent. S’il ne peut pas le résoudre, il vous propose lui-même de nous envoyer le cas par e-mail, déjà rédigé ; vous pouvez aussi répondre à cet e-mail. Nous vous répondons sous 24 heures (4 si vous êtes bloqué) et nous vous racontons ce qui change grâce à vous.',
+      ayuda: '<b>Si quelque chose ne marche pas,</b> demandez-le à votre agent. S’il ne peut pas le résoudre, il vous propose lui-même de nous envoyer le cas par e-mail, déjà rédigé ; vous pouvez aussi répondre à cet e-mail. Nous répondons en général sous 24 heures (plus vite si vous êtes bloqué) et nous vous racontons ce qui change grâce à vous.',
     },
     pasos: (p: string) => [
       `<b>Ajoutez CarrEar à Claude.</b> Dans la barre de gauche : Plug-ins › Ajouter › Ajouter une marketplace › Depuis un dépôt. Collez <code>${MARKETPLACE}</code>, cliquez sur Synchroniser puis, dans vos marketplaces, ouvrez « ${p} » et cliquez sur Ajouter.`,
@@ -101,7 +101,7 @@ const T: Record<string, any> = {
       tiempo: '<b>How long it takes:</b> about 90 minutes, best in two sittings. Today, about 30: install and meet Helena, your coach. Another day, about 60: the other 5 agents, about 10 minutes each. It takes time because your team learns from you; the more you tell it, the better it works.',
       pasosT: 'Install it in 4 steps',
       mision: '<b>Your first-week mission:</b> one thing with each agent. With Helena, finish your ideal-job criteria · ask Claire for tomorrow’s priorities · with Leo, book a real meeting · with Nina, review 3 job offers · with Marco, open a process card · ask Maya to review your CV.',
-      ayuda: '<b>If something doesn’t work,</b> ask your agent. If it can’t solve it, it will offer to email us the case, already written; you can also reply to this email. We answer within 24 hours (4 if you are blocked) and tell you what changes thanks to you.',
+      ayuda: '<b>If something doesn’t work,</b> ask your agent. If it can’t solve it, it will offer to email us the case, already written; you can also reply to this email. We usually answer within 24 hours (sooner if you are blocked) and tell you what changes thanks to you.',
     },
     pasos: (p: string) => [
       `<b>Add CarrEar to Claude.</b> In the left bar: Plugins › Add › Add marketplace › Add from a repository. Paste <code>${MARKETPLACE}</code>, click Sync, then under your marketplaces open “${p}” and click Add.`,

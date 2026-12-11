@@ -76,3 +76,25 @@ test('suscripción de prueba (4242) en periodo gratis: sin aviso de «primer cob
   assert.deepEqual(enviados.map((e) => e.to[0]), ['v@x.com']);
   assert.ok(![...k.m.keys()].some((x) => x.includes('@')&&x.startsWith('mail:')), 'la marca no guarda el correo en claro');
 });
+
+test('idioma: es|fr|en de la licencia; si no, Accept-Language; si no, es', async () => {
+  const { idioma } = await import('../src/correo.ts');
+  assert.equal(idioma('fr'), 'fr'); assert.equal(idioma('EN-gb'), 'en'); assert.equal(idioma('de'), 'es');
+  assert.equal(idioma('', 'de-DE,fr;q=0.8,en;q=0.5'), 'fr'); assert.equal(idioma(undefined, null), 'es'); assert.equal(idioma('xx', 'en-US'), 'en');
+});
+
+test('bienvenida del piloto (regalo): requisitos, 90 min, misión, ayuda y sin precio en cifra; la general sin «10 minutos»', () => {
+  const r: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'regalo', updatedAt: ahora };
+  for (const [lang, asunto, pro] of [['es', /prueba/, /Claude Pro/], ['fr', /essai/, /Claude Pro/], ['en', /trial/, /Claude Pro/]] as const) {
+    const m = armarCorreo('bienvenida', { ...r, lang }, 'https://mycarrear.com');
+    assert.match(m.asunto, asunto); assert.match(m.html, pro); assert.match(m.html, /90/); assert.match(m.html, /Instala CarrEar/);
+    assert.doesNotMatch(m.html, /2[,.]90/); assert.match(m.html, new RegExp(`#gracias&lang=${lang}`));
+  }
+  const s: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'suscripcion', modo: 'real', updatedAt: ahora };
+  const g = armarCorreo('bienvenida', s, 'https://mycarrear.com');
+  assert.match(g.asunto, /Bienvenido a My CarrEar/); assert.doesNotMatch(g.html, /10 minutos/); assert.match(g.html, /Claude Pro/);
+  for (const tipo of ['aviso7', 'fin'] as const) {
+    const a = armarCorreo(tipo, r, 'https://mycarrear.com');
+    assert.doesNotMatch(a.html, /2[,.]90/); assert.match(a.html, /precio de fundador/); assert.match(a.html, /Qué te haría seguir/);
+  }
+});

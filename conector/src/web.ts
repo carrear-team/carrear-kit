@@ -44,7 +44,7 @@ function lineas(extras: string[]) {
   return l.map((x) => ({ k: x.k, ...PLANES[x.k] }));
 }
 
-import { correoUnaVez } from './correo.ts'; // con extensión: así lo importan también las pruebas de node
+import { correoUnaVez, idioma } from './correo.ts'; // con extensión: así lo importan también las pruebas de node
 
 // ---------- Licencias en el KV («lic:<correo>») ----------
 // origen «regalo» (9-dic-2026): licencia gratuita de amigos y familia, sin Stripe; la escribe solo Eric en el KV con fecha de fin («hasta»).
@@ -84,7 +84,7 @@ async function desdeSuscripcion(env: WebEnv, sub: any, emailHint?: string) {
     hasta: fecha(fin), subId: sub.id, customerId: typeof sub.customer === 'string' ? sub.customer : sub.customer?.id, stripeStatus: sub.status,
     origen: 'suscripcion', // si antes tenía licencia regalo, la suscripción la sustituye
     modo: sub.livemode ? 'real' : 'prueba', // una suscripción de prueba (4242) nunca pasa sola a cobro real
-    ...(sub.metadata?.lang ? { lang: String(sub.metadata.lang).slice(0, 2) } : {}),
+    ...(sub.metadata?.lang ? { lang: idioma(sub.metadata.lang) } : {}),
   });
 }
 
@@ -224,7 +224,7 @@ function graciasPage(email: string, l: Lic | null, base: string) {
   const PLUGIN = /\/\/beta\./.test(base) ? 'carrear-beta' : PLUGIN_REAL; // en Beta el plugin se llama «carrear-beta»
   return `<h1>¡Bienvenido a tu equipo!</h1>
 <p class="ok">${l && l.estado === 'activa' ? '✓ Acceso activo para ' + esc(email) + (l.hasta ? ' · primer cobro el ' + esc(l.hasta) : '') : 'Estamos confirmando tu pago… recarga en unos segundos.'}</p>
-<p class="mut">Te tomará unos 10 minutos. Hazlo en tu ordenador, en claude.ai, con la cuenta de ${esc(email)}; al conectar CarrEar y Google, elige ese mismo correo.</p>
+<p class="mut">La instalación son unos 20 minutos y después unos 10 por agente. Hazlo en tu computadora, en la app de Claude o en claude.ai, con la cuenta de ${esc(email)}; al conectar CarrEar y Google, elige ese mismo correo.</p>
 <div class="card"><ol class="pasos">
 <li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai, en la barra izquierda: <b>Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio</b>, pega esta dirección y haz clic en <b>Sincronizar</b>:<br>
 <code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego, en <b>De tus marketplaces</b>, abre <b>«${PLUGIN}»</b> y haz clic en <b>Agregar</b>.</li>
@@ -285,7 +285,7 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
   if (p === '/web/entrar') {
     if (!esPrueba(env)) return html('My CarrEar', '<h1>Casi listo</h1><div class="aviso">El pago de prueba aún no está activado. Vuelve en un rato.</div>', 503);
     const ex = url.searchParams.get('modules') ?? url.searchParams.get('extras') ?? '';
-    return googleLogin(env, url.origin, { para: 'pagar', extras: extrasValidos(ex).join(','), meta: String(url.searchParams.get('profile') || url.searchParams.get('meta') || '').slice(0, 40), claude: String(url.searchParams.get('lane') || url.searchParams.get('claude') || '').slice(0, 40), lang: String(url.searchParams.get('lang') || 'es').slice(0, 2) } as any);
+    return googleLogin(env, url.origin, { para: 'pagar', extras: extrasValidos(ex).join(','), meta: String(url.searchParams.get('profile') || url.searchParams.get('meta') || '').slice(0, 40), claude: String(url.searchParams.get('lane') || url.searchParams.get('claude') || '').slice(0, 40), lang: idioma(url.searchParams.get('lang'), req.headers.get('accept-language')) } as any);
   }
   if (p === '/cuenta') return googleLogin(env, url.origin, { para: 'cuenta' });
 

@@ -87,7 +87,7 @@ test('bienvenida del piloto (regalo): requisitos, 90 min, misión, ayuda y sin p
   const r: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'regalo', updatedAt: ahora };
   for (const [lang, asunto, pro] of [['es', /prueba/, /Claude Pro/], ['fr', /essai/, /Claude Pro/], ['en', /trial/, /Claude Pro/]] as const) {
     const m = armarCorreo('bienvenida', { ...r, lang }, 'https://mycarrear.com');
-    assert.match(m.asunto, asunto); assert.match(m.html, pro); assert.match(m.html, /90/); assert.match(m.html, /hello@|Instala CarrEar/);
+    assert.match(m.asunto, asunto); assert.match(m.html, pro); assert.match(m.html, /90/); assert.match(m.html, /Instala CarrEar/);
     assert.doesNotMatch(m.html, /2[,.]90/); assert.match(m.html, new RegExp(`#gracias&lang=${lang}`));
   }
   const s: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'suscripcion', modo: 'real', updatedAt: ahora };

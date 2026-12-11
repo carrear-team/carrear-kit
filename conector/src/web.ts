@@ -20,11 +20,11 @@ const PLUGIN_REAL = PLUGIN;
 
 // Precios aprobados por Eric el 10-nov-2026 (céntimos, €/mes). Primer mes gratis.
 export const PLANES = {
-  base: { nombre: 'Membresía My CarrEar', desc: 'Tu Coach (Helena), tu marca (Maya) y tu página CarrEar', cts: 290 },
-  pro: { nombre: 'Día a día Pro', desc: 'Claire (tu jefa de gabinete) y Leo (tu agenda) cada día', cts: 290 },
-  nina: { nombre: 'Nina · tu Hunter', desc: 'Vacantes con match, bolsas de empleo y headhunters', cts: 500 },
-  marco: { nombre: 'Marco · tu Dealmaker', desc: 'Decisores, entrevistas y cierre de oferta', cts: 500 },
-  ambos: { nombre: 'Nina + Marco', desc: 'Tu Hunter y tu Dealmaker juntos', cts: 800 },
+  base: { nombre: 'My CarrEar · membresía (Helena, Maya y tu página)', desc: 'Tu Coach (Helena), tu marca (Maya) y tu página CarrEar', cts: 290 },
+  pro: { nombre: 'My CarrEar · Día a día Pro (Claire y Leo)', desc: 'Claire (tu jefa de gabinete) y Leo (tu agenda) cada día', cts: 290 },
+  nina: { nombre: 'My CarrEar · Nina, tu Hunter', desc: 'Vacantes con match, bolsas de empleo y headhunters', cts: 500 },
+  marco: { nombre: 'My CarrEar · Marco, tu Dealmaker', desc: 'Decisores, entrevistas y cierre de oferta', cts: 500 },
+  ambos: { nombre: 'My CarrEar · Nina y Marco', desc: 'Tu Hunter y tu Dealmaker juntos', cts: 800 },
 } as const;
 const DIAS_GRATIS = 30;
 
@@ -320,7 +320,7 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       'subscription_data[trial_period_days]': DIAS_GRATIS,
       'subscription_data[metadata][email]': email, 'subscription_data[metadata][addons]': extras.join(','), 'subscription_data[metadata][lang]': st.lang || 'es',
       'metadata[email]': email, 'metadata[addons]': extras.join(','), 'metadata[meta]': st.meta || '', 'metadata[claude]': st.claude || '',
-      payment_method_collection: 'always', billing_address_collection: 'auto',
+      payment_method_collection: 'always', billing_address_collection: 'auto', 'payment_method_types[0]': 'card', // solo tarjeta: nada de Klarna ni Satispay en una suscripción mensual (issue #29)
     };
     lineas(extras).forEach((l, i) => {
       f[`line_items[${i}][quantity]`] = 1;

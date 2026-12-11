@@ -12,7 +12,7 @@ export async function metodoLab(env: LabEnv, agente: string, f: typeof fetch = f
 
 // Agentes de empresa (CTO, Arquitecto, Versiones…): en vivo desde empresa/<skill>/SKILL.md de main, en cualquier canal,
 // solo para cuentas del equipo (Eric, 6-dic-2026, p-0331). Nunca van a clientes.
-export const EMPRESA = ['cto', 'arquitecto', 'versiones', 'mejoras', 'pruebas', 'revision', 'comercial', 'finanzas', 'pmo', 'personas', 'registro', 'secretario-general', 'dpo', 'reglas'];
+export const EMPRESA = ['cto', 'arquitecto', 'versiones', 'mejoras', 'pruebas', 'revision', 'comercial', 'finanzas', 'pmo', 'personas', 'registro', 'secretario-general', 'dpo', 'soporte', 'reglas'];
 export async function metodoEmpresa(env: LabEnv, agente: string, f: typeof fetch = fetch): Metodo {
   const a = String(agente || '').toLowerCase().replace(/^carrear-/, '');
   if (!EMPRESA.includes(a)) return { error: `Agente de empresa desconocido: ${agente}. Usa ${EMPRESA.join(', ')}.` };

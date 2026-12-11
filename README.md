@@ -33,3 +33,7 @@ Acceso gratuito por invitación, sin Stripe (decisión del frente Onboarding, 9-
 - No se da a quien ya tiene suscripción: `kv key put` sustituye el JSON entero y se perderían sus datos de Stripe.
 - Vale en Real, y también en Beta y Lab (que leen la de Real en solo lectura). Al revés no: desde el 10-dic cada canal guarda sus licencias aparte (Real `lic:<correo>`, Beta `lic:beta:<correo>`, Lab `lic:lab:<correo>`), así que una compra de prueba con 4242 en Beta ya no abre Real.
 - En Real, quien tiene un regalo vigente y entra por «Empezar mi mes gratis» va directo a la bienvenida, sin Stripe. En Beta no (solo equipo: compra con 4242). El enlace directo a la bienvenida es `https://mycarrear.com/#gracias`. Registro de quién la tiene: en el Digital Brain de Eric (datos personales), nunca en este repo; en el Drive de la empresa solo el número y la fecha de fin.
+
+## Puerta de no regresión (1.3)
+
+`conector/test/regresion.test.ts` (corre con `npm test`) comprueba que cada arreglo publicado del kit sigue en main. **Cada arreglo nuevo añade su línea en la misma PR que lo construye.** Pareja de `generador/regresion_check.py` en carrear-fuente.

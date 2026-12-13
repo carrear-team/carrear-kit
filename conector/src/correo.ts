@@ -46,7 +46,7 @@ const T: Record<string, any> = {
     pasos: (p: string) => [
       `<b>Añade CarrEar a tu Claude.</b> En la barra izquierda: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio. Pega <code>${MARKETPLACE}</code>, haz clic en Sincronizar y luego, en «De tus marketplaces», abre «${p}» y haz clic en Agregar.`,
       `<b>Conecta tu acceso.</b> En Plugins, junto a «${p}»: Terminar la configuración › Conectar, entra con Google con este mismo correo y haz clic en Permitir.`,
-      '<b>Crea tu proyecto.</b> Proyectos › Nuevo proyecto, llámalo «Digital Brain» y abre un chat dentro.',
+      '<b>Crea tu proyecto.</b> Proyectos › Nuevo proyecto, llámalo «Digital Brain» y escribe en el cuadro de mensaje del proyecto (si trabaja con hilos, el instalador se abre como un hilo).',
       '<b>Escribe «Instala CarrEar».</b> Tu instalador hace el resto.',
     ],
     boton: 'Ver los pasos con imágenes',
@@ -76,7 +76,7 @@ const T: Record<string, any> = {
     pasos: (p: string) => [
       `<b>Ajoutez CarrEar à Claude.</b> Dans la barre de gauche : Plug-ins › Ajouter › Ajouter une marketplace › Depuis un dépôt. Collez <code>${MARKETPLACE}</code>, cliquez sur Synchroniser puis, dans vos marketplaces, ouvrez « ${p} » et cliquez sur Ajouter.`,
       `<b>Connectez votre accès.</b> Dans Plug-ins, à côté de « ${p} » : Terminer la configuration › Connecter, connectez-vous avec Google avec ce même e-mail et cliquez sur Autoriser.`,
-      '<b>Créez votre projet.</b> Projets › Nouveau projet, nommez-le « Digital Brain » et ouvrez une conversation dedans.',
+      '<b>Créez votre projet.</b> Projets › Nouveau projet, nommez-le « Digital Brain » et écrivez dans la zone de message du projet (s’il fonctionne avec des fils, l’installateur s’ouvre dans un fil).',
       '<b>Écrivez « Instala CarrEar ».</b> Votre installateur fait le reste.',
     ],
     boton: 'Voir les étapes en images',
@@ -106,7 +106,7 @@ const T: Record<string, any> = {
     pasos: (p: string) => [
       `<b>Add CarrEar to Claude.</b> In the left bar: Plugins › Add › Add marketplace › Add from a repository. Paste <code>${MARKETPLACE}</code>, click Sync, then under your marketplaces open “${p}” and click Add.`,
       `<b>Connect your access.</b> In Plugins, next to “${p}”: Finish setup › Connect, sign in with Google using this same email and click Allow.`,
-      '<b>Create your project.</b> Projects › New project, name it “Digital Brain” and open a chat inside it.',
+      '<b>Create your project.</b> Projects › New project, name it “Digital Brain” and type in the project’s message box (if it works with threads, the installer opens as a thread).',
       '<b>Type “Instala CarrEar”.</b> Your installer does the rest.',
     ],
     boton: 'See the steps with pictures',

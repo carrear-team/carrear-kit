@@ -229,8 +229,8 @@ function graciasPage(email: string, l: Lic | null, base: string) {
 <li><b>Añade CarrEar a tu Claude.</b><br>En claude.ai, en la barra izquierda: <b>Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio</b>, pega esta dirección y haz clic en <b>Sincronizar</b>:<br>
 <code class="cp" id="mk">${MARKETPLACE}</code><button class="copy" data-c="mk">Copiar</button><br>Luego, en <b>De tus marketplaces</b>, abre <b>«${PLUGIN}»</b> y haz clic en <b>Agregar</b>.</li>
 <li><b>Conecta tu acceso.</b><br>En <b>Plugins</b>, junto a <b>«${PLUGIN}»</b>: <b>Terminar la configuración › Conectar</b>, entra con Google (<b>${esc(email)}</b>) y haz clic en <b>Permitir</b>.</li>
-<li><b>Crea tu proyecto.</b><br><b>Proyectos › Nuevo proyecto</b>, llámalo <b>Digital Brain</b> y abre un chat dentro.</li>
-<li><b>Escribe «Instala CarrEar».</b><br>Tu instalador hace el resto: carpetas en tu Drive, tu página CarrEar y tu primer agente.</li>
+<li><b>Crea tu proyecto.</b><br><b>Proyectos › Nuevo proyecto</b> y llámalo <b>Digital Brain</b>.</li>
+<li><b>Escribe «Instala CarrEar» en el cuadro de mensaje del proyecto.</b><br>Si tu proyecto trabaja con hilos, el instalador se abre como un hilo: síguelo ahí. Hace el resto: carpetas en tu Drive, tu página CarrEar y tu primer agente.</li>
 </ol></div>
 <p class="note">¿Dudas? Responde al correo de bienvenida o escríbenos desde tu página CarrEar. Para cambiar de plan o cancelar: <a href="/cuenta">Mi cuenta</a>.</p>
 <script>document.querySelectorAll('.copy').forEach(function(b){b.onclick=function(){var t=document.getElementById(b.dataset.c).textContent;navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copiado';}});</script>`;

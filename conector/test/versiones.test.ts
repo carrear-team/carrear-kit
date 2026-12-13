@@ -99,3 +99,7 @@ test('avisoVersion: solo para métodos 0.x con versión disponible; Claire recib
   assert.match(cl, /v1\.0/); assert.match(cl, /«cambios»/); assert.match(cl, /2027-01-07/);
   assert.match(avisoVersion('claire', '0.2', { ...est, vencida: true }), /plazo para posponer terminó/);
 });
+
+test('avisoVersion: nunca en el método del Instalador (lo resuelve su paso 0b, #49)', () => {
+  assert.equal(avisoVersion('instalador', '0.2', { disponible: '1.1', novedades: '', fechaLimite: '2027-01-10', vencida: false }), '');
+});

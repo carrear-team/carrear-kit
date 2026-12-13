@@ -127,6 +127,7 @@ export async function cambiosDe(kv: KV, canal: string, email: string, args: any)
 // para que el cliente se entere al abrir cualquier chat aunque su método sea el antiguo. Los métodos ≥ 1.0 ya lo traen.
 export function avisoVersion(agente: string, servida: string, est: any): string {
   if (servida !== LEGADO || !est || !est.disponible) return '';
+  if (agente === 'instalador') return ''; // #49 (carrear-fuente): el Instalador resuelve la versión en su paso 0b; nunca «dile a Claire "actualiza"» al instalar desde cero
   const v = est.disponible, nov = est.novedades ? ` ${est.novedades}` : '';
   const venc = est.vencida ? ' El plazo para posponer terminó: se instala al empezar este chat.' : ` Puede posponerla hasta el ${est.fechaLimite}.`;
   if (agente !== 'claire') {

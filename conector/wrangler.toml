@@ -9,8 +9,9 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 keep_vars = true
 
 # Correos automáticos (10-dic-2026): una corrida al día, 8:37 UTC (9:37 en París, dentro de la ventana 9:30–21:30). Secreto BIRD_API_KEY en cada Worker; sin él no sale nada.
+# Cada 15 min (15-dic-2026, m-20261210-bienvenida-inmediata): solo la bienvenida de un regalo recién dado (dentro de la ventana 9:30–21:30 de París; fuera de ella, a las 9:30).
 [triggers]
-crons = ["37 8 * * *"]
+crons = ["37 8 * * *", "*/15 * * * *"]
 
 [[kv_namespaces]]
 binding = "OAUTH_KV"
@@ -34,7 +35,7 @@ vars = { CANAL = "beta" }
 keep_vars = true
 
 [env.beta.triggers]
-crons = ["37 8 * * *"]
+crons = ["37 8 * * *", "*/15 * * * *"]
 
 [[env.beta.kv_namespaces]]
 binding = "OAUTH_KV"

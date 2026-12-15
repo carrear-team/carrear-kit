@@ -47,6 +47,13 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [COR, /email\.includes\(':'\)\) continue/, 'en Real los correos no tocan claves de otro canal'],
     [COR, /if \(!key\) return \{ ok: false, motivo: 'sin BIRD_API_KEY' \}/, 'sin BIRD_API_KEY no se manda nada'],
     [COR, /const marca = `mail:\$\{tipo\}:\$\{canalDe\(env\)\}:\$\{await huella\(email\)\}`/, 'cada correo una sola vez, marca con huella, no el correo en claro (DPO)']],
+  'm-20261210-bienvenida-inmediata': [[COR, /export async function bienvenidasPendientes/, 'bienvenida de regalos cada 15 min'],
+    [IDX, /ev\?\.cron === CRON_BIENVENIDA\) ctx\.waitUntil\(bienvenidasPendientes/, 'el cron de 15 min solo manda bienvenidas'],
+    ['conector/wrangler.toml', /\[env\.beta\.triggers\]\ncrons = \["37 8 \* \* \*", "\*\/15 \* \* \* \*"\]/, 'cron de 15 min en Beta'],
+    [COR, /if \(await env\.OAUTH_KV\.get\(candado\)\) return \{ ok: false, motivo: 'envío en curso' \}/, 'candado corto antes de enviar'],
+    [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
+    [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
+    ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
   'Stripe prueba': [[WEB, /function esPrueba\(env: WebEnv\) \{ return \/\^\(sk\|rk\)_test_\//, 'solo claves de prueba'],
     [WEB, /if \(ev\.livemode\) return new Response\('solo modo prueba'/, 'los eventos en vivo se descartan']],
 };

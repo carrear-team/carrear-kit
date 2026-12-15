@@ -98,3 +98,73 @@ test('bienvenida del piloto (regalo): requisitos, 90 min, misión, ayuda y sin p
     assert.doesNotMatch(a.html, /2[,.]90/); assert.match(a.html, /precio de fundador/); assert.match(a.html, /Qué te haría seguir/);
   }
 });
+
+// m-20261210-bienvenida-inmediata-al-dar-una-licencia (15-dic-2026)
+test('cron de 15 min: solo bienvenida de regalos sin marca; una sola vez; solo lee licencias pendientes', async () => {
+  const enviados: any[] = [];
+  (globalThis as any).fetch = async (_u: string, o: any) => { enviados.push(JSON.parse(o.body)); return new Response('{}', { status: 202 }); };
+  const { bienvenidasPendientes } = await import('../src/correo.ts');
+  const k = kv({
+    'lic:n@x.com': { estado: 'activa', addons: [], hasta: en(30), origen: 'regalo', updatedAt: ahora },
+    'lic:viejo@x.com': { estado: 'activa', addons: [], hasta: en(-1), origen: 'regalo', updatedAt: ahora },
+    'lic:p@x.com': { estado: 'activa', addons: [], hasta: en(7), origen: 'suscripcion', stripeStatus: 'active', updatedAt: ahora },
+    'lic:beta:b@x.com': { estado: 'activa', addons: [], hasta: en(30), origen: 'regalo', updatedAt: ahora },
+  });
+  const env: any = { OAUTH_KV: k, BIRD_API_KEY: 'bk_eu1_x' };
+  const mediodia = new Date(hoy + 'T11:00:00Z'); // 12:00 en París
+  const r = await bienvenidasPendientes(env, 'https://mycarrear.com', hoy, mediodia);
+  assert.deepEqual(r, { pendientes: 1, enviados: 1 });
+  assert.deepEqual(enviados.map((e) => e.to[0]), ['n@x.com']);
+  assert.match(enviados[0].subject, /prueba/); assert.match(enviados[0].html, /privacidad/); assert.match(enviados[0].html, /No, gracias/);
+  // Segunda corrida: n@ ya tiene marca → no se lee su licencia ni se manda nada; el diario tampoco la repite.
+  let lecturas = 0; const get0 = k.get.bind(k); k.get = async (x: string, t?: any) => { if (x === 'lic:n@x.com') lecturas++; return get0(x, t); };
+  assert.deepEqual(await bienvenidasPendientes(env, 'https://mycarrear.com', hoy, mediodia), { pendientes: 0, enviados: 0 });
+  assert.equal(lecturas, 0);
+  await correosDelDia(env, 'https://mycarrear.com', hoy);
+  assert.equal(enviados.filter((e) => e.to[0] === 'n@x.com').length, 1);
+  // Beta solo lo suyo.
+  const rb = await bienvenidasPendientes({ ...env, CANAL: 'beta' }, 'https://beta.mycarrear.com', hoy, mediodia);
+  assert.deepEqual(rb, { pendientes: 1, enviados: 1 }); assert.equal(enviados.at(-1).to[0], 'b@x.com'); assert.match(enviados.at(-1).html, /«carrear-beta»/);
+  assert.deepEqual(await bienvenidasPendientes({ ...env, CANAL: 'lab' }, 'https://x', hoy, mediodia), { pendientes: 0, enviados: 0 });
+  assert.ok(![...k.m.keys()].some((x) => x.startsWith('mail:') && x.includes('@')), 'marcas sin el correo en claro');
+});
+
+test('cron de 15 min: fuera de la ventana 9:30–21:30 (París) no manda nada', async () => {
+  const { bienvenidasPendientes, enVentana } = await import('../src/correo.ts');
+  let n = 0; (globalThis as any).fetch = async () => { n++; return new Response('{}', { status: 202 }); };
+  const k = kv({ 'lic:n@x.com': { estado: 'activa', addons: [], hasta: en(30), origen: 'regalo', updatedAt: ahora } });
+  const noche = new Date(hoy + 'T22:00:00Z');
+  assert.deepEqual(await bienvenidasPendientes({ OAUTH_KV: k, BIRD_API_KEY: 'bk_eu1_x' } as any, 'https://mycarrear.com', hoy, noche), { pendientes: 0, enviados: 0 });
+  assert.equal(n, 0);
+  assert.equal(enVentana(new Date('2026-12-15T08:29:00Z')), false); assert.equal(enVentana(new Date('2026-12-15T08:30:00Z')), true);
+  assert.equal(enVentana(new Date('2026-12-15T20:30:00Z')), true); assert.equal(enVentana(new Date('2026-12-15T20:31:00Z')), false);
+});
+
+test('candado: con un envío en curso no sale un segundo correo; si Bird falla, se suelta', async () => {
+  let n = 0, ok = true; (globalThis as any).fetch = async () => { n++; return new Response('{}', { status: ok ? 202 : 500 }); };
+  const l: any = { estado: 'activa', addons: [], hasta: en(30), origen: 'regalo', updatedAt: ahora };
+  const k = kv(); const env: any = { OAUTH_KV: k, BIRD_API_KEY: 'bk_eu1_x' };
+  ok = false; assert.equal((await correoUnaVez(env, 'bienvenida', 'a@x.com', l, 'https://mycarrear.com')).ok, false);
+  assert.ok(![...k.m.keys()].some((x) => x.endsWith(':envio')), 'candado suelto tras el fallo');
+  ok = true;
+  const marcaEnvio = [...k.m.keys()]; assert.equal(marcaEnvio.length, 0);
+  // Simula otra corrida a medias: candado puesto, sin marca.
+  await correoUnaVez(env, 'bienvenida', 'a@x.com', l, 'https://mycarrear.com');
+  const marca = [...k.m.keys()].find((x) => x.startsWith('mail:bienvenida:') && !x.endsWith(':envio'))!;
+  k.m.delete(marca); k.m.set(marca + ':envio', '1'); const antes = n;
+  assert.equal((await correoUnaVez(env, 'bienvenida', 'a@x.com', l, 'https://mycarrear.com')).motivo, 'envío en curso');
+  assert.equal(n, antes);
+});
+
+test('bienvenida del piloto: tiempos de #48 (20 min + 10 por agente) en es/fr/en y aviso art. 14 de la DPO', () => {
+  const r: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'regalo', updatedAt: ahora };
+  const casos = [['es', /unos 20 minutos para instalar y luego unos 10 por agente/, /No, gracias/], ['fr', /environ 20 minutes pour l’installation, puis environ 10 par agent/, /Non merci/],
+    ['en', /about 20 minutes to install, then about 10 per agent/, /No, thanks/]] as const;
+  for (const [lang, tiempo, rechazo] of casos) {
+    const m = armarCorreo('bienvenida', { ...r, lang }, 'https://mycarrear.com');
+    assert.match(m.html, tiempo); assert.match(m.html, rechazo); assert.match(m.html, /href="https:\/\/mycarrear\.com\/privacidad\/"/);
+    assert.doesNotMatch(m.html, /unos 30|environ 30|about 30|unos 60|environ 60|about 60/);
+  }
+  const s: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'suscripcion', updatedAt: ahora };
+  assert.doesNotMatch(armarCorreo('bienvenida', s, 'https://mycarrear.com').html, /No, gracias/); // el aviso es solo para regalos
+});

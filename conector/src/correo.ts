@@ -38,7 +38,8 @@ const T: Record<string, any> = {
       intro: (h: string) => `Eres de las primeras personas en probar tu equipo de agentes, y lo que nos cuentes decide cómo será My CarrEar. Tu acceso es gratis hasta el ${h} y, si decides seguir, mantienes 12 meses el precio de fundador.`,
       antesT: 'Antes de empezar',
       antes: ['Claude Pro o superior (en Free funciona, pero sin las tareas que tu equipo hace solo).', 'La app de Claude en tu computadora.', 'Este mismo Gmail para todo: Claude, Gmail, Drive, Calendar y Sheets.'],
-      tiempo: '<b>Cuánto tarda:</b> unos 90 minutos, mejor en dos ratos. Hoy, unos 30: instalar y conocer a Helena, tu coach. Otro día, unos 60: los otros 5 agentes, unos 10 minutos cada uno. Tarda porque tu equipo aprende de ti; cuanto más le cuentas, mejor trabaja.',
+      tiempo: '<b>Cuánto tarda:</b> unos 20 minutos para instalar y luego unos 10 por agente (unos 90 en total, mejor en dos ratos: hoy instalas y conoces a Helena, tu coach; otro día, los otros 5 agentes). Tarda porque tu equipo aprende de ti; cuanto más le cuentas, mejor trabaja.',
+      aviso14: (web: string) => `Recibes este correo porque alguien te regaló una licencia de CarrEar y nos dio tu dirección; CarrEar la usa solo para activar tu acceso y avisarte de él (más en <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). Si no quieres el regalo, responde «No, gracias» a este correo y borramos tu dirección y tu licencia.`,
       pasosT: 'Instálalo en 4 pasos',
       mision: '<b>Tu misión de la primera semana:</b> una cosa con cada agente. Con Helena, termina tus criterios de trabajo ideal · a Claire, pídele tus prioridades de mañana · con Leo, agenda una cita real · con Nina, revisa 3 vacantes · con Marco, abre la ficha de un proceso · a Maya, pídele que revise tu CV.',
       ayuda: '<b>Si algo no funciona,</b> responde a este correo y cuéntanos qué intentabas y qué pasó: lo lee nuestro equipo de soporte. Solemos contestar en menos de 24 horas (antes si estás bloqueado) y te contamos lo que cambia gracias a ti.',
@@ -68,7 +69,8 @@ const T: Record<string, any> = {
       intro: (h: string) => `Vous faites partie des premières personnes à tester votre équipe d’agents, et vos retours décident de ce que sera My CarrEar. Votre accès est gratuit jusqu’au ${h} et, si vous continuez, vous gardez pendant 12 mois le prix fondateur.`,
       antesT: 'Avant de commencer',
       antes: ['Claude Pro ou supérieur (en Free cela fonctionne, mais sans les tâches que votre équipe fait seule).', 'L’application Claude sur votre ordinateur.', 'Ce même Gmail pour tout : Claude, Gmail, Drive, Agenda et Sheets.'],
-      tiempo: '<b>Durée :</b> environ 90 minutes, de préférence en deux fois. Aujourd’hui, environ 30 : l’installation et la rencontre avec Helena, votre coach. Un autre jour, environ 60 : les 5 autres agents, environ 10 minutes chacun. Cela prend du temps parce que votre équipe apprend de vous : plus vous lui en dites, mieux elle travaille.',
+      tiempo: '<b>Durée :</b> environ 20 minutes pour l’installation, puis environ 10 par agent (environ 90 au total, de préférence en deux fois : aujourd’hui, l’installation et la rencontre avec Helena, votre coach ; un autre jour, les 5 autres agents). Cela prend du temps parce que votre équipe apprend de vous : plus vous lui en dites, mieux elle travaille.',
+      aviso14: (web: string) => `Vous recevez ce message car une personne vous a offert une licence CarrEar et nous a transmis votre adresse ; CarrEar l’utilise uniquement pour activer votre accès et vous en informer (détails sur <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). Si vous ne souhaitez pas ce cadeau, répondez « Non merci » à ce message et nous supprimerons votre adresse et votre licence.`,
       pasosT: 'Installez-le en 4 étapes',
       mision: '<b>Votre mission de la première semaine :</b> une chose avec chaque agent. Avec Helena, terminez vos critères de poste idéal · demandez à Claire vos priorités de demain · avec Leo, planifiez un vrai rendez-vous · avec Nina, passez en revue 3 offres · avec Marco, ouvrez la fiche d’un processus · demandez à Maya de relire votre CV.',
       ayuda: '<b>Si quelque chose ne marche pas,</b> répondez à cet e-mail en nous disant ce que vous essayiez de faire et ce qui s’est passé : notre équipe de support le lit. Nous répondons en général sous 24 heures (plus vite si vous êtes bloqué) et nous vous racontons ce qui change grâce à vous.',
@@ -98,7 +100,8 @@ const T: Record<string, any> = {
       intro: (h: string) => `You are one of the first people to try your team of agents, and what you tell us shapes what My CarrEar becomes. Your access is free until ${h} and, if you continue, you keep the founder price for 12 months.`,
       antesT: 'Before you start',
       antes: ['Claude Pro or higher (Free works, but without the tasks your team runs on its own).', 'The Claude app on your computer.', 'This same Gmail for everything: Claude, Gmail, Drive, Calendar and Sheets.'],
-      tiempo: '<b>How long it takes:</b> about 90 minutes, best in two sittings. Today, about 30: install and meet Helena, your coach. Another day, about 60: the other 5 agents, about 10 minutes each. It takes time because your team learns from you; the more you tell it, the better it works.',
+      tiempo: '<b>How long it takes:</b> about 20 minutes to install, then about 10 per agent (about 90 in total, best in two sittings: today, install and meet Helena, your coach; another day, the other 5 agents). It takes time because your team learns from you; the more you tell it, the better it works.',
+      aviso14: (web: string) => `You are receiving this email because someone gave you a CarrEar licence as a gift and shared your address with us; CarrEar uses it only to activate your access and tell you about it (details at <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). If you don't want the gift, reply "No, thanks" to this email and we will delete your address and your licence.`,
       pasosT: 'Install it in 4 steps',
       mision: '<b>Your first-week mission:</b> one thing with each agent. With Helena, finish your ideal-job criteria · ask Claire for tomorrow’s priorities · with Leo, book a real meeting · with Nina, review 3 job offers · with Marco, open a process card · ask Maya to review your CV.',
       ayuda: '<b>If something doesn’t work,</b> reply to this email and tell us what you were trying to do and what happened: our support team reads it. We usually answer within 24 hours (sooner if you are blocked) and tell you what changes thanks to you.',
@@ -142,7 +145,8 @@ export function armarCorreo(tipo: Tipo, l: Lic, base: string) {
     const h2 = (x: string) => `<p style="font-weight:bold;margin:20px 0 8px">${esc(x)}</p>`;
     const html = marco(`<h1 style="font-size:22px;margin:0 0 10px">${esc(q.titulo)}</h1>
 <p>${esc(q.intro(h))}</p>${h2(q.antesT)}<ul style="padding-left:20px">${antes}</ul><p>${q.tiempo}</p>
-${h2(q.pasosT)}<ol style="padding-left:20px">${pasos}</ol>${boton(base + '/#gracias&lang=' + lang, t.boton)}<p>${q.mision}</p><p>${q.ayuda}</p>`, t.pie);
+${h2(q.pasosT)}<ol style="padding-left:20px">${pasos}</ol>${boton(base + '/#gracias&lang=' + lang, t.boton)}<p>${q.mision}</p><p>${q.ayuda}</p>
+<p style="font-size:12px;color:#7a756c;margin-top:22px">${q.aviso14(base)}</p>`, t.pie); // aviso RGPD art. 14 (texto de la DPO, 11-dic): primer correo a quien no dio su dirección
     return { asunto: q.asunto, html };
   }
   if (tipo === 'bienvenida') {
@@ -177,9 +181,15 @@ export async function correoUnaVez(env: WebEnv, tipo: Tipo, email: string, l: Li
     if (canalDe(env) === 'lab' || !l || !email) return { ok: false, motivo: 'no aplica' };
     const marca = `mail:${tipo}:${canalDe(env)}:${await huella(email)}` + (tipo === 'bienvenida' ? '' : ':' + l.hasta); // huella, no el correo en claro (DPO)
     if (await env.OAUTH_KV.get(marca)) return { ok: false, motivo: 'ya enviado' };
+    // Candado corto (Arquitecto, 11-dic, cond. c): dos corridas que se cruzan (cron de 15 min, cron diario, web o Stripe) no mandan dos veces.
+    // El KV tarda en propagarse; la Idempotency-Key de Bird (la misma marca) cubre el hueco que quede.
+    const candado = marca + ':envio';
+    if (await env.OAUTH_KV.get(candado)) return { ok: false, motivo: 'envío en curso' };
+    await env.OAUTH_KV.put(candado, '1', { expirationTtl: 120 });
     const { asunto, html } = armarCorreo(tipo, l, base);
     const r = await enviar(env, email, asunto, html, `${tipo}/${marca}`);
     if (r.ok) await env.OAUTH_KV.put(marca, new Date().toISOString(), { expirationTtl: 400 * 86400 });
+    else await env.OAUTH_KV.delete(candado); // si falló, la siguiente corrida lo reintenta
     return r;
   } catch (e: any) { return { ok: false, motivo: String(e?.message || e) }; }
 }
@@ -211,6 +221,43 @@ export async function correosDelDia(env: WebEnv, base: string, ahora = hoy()) {
     cursor = pag.list_complete ? undefined : pag.cursor;
   } while (cursor);
   return { revisadas, enviados };
+}
+
+// Bienvenida inmediata de los regalos (m-20261210-bienvenida-inmediata-al-dar-una-licencia; Eric 10-dic, firmas 11-dic):
+// cron cada 15 min (wrangler.toml, Real y Beta) que SOLO manda la bienvenida de los regalos dados a mano; el resto sigue en correosDelDia.
+// Para no leer todo el KV (Arquitecto, cond. b): dos listados (marcas de bienvenida ya enviadas y licencias del canal) y solo se lee
+// la licencia de quien aún no tiene marca. Misma vía y misma marca que todo lo demás: correoUnaVez.
+async function listarTodo(env: WebEnv, prefix: string) {
+  const out: string[] = []; let cursor: string | undefined;
+  do {
+    const pag: any = await (env.OAUTH_KV as any).list({ prefix, cursor });
+    for (const k of pag.keys) out.push(k.name);
+    cursor = pag.list_complete ? undefined : pag.cursor;
+  } while (cursor);
+  return out;
+}
+// Ventana de envío 9:30–21:30 en París (carrear-reglas §2): fuera de ella espera a la primera corrida de las 9:30.
+export function enVentana(d = new Date()) {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+  return p >= '09:30' && p <= '21:30';
+}
+export async function bienvenidasPendientes(env: WebEnv, base: string, ahora = hoy(), momento = new Date()) {
+  const c = canalDe(env);
+  if (c === 'lab' || !enVentana(momento)) return { pendientes: 0, enviados: 0 };
+  const pref = `mail:bienvenida:${c}:`;
+  const enviadas = new Set((await listarTodo(env, pref)).map((k) => k.slice(pref.length)).filter((h) => !h.includes(':')));
+  const prefijo = c === 'real' ? 'lic:' : `lic:${c}:`;
+  let pendientes = 0, enviados = 0;
+  for (const k of await listarTodo(env, prefijo)) {
+    const email = k.slice(prefijo.length);
+    if (!email || email.includes(':')) continue; // en Real, las claves «lic:beta:…» son de otro canal
+    if (enviadas.has(await huella(email))) continue;
+    const l = (await env.OAUTH_KV.get(k, 'json')) as Lic | null;
+    if (!l || l.estado !== 'activa' || l.origen !== 'regalo' || !l.hasta || l.hasta < ahora) continue;
+    pendientes++;
+    const r = await correoUnaVez(env, 'bienvenida', email, l, base); if (r.ok) enviados++;
+  }
+  return { pendientes, enviados };
 }
 
 export { claveLic };

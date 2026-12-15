@@ -4,7 +4,7 @@
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
-import { correosDelDia } from './correo';
+import { correosDelDia, bienvenidasPendientes } from './correo';
 import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
@@ -31,6 +31,7 @@ type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const VERSION = '0.7.1';
+const CRON_BIENVENIDA = '*/15 * * * *'; // el mismo texto que en wrangler.toml (real y beta)
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
 const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador']; // «instalador» = método del Instalador, versionado como los agentes (1.1) // «reglas» = reglas comunes de clientes (comun/carrear-reglas), p-0331
@@ -367,9 +368,11 @@ export default {
     }
     return provider.fetch(req, env, ctx);
   },
-  // Cron diario (wrangler.toml, Real y Beta): correos de bienvenida de los regalos y avisos de fin de acceso gratis.
-  async scheduled(_ev: any, env: Env & { PUBLIC_URL: string }, ctx: ExecutionContext) {
+  // Crons (wrangler.toml, Real y Beta): cada 15 min solo la bienvenida de los regalos (CRON_BIENVENIDA); el diario, bienvenidas
+  // como red de seguridad y avisos de fin de acceso gratis. Los registros solo llevan cuentas, nunca correos (DPO).
+  async scheduled(ev: any, env: Env & { PUBLIC_URL: string }, ctx: ExecutionContext) {
     const base = String(env.PUBLIC_URL || 'https://mycarrear.com').replace(/\/$/, '');
-    ctx.waitUntil(correosDelDia(env as any, base).then((r) => console.log('correos del día', JSON.stringify(r))));
+    if (ev?.cron === CRON_BIENVENIDA) ctx.waitUntil(bienvenidasPendientes(env as any, base).then((r) => console.log('bienvenidas', JSON.stringify(r))));
+    else ctx.waitUntil(correosDelDia(env as any, base).then((r) => console.log('correos del día', JSON.stringify(r))));
   },
 };

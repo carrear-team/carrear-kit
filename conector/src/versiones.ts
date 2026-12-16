@@ -6,6 +6,9 @@
 //   metodo:<version>:<agente>    texto del método de esa versión (agente = nombre en la fuente: claire, leo, helena, nina, marco-team, maya)
 //   metodo:<agente>              método antiguo (0.x), el que se servía antes de las versiones; se usa para la versión «0.2»
 //   cambios:<version>            {"reglas":"csv","tareas":"csv","config":"csv","novedades":"md"}
+// Canales separados (16-dic-2026). Real lee y escribe SOLO las claves de arriba, como siempre. Beta tiene las suyas con el canal
+// detrás del tipo (metodo:beta:<version>:<agente>, cambios:beta:<version>, ver:beta:<correo>), igual que las licencias (lic:beta:).
+// Si Beta no tiene la suya, lee la de Real; nunca al revés. Vuelta atrás en Beta: borrar la clave «…:beta:…».
 //   ver:<correo>                 {"instalada":"0.2","anterior":null,"cambiadaEn":null,"vistaEn":{"1.0":"2026-12-08"}}
 
 export interface KV { get(k: string, t?: any): Promise<any>; put(k: string, v: string): Promise<void>; }
@@ -30,6 +33,19 @@ export function cmpVersion(a: string, b: string): number {
   return 0;
 }
 
+// Clave propia del canal: en Real, la de siempre; en los demás, «tipo:<canal>:resto».
+export function claveCanal(canal: string, clave: string): string {
+  return canal === 'real' ? clave : clave.replace(':', `:${canal}:`);
+}
+// Lee la clave del canal y, si no existe, la de Real. Real no mira nunca las de otro canal.
+export async function leerDeCanal(kv: KV, canal: string, clave: string, t?: any): Promise<any> {
+  if (canal !== 'real') {
+    const propia = await kv.get(claveCanal(canal, clave), t);
+    if (propia !== null && propia !== undefined) return propia;
+  }
+  return kv.get(clave, t);
+}
+
 const hoy = (now: Date) => now.toISOString().slice(0, 10);
 const sumaDias = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DIA).toISOString().slice(0, 10);
 
@@ -37,8 +53,8 @@ export async function leerPublicada(kv: KV, canal: string) {
   return ((await kv.get('version:' + canal, 'json')) as any) || null;
 }
 
-export async function leerVer(kv: KV, email: string, pub: any) {
-  const v = ((await kv.get('ver:' + email, 'json')) as any) || null;
+export async function leerVer(kv: KV, canal: string, email: string, pub: any) {
+  const v = ((await leerDeCanal(kv, canal, 'ver:' + email, 'json')) as any) || null;
   if (v && v.instalada) return v;
   return { instalada: (pub && pub.porDefecto) || LEGADO, anterior: null, cambiadaEn: null, vistaEn: {} };
 }
@@ -52,13 +68,13 @@ function elegible(pub: any, email: string) {
 // Lo que «licencia» añade: qué versión tiene, si hay otra disponible, desde cuándo y hasta cuándo puede posponerla.
 export async function estadoVersion(kv: KV, canal: string, email: string, now = new Date()) {
   const pub = await leerPublicada(kv, canal);
-  const ver = await leerVer(kv, email, pub);
+  const ver = await leerVer(kv, canal, email, pub);
   const out: any = { instalada: ver.instalada, canal };
   if (elegible(pub, email) && cmpVersion(pub.version, ver.instalada) > 0) {
     const vista = (ver.vistaEn && ver.vistaEn[pub.version]) || hoy(now);
     if (!ver.vistaEn || !ver.vistaEn[pub.version]) {
       ver.vistaEn = { ...(ver.vistaEn || {}), [pub.version]: vista };
-      await kv.put('ver:' + email, JSON.stringify(ver));
+      await kv.put(claveCanal(canal, 'ver:' + email), JSON.stringify(ver));
     }
     const limite = sumaDias(vista, Number(pub.plazoDias ?? 30));
     out.disponible = pub.version;
@@ -79,7 +95,7 @@ export async function estadoVersion(kv: KV, canal: string, email: string, now = 
 // Qué versión del método se le puede servir: la instalada, o la disponible solo si se pide expresamente (para el actualizador).
 export async function versionParaServir(kv: KV, canal: string, email: string, pedida?: string) {
   const pub = await leerPublicada(kv, canal);
-  const ver = await leerVer(kv, email, pub);
+  const ver = await leerVer(kv, canal, email, pub);
   if (!pedida || pedida === ver.instalada) return { version: ver.instalada };
   if (elegible(pub, email) && pedida === pub.version) return { version: pedida };
   return { error: `La versión ${pedida} no está disponible para esta cuenta. Tienes la ${ver.instalada}.` };
@@ -90,7 +106,7 @@ export async function fijarVersion(kv: KV, canal: string, email: string, args: a
   if (args?.confirmado !== true) return { error: 'Falta el sí del usuario en este chat (confirmado: true). No cambies la versión sin él.' };
   const destino = String(args?.version || '');
   const pub = await leerPublicada(kv, canal);
-  const ver = await leerVer(kv, email, pub);
+  const ver = await leerVer(kv, canal, email, pub);
   const est = await estadoVersion(kv, canal, email, now);
   const esActualizar = est.disponible && destino === est.disponible;
   const esVolver = est.puedeVolverA && destino === est.puedeVolverA;
@@ -104,7 +120,7 @@ export async function fijarVersion(kv: KV, canal: string, email: string, args: a
     cambiadaEn: now.toISOString(),
     historial: [...(ver.historial || []), { de: ver.instalada, a: destino, en: now.toISOString(), motivo: esActualizar ? 'actualizar' : 'volver' }].slice(-20),
   };
-  await kv.put('ver:' + email, JSON.stringify(nuevo));
+  await kv.put(claveCanal(canal, 'ver:' + email), JSON.stringify(nuevo));
   return { ok: true, instalada: destino, anterior: nuevo.anterior, mensaje: esActualizar ? `Listo: desde ahora tus agentes trabajan con la versión ${destino}. Puedes volver a la ${nuevo.anterior} durante ${VUELTA_ATRAS_DIAS} días.` : `Listo: volviste a la versión ${destino}.` };
 }
 
@@ -113,7 +129,7 @@ export async function cambiosDe(kv: KV, canal: string, email: string, args: any)
   const v = String(args?.version || est.disponible || '');
   if (!v) return { error: 'No hay ninguna versión nueva disponible para esta cuenta.' };
   if (v !== est.disponible && v !== est.instalada) return { error: `La versión ${v} no está disponible para esta cuenta.` };
-  const c = (await kv.get('cambios:' + v, 'json')) as any;
+  const c = (await leerDeCanal(kv, canal, 'cambios:' + v, 'json')) as any;
   if (!c) return { error: `Los cambios de la versión ${v} no están disponibles ahora mismo.` };
   const parte = String(args?.parte || '');
   if (parte) {

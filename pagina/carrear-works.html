@@ -767,7 +767,7 @@
   async function boot(){
     var c = readC(), cache = await cacheGet(), mcp = null;
     try{ mcp = await window.claude.use('mcp'); }catch(e){}
-    var gracia = c && c.ok && Date.now() - c.at < GRACE;
+    var gracia = c && c.ok && Date.now() - c.at < GRACE && c.lic && c.lic.producto === PROD;
     if(!mcp){
       if(gracia && cache){ run(cache.texto); after(c.lic || null); return; }
       gate(t('nomcp'), ''); return;

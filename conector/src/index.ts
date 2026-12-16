@@ -44,6 +44,8 @@ const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-busin
 // B2B (nina-business, marco-works): licencia producto works + canal abierto a Works (hoy solo lab). Antes SOLO_LAB (4-dic-2026).
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
+// Lab es solo para el equipo (Eric, 16-dic-2026): fuera del EQUIPO no ve herramientas ni puede usarlas, tenga la licencia que tenga.
+const soloEquipoLab = (env: Env, email: string) => !esLab(env) || esEquipo(env, email);
 const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(email || '').toLowerCase());
 // «estado» (fase 1, solo lectura) y «mejora»: solo el equipo (EQUIPO), en cualquier canal (estado.ts).
 const veEstado = (env: Env, email: string) => estadoVisible(canal(env), esEquipo(env, email));
@@ -286,10 +288,11 @@ const apiHandler = {
           serverInfo: { name: 'carrear', title: esLab(env) ? 'carrear' : 'CarrEar', version: VERSION }, // Lab se presenta como «carrear», el nombre que buscan las páginas (cascarón y Works), igual que el conector del plugin en Beta y Real (16-dic-2026)
           instructions: instruccionesPara(env, props.email) });
       case 'ping': return rpc(id, {});
-      case 'tools/list': return rpc(id, { tools: herramientasPara(env, props.email) });
+      case 'tools/list': return rpc(id, { tools: soloEquipoLab(env, props.email) ? herramientasPara(env, props.email) : [] });
       case 'tools/call': {
         const name = params?.name;
         let out: any;
+        if (!soloEquipoLab(env, props.email)) return rpc(id, { content: [{ type: 'text', text: JSON.stringify({ error: 'Este conector no está disponible para tu cuenta.' }) }], isError: true });
         if (name === 'hola') out = { ok: true, mensaje: `Hola, estás conectado a CarrEar ${VERSION} con ${props.email}.`, cuenta: props.email };
         else if (name === 'licencia') {
           out = await licencia(env, props.email);

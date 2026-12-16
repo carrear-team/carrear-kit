@@ -6,11 +6,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { claveLic, canalDe, webRoute } from '../src/web.ts';
 import { PLUGIN_MINIMO, estadoPlugin } from '../src/plugin.ts';
+import { correoUnaVez } from '../src/correo.ts';
 
 const K = new URL('../../', import.meta.url).pathname; // raíz de carrear-kit
 // En el código (.ts) los patrones se buscan sin comentarios: una guarda comentada no cuenta como presente.
 const sinComentarios = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1');
-const leer = (p: string) => { const t = readFileSync(K + p, 'utf8'); return p.endsWith('.ts') ? sinComentarios(t) : t; };
+// En HTML se quitan los comentarios <!-- … -->: un texto comentado tampoco cuenta.
+const sinComentariosHtml = (t: string) => t.replace(/<!--[\s\S]*?-->/g, '');
+const leer = (p: string) => { const t = readFileSync(K + p, 'utf8'); return p.endsWith('.ts') ? sinComentarios(t) : p.endsWith('.html') ? sinComentariosHtml(t) : t; };
 const WEB = 'conector/src/web.ts', IDX = 'conector/src/index.ts', COR = 'conector/src/correo.ts', HTML = 'conector/public/index.html';
 const HUMO = 'plugins/carrear-humo', BETA = 'plugins/carrear-beta';
 
@@ -56,6 +59,11 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
   'canales separados': [[IDX, /leerDeCanal\(env\.OAUTH_KV as any, canal\(env\), claveAgente\(agente, v\.version\)\)/, 'el método se lee por canal: un parche en Beta no llega a Real'],
     ['conector/src/versiones.ts', /return canal === 'real' \? clave : clave\.replace/, 'Real usa solo sus claves de siempre']],
+  'm-20261216-dos-paginas': [[IDX, /return servirPagina\(env\.OAUTH_KV as any, canal\(env\), lic, args\)/, '«pagina» pasa por servirPagina'],
+    ['conector/src/paginas.ts', /: \(\(await kv\.get\(`pagina:\$\{canal\}`, 'json'\)\) as any\) \|\| \(\(await kv\.get\('pagina:actual', 'json'\)\) as any\);/, 'pagina() sin producto: pagina:<canal> y respaldo pagina:actual, como antes'],
+    ['conector/src/paginas.ts', /\? \(\(await kv\.get\(`works:\$\{canal\}`, 'json'\)\) as any\)\n/, 'Works solo lee works:<canal>, sin respaldo'],
+    ['conector/src/paginas.ts', /export const CANALES_WORKS = \['lab'\];/, 'Works solo en Lab hasta el lanzamiento B2B'],
+    [IDX, /if \(!agentePermitido\(agente, canal\(env\), productoDe\(lic\)\)\)/, 'agentes B2B solo con licencia works y canal abierto']],
   'Stripe prueba': [[WEB, /function esPrueba\(env: WebEnv\) \{ return \/\^\(sk\|rk\)_test_\//, 'solo claves de prueba'],
     [WEB, /if \(ev\.livemode\) return new Response\('solo modo prueba'/, 'los eventos en vivo se descartan']],
 };
@@ -118,4 +126,15 @@ test('regresión Stripe (prueba de comportamiento): un evento en vivo bien firma
   const r = await webRoute(req, env, new URL(req.url));
   assert.equal(await r!.text(), 'solo modo prueba');
   assert.equal(llamadas, 0); assert.equal(m.size, 0);
+});
+
+test('regresión #26 (prueba de comportamiento): el mismo correo sale una sola vez y la marca no lleva el correo en claro', async () => {
+  const m = new Map<string, string>();
+  const env: any = { CANAL: 'real', BIRD_API_KEY: 'k', OAUTH_KV: { async get(k: string) { return m.get(k) ?? null; }, async put(k: string, v: string) { m.set(k, v); } } };
+  let envios = 0; (globalThis as any).fetch = async () => { envios++; return new Response('{}', { status: 200 }); };
+  const l: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'regalo' };
+  const a = await correoUnaVez(env, 'bienvenida', 'Alguien@Ejemplo.test', l, 'https://x.test');
+  const b = await correoUnaVez(env, 'bienvenida', 'Alguien@Ejemplo.test', l, 'https://x.test');
+  assert.equal(a.ok, true); assert.equal(b.ok, false); assert.equal((b as any).motivo, 'ya enviado'); assert.equal(envios, 1);
+  for (const k of m.keys()) assert.ok(k.startsWith('mail:bienvenida:real:') && !/@|alguien|ejemplo/i.test(k), `marca con el correo en claro: ${k}`);
 });

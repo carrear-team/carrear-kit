@@ -48,7 +48,8 @@ import { correoUnaVez, idioma } from './correo.ts'; // con extensión: así lo i
 
 // ---------- Licencias en el KV («lic:<correo>») ----------
 // origen «regalo» (9-dic-2026): licencia gratuita de amigos y familia, sin Stripe; la escribe solo Eric en el KV con fecha de fin («hasta»).
-export type Lic = { estado: 'activa' | 'inactiva'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; modo?: 'prueba' | 'real'; lang?: string; canal?: string; updatedAt: string };
+// producto (16-dic-2026): mycarrear (o sin campo) o works. Lo escribe Eric en el KV; un pago de la web nunca lo toca.
+export type Lic = { estado: 'activa' | 'inactiva'; producto?: 'mycarrear' | 'works'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; modo?: 'prueba' | 'real'; lang?: string; canal?: string; updatedAt: string };
 
 // Licencias por canal (10-dic-2026). Real usa «lic:<correo>» (las de siempre, y los regalos); Beta «lic:beta:<correo>», Lab «lic:lab:<correo>».
 // Una compra hecha en Beta (tarjeta de prueba 4242) ya no vale en Real. Beta y Lab leen además la de Real (solo lectura),

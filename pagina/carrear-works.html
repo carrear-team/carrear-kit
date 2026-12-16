@@ -783,7 +783,7 @@
     }
     if(lic.estado !== 'activa'){ saveC({ ok: false, at: Date.now() }); gate(lic.mensaje || t('act2'), lic.enlacePago || lic.upgradeUrl || ''); return; }
     if(lic.producto !== PROD){ saveC({ ok: false, at: Date.now() }); gate(t('noworks'), ''); return; }
-    saveC({ ok: true, at: Date.now(), hasta: lic.hasta || '', addons: lic.addons || null, lic: lic });
+    saveC({ ok: true, at: Date.now(), hasta: lic.hasta || '', addons: lic.addons || null, lic: { estado: lic.estado, producto: lic.producto, addons: lic.addons || [], hasta: lic.hasta || '' } });
     window.CR_LIC = lic; prog(10);
     try{
       var m = await mcp.callTool('carrear', 'pagina', { producto: PROD }); var man = (m && m.payload) || {};

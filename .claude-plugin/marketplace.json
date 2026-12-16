@@ -21,6 +21,13 @@
       "description": "CarrEar Beta: el equipo y el instalador del canal de pruebas, antes del lanzamiento. Instala solo uno de los dos («carrear» o «carrear-beta»). Después escribe «Instala CarrEar» en un chat de tu proyecto «Digital Brain».",
       "version": "1.1.2",
       "category": "productivity"
+    },
+    {
+      "name": "carrear-lab",
+      "source": "./plugins/carrear-lab",
+      "description": "CarrEar Lab: solo para el equipo de CarrEar. Conector «carrear» del canal Lab, para las páginas personal y Works en Lab. No lo instales junto a «carrear» ni a «carrear-beta».",
+      "version": "0.1.0",
+      "category": "productivity"
     }
   ]
 }

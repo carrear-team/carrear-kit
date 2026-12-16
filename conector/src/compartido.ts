@@ -40,7 +40,14 @@ export function sensible(texto: string): string | null {
 }
 
 // --- GitHub ----------------------------------------------------------------------------------------------------
-const b64e = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+// Por trozos: con `String.fromCharCode(...bytes)` el archivo grande (más de ~100 KB) revienta la pila
+// («Maximum call stack size exceeded») y toda escritura falla aunque la lectura funcione (incidencia 16-dic).
+const b64e = (s: string) => {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
 const b64d = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 
 function cabeceras(env: CompartidoEnv) {

@@ -57,6 +57,11 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
     [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
+  'm-20261216-dos-paginas': [[IDX, /return servirPagina\(env\.OAUTH_KV as any, canal\(env\), lic, args\)/, '«pagina» pasa por servirPagina'],
+    ['conector/src/paginas.ts', /: \(\(await kv\.get\(`pagina:\$\{canal\}`, 'json'\)\) as any\) \|\| \(\(await kv\.get\('pagina:actual', 'json'\)\) as any\);/, 'pagina() sin producto: pagina:<canal> y respaldo pagina:actual, como antes'],
+    ['conector/src/paginas.ts', /\? \(\(await kv\.get\(`works:\$\{canal\}`, 'json'\)\) as any\)\n/, 'Works solo lee works:<canal>, sin respaldo'],
+    ['conector/src/paginas.ts', /export const CANALES_WORKS = \['lab'\];/, 'Works solo en Lab hasta el lanzamiento B2B'],
+    [IDX, /if \(!agentePermitido\(agente, canal\(env\), productoDe\(lic\)\)\)/, 'agentes B2B solo con licencia works y canal abierto']],
   'Stripe prueba': [[WEB, /function esPrueba\(env: WebEnv\) \{ return \/\^\(sk\|rk\)_test_\//, 'solo claves de prueba'],
     [WEB, /if \(ev\.livemode\) return new Response\('solo modo prueba'/, 'los eventos en vivo se descartan']],
 };

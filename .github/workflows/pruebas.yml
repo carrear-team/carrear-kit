@@ -1,0 +1,25 @@
+# Red de pruebas de carrear-kit: corre las pruebas del conector (con la puerta de no regresión) en cada PR y cada push a main.
+# Node 22 fijo (.nvmrc). Sin instalar dependencias: las pruebas solo importan src/ que no las necesita. Sin secretos.
+name: pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Pruebas del conector (incluye test/regresion.test.ts)
+        working-directory: conector
+        run: node --experimental-strip-types --test test/*.test.ts

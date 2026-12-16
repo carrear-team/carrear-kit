@@ -92,7 +92,7 @@ def plugins_page(lab, add_hl=False, installed=False, finish_hl=False, tab=None):
 def mock(lang, key):
     lab = L[lang]
     if key == "intro":
-        imgs = "".join(f'<img src="file://{PUB}/img/{n}.jpg">' for n in ["claire", "leo", "helena", "nina", "marco", "maya", "ravi"])
+        imgs = "".join(f'<img src="file://{PUB}/img/{n}.jpg">' for n in ["claire", "leo", "helena", "nina", "marco", "maya"])
         return f'<div style="padding:110px 120px"><div class="avs">{imgs}</div><div style="font:800 84px/1.05 Manrope;margin-top:60px;max-width:1500px">{e(T[lang][key][1]).replace("My CarrEar","My&nbsp;CarrEar")}</div><div style="font-size:34px;color:#4a5378;margin-top:24px">≈ 10 min · 3 {dict(en="steps",es="pasos",fr="étapes")[lang]}</div></div>'
     if key == "check":
         return '<div style="padding:50px 70px">' + "".join(f'<div class="check"><i>✓</i><div><b>{e(a)}</b> {e(b)}</div></div>' for a, b in CHECK[lang]) + "</div>"

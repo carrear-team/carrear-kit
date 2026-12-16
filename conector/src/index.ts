@@ -5,11 +5,12 @@ import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/w
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
 import { correosDelDia, bienvenidasPendientes } from './correo';
-import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
-import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
+import { metodoLab, metodoEmpresa, ramaDe, EMPRESA } from './lab';
+import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, leerDeCanal, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
 import { estadoPlugin } from './plugin';
 import { mejora, ACCIONES, DECISIONES } from './compartido';
+import { servirPagina, productoDe, agentePermitido } from './paginas';
 
 interface Env {
   OAUTH_KV: KVNamespace;
@@ -26,6 +27,7 @@ interface Env {
   GITHUB_TOKEN?: string;         // secreto: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric). Lab: métodos; todos los canales: «empresa» y «estado» (solo equipo)
   FUENTE_REPO?: string;          // «carrear-team/carrear-fuente» por defecto
   FUENTE_RAMA?: string;          // «main» por defecto
+  FUENTE_RAMAS?: string;         // solo lab, opcional: «correo=rama;…» para probar una rama con una cuenta (lab.ts). Lleva correos: nunca en este repo público
   EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven «empresa», «estado» y «mejora» (cualquier canal)
   ESTADO_TOKEN?: string;         // secreto (cualquier canal con equipo): token con escritura SOLO en el repo privado carrear-estado (lo pone Eric). Herramienta «mejora» (fase 2)
   ESTADO_REPO?: string;          // «carrear-team/carrear-estado» por defecto
@@ -34,12 +36,12 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.8.2';
+const VERSION = '0.8.3';
 const CRON_BIENVENIDA = '*/15 * * * *'; // el mismo texto que en wrangler.toml (real y beta)
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
 const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador']; // «instalador» = método del Instalador, versionado como los agentes (1.1) // «reglas» = reglas comunes de clientes (comun/carrear-reglas), p-0331
-const SOLO_LAB = ['nina-business', 'marco-works']; // B2B: solo canal lab hasta el lanzamiento B2B (Eric, 4-dic-2026)
+// B2B (nina-business, marco-works): licencia producto works + canal abierto a Works (hoy solo lab). Antes SOLO_LAB (4-dic-2026).
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
 const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(email || '').toLowerCase());
@@ -174,7 +176,7 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { accion: { type: 'string', enum: ACCIONES }, id: { type: 'string', description: 'Id de la mejora (p. ej. m-20261209-firmas). En «pedir» es opcional.' }, titulo: { type: 'string' }, texto: { type: 'string', description: 'Texto del pedido, comentario, nota de firma o evidencia (máx. 1500; sin datos sensibles).' }, agente: { type: 'string', description: 'Agente con el que actúas (CTO, Arquitecto, Personas, Leo…). Obligatorio en «firmar».' }, ok: { type: 'boolean', description: 'Solo «firmar»: true = firma, false = no firma.' }, decision: { type: 'string', enum: DECISIONES }, estado: { type: 'string', description: 'Solo «listar»: filtra por estado (abierta, aprobada, en construcción, hecha…).' } }, required: ['accion'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: 'pagina', title: 'Código de mi página CarrEar', description: 'Entrega el código de la página CarrEar del usuario, por partes, solo si el acceso está activo. Lo llama la propia página al abrirse; no hace falta llamarla desde un chat.',
-    inputSchema: { type: 'object', properties: { parte: { type: 'integer', minimum: 0, description: 'Número de parte (desde 0). Sin él devuelve solo la versión y cuántas partes hay.' } }, additionalProperties: false },
+    inputSchema: { type: 'object', properties: { parte: { type: 'integer', minimum: 0, description: 'Número de parte (desde 0). Sin él devuelve solo la versión y cuántas partes hay.' }, producto: { type: 'string', enum: ['mycarrear', 'works'], description: 'Opcional, lo pasa el cascarón de la página: mycarrear (por defecto) o works.' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
 ];
 
@@ -183,14 +185,10 @@ const TOOLS = [
 async function pagina(env: Env, email: string, args: any) {
   const lic = await licencia(env, email);
   if (lic.estado !== 'activa') return lic;
-  const man = (await env.OAUTH_KV.get(`pagina:${canal(env)}`, 'json') as any) || (await env.OAUTH_KV.get('pagina:actual', 'json') as any);
-  if (!man || !man.version) return { error: 'El código de la página no está disponible ahora mismo. Inténtalo más tarde.' };
-  if (args?.parte === undefined || args?.parte === null) return { version: man.version, partes: man.partes, sha: man.sha || '' };
-  const n = Number(args.parte);
-  if (!Number.isInteger(n) || n < 0 || n >= man.partes) return { error: `Parte fuera de rango: ${args.parte}` };
-  const texto = await env.OAUTH_KV.get(`pagina:${man.version}:${n}`);
-  if (texto === null) return { error: 'Falta una parte del código. Inténtalo más tarde.' };
-  return { version: man.version, partes: man.partes, parte: n, texto };
+  // Dev: si la cuenta prueba una rama y esa rama tiene su página subida, se sirve esa (solo My CarrEar).
+  const rama = esLab(env) && String(args?.producto || 'mycarrear').toLowerCase() === 'mycarrear' ? ramaDe(env, email) : undefined;
+  if (rama && await env.OAUTH_KV.get(`pagina:lab:${rama}`)) return servirPagina(env.OAUTH_KV as any, `lab:${rama}`, lic, args);
+  return servirPagina(env.OAUTH_KV as any, canal(env), lic, args); // sin «producto»: idéntica a la de antes (My CarrEar)
 }
 
 // Secciones largas que solo se sirven a petición (paso): el catálogo de reglas.
@@ -213,21 +211,22 @@ async function instrucciones(env: Env, email: string, args: any) {
   if (lic.estado !== 'activa') return lic;
   const agente = String(args?.agente || '').toLowerCase();
   if (!AGENTES.includes(agente)) return { error: `Agente desconocido: ${agente}. Usa claire, leo, helena, nina, marco, maya, reglas o instalador.` };
-  if (SOLO_LAB.includes(agente) && !esLab(env)) return { error: `${agente} todavía no está disponible en tu plan.` };
+  if (!agentePermitido(agente, canal(env), productoDe(lic))) return { error: `${agente} todavía no está disponible en tu plan.` };
   if (esLab(env)) {
-    const m = await metodoLab(env, agente);
+    const rama = ramaDe(env, email);
+    const m = await metodoLab(rama ? { OAUTH_KV: env.OAUTH_KV as any, GITHUB_TOKEN: env.GITHUB_TOKEN, FUENTE_REPO: env.FUENTE_REPO, FUENTE_RAMA: rama } : env, agente);
     if (m.error) return { error: m.error };
     const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined);
     if (sec === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
-    return { agente, version: 'lab (' + m.origen + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
+    return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
   }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;
-  let texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  let texto = await leerDeCanal(env.OAUTH_KV as any, canal(env), claveAgente(agente, v.version));
   // El Instalador existe como método desde la 1.1: si la versión de la cuenta no lo trae (p. ej. 1.0), se sirve el del canal.
   if (!texto && agente === 'instalador') {
     const pub: any = await env.OAUTH_KV.get(`version:${canal(env)}`, 'json');
-    if (pub && pub.version) texto = await env.OAUTH_KV.get(claveAgente(agente, pub.version));
+    if (pub && pub.version) texto = await leerDeCanal(env.OAUTH_KV as any, canal(env), claveAgente(agente, pub.version));
   }
   if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
   const est: any = await estadoVersion(env.OAUTH_KV as any, canal(env), email);
@@ -257,10 +256,10 @@ async function licencia(env: Env, email: string): Promise<any> {
   const l = await licVigente(env as any, email);
   const regalo = l?.origen === 'regalo';
   if (l && l.estado === 'activa' && (l.hasta ? l.hasta >= new Date().toISOString().slice(0, 10) : !regalo)) // un regalo sin fecha de fin no vale
-    return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, addons: l.addons || [], origen: l.origen === 'regalo' ? 'regalo' : 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: l.origen === 'regalo' ? pago : web + '/cuenta' };
+    return { estado: 'activa', hasta: l.hasta || finDeMes(), cuenta: email, producto: productoDe(l), addons: l.addons || [], origen: l.origen === 'regalo' ? 'regalo' : 'suscripcion', gestionarUrl: web + '/cuenta', upgradeUrl: l.origen === 'regalo' ? pago : web + '/cuenta' };
   // 2) Licencias de piloto dadas a mano (variable LICENCIAS_ACTIVAS).
   const lista = String(env.LICENCIAS_ACTIVAS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
-  if (lista.includes(email)) return { estado: 'activa', hasta: finDeMes(), cuenta: email, addons: extras(env, email), origen: 'piloto', upgradeUrl: pago };
+  if (lista.includes(email)) return { estado: 'activa', hasta: finDeMes(), cuenta: email, producto: 'mycarrear', addons: extras(env, email), origen: 'piloto', upgradeUrl: pago };
   if (regalo) return { estado: 'inactiva', cuenta: email, origen: 'regalo', enlacePago: pago,
     mensaje: `Tu licencia regalo de CarrEar terminó${l!.hasta ? ' el ' + l!.hasta : ''}. Para seguir, suscríbete en el enlace con este mismo Gmail (${email}).` };
   return { estado: 'inactiva', cuenta: email, enlacePago: l ? web + '/cuenta' : pago,

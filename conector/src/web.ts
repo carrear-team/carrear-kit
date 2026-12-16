@@ -1,6 +1,6 @@
 // CarrEar · web B2C de prueba: alta → entrar con Google → pago en Stripe → licencia activa → instrucciones.
 // Solo modo prueba: si la clave de Stripe no es de prueba, no se crea ningún pago.
-// Guarda en el KV solo: correo, plan (extras), estado, fecha de fin e ids de Stripe. Nunca la tarjeta (la guarda Stripe).
+// Guarda en el KV la licencia: correo, plan (extras), estado, fecha de fin, idioma, estado e ids de Stripe; nada del contenido del usuario. Nunca la tarjeta (la guarda Stripe). Detalle completo para el cliente: /privacidad/.
 
 export interface WebEnv {
   OAUTH_KV: KVNamespace;
@@ -48,7 +48,8 @@ import { correoUnaVez, idioma } from './correo.ts'; // con extensión: así lo i
 
 // ---------- Licencias en el KV («lic:<correo>») ----------
 // origen «regalo» (9-dic-2026): licencia gratuita de amigos y familia, sin Stripe; la escribe solo Eric en el KV con fecha de fin («hasta»).
-export type Lic = { estado: 'activa' | 'inactiva'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; modo?: 'prueba' | 'real'; lang?: string; canal?: string; updatedAt: string };
+// producto (16-dic-2026): mycarrear (o sin campo) o works. Lo escribe Eric en el KV; un pago de la web nunca lo toca.
+export type Lic = { estado: 'activa' | 'inactiva'; producto?: 'mycarrear' | 'works'; addons: string[]; hasta: string; subId?: string; customerId?: string; stripeStatus?: string; origen?: 'suscripcion' | 'regalo'; modo?: 'prueba' | 'real'; lang?: string; canal?: string; updatedAt: string };
 
 // Licencias por canal (10-dic-2026). Real usa «lic:<correo>» (las de siempre, y los regalos); Beta «lic:beta:<correo>», Lab «lic:lab:<correo>».
 // Una compra hecha en Beta (tarjeta de prueba 4242) ya no vale en Real. Beta y Lab leen además la de Real (solo lectura),
@@ -201,7 +202,8 @@ ${filas}
 <div class="tot"><span>Total al mes</span><b id="tot">${eur(PLANES.base.cts)}</b></div>
 <p class="note">Primer mes gratis (${DIAS_GRATIS} días). Después se cobra cada mes; cancelas cuando quieras desde «Mi cuenta». Precios con IVA.</p>
 <input type="hidden" name="extras" id="ex" value="">
-<label class="chk"><input type="checkbox" id="acepto"><span>Acepto las condiciones de uso y la política de privacidad (versión de prueba).</span></label>
+<label class="chk"><input type="checkbox" id="acepto"><span>Acepto las <a href="/condiciones/" target="_blank" rel="noopener">condiciones de uso</a> y la <a href="/privacidad/" target="_blank" rel="noopener">política de privacidad</a> (versión de prueba).</span></label>
+<p class="note">Tus correos, tu calendario y tus documentos se quedan en tus cuentas de Google y de Claude: CarrEar no los guarda en sus servidores. <a href="https://support.claude.com/es/articles/10166901-usar-conectores-de-google-workspace" target="_blank" rel="noopener">Cómo los protege Claude</a></p>
 <button class="btn" id="go" disabled>Continuar con Google</button>
 <p class="note" style="margin-top:10px">Usa un solo Gmail para todo: el de tu calendario y el de tu Claude. Así tu equipo te reconoce al instalarlo.</p></div>
 </form>

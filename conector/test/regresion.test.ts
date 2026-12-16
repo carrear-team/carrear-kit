@@ -57,6 +57,8 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
     [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
+  'enlaces legales y confianza': [[WEB, /Acepto las <a href="\/condiciones\/"[^>]*>condiciones de uso<\/a> y la <a href="\/privacidad\/"/, 'condiciones y privacidad con enlace en /empezar-simple (#31)'],
+    ['conector/public/index.html', /¿Es seguro conectar mi correo y mi calendario\?/, 'pregunta de seguridad con enlaces oficiales']],
   'canales separados': [[IDX, /leerDeCanal\(env\.OAUTH_KV as any, canal\(env\), claveAgente\(agente, v\.version\)\)/, 'el método se lee por canal: un parche en Beta no llega a Real'],
     ['conector/src/versiones.ts', /return canal === 'real' \? clave : clave\.replace/, 'Real usa solo sus claves de siempre']],
   'm-20261216-dos-paginas': [[IDX, /return servirPagina\(env\.OAUTH_KV as any, canal\(env\), lic, args\)/, '«pagina» pasa por servirPagina'],

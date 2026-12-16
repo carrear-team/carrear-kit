@@ -1,6 +1,6 @@
 // CarrEar · web B2C de prueba: alta → entrar con Google → pago en Stripe → licencia activa → instrucciones.
 // Solo modo prueba: si la clave de Stripe no es de prueba, no se crea ningún pago.
-// Guarda en el KV solo: correo, plan (extras), estado, fecha de fin e ids de Stripe. Nunca la tarjeta (la guarda Stripe).
+// Guarda en el KV la licencia: correo, plan (extras), estado, fecha de fin, idioma, estado e ids de Stripe; nada del contenido del usuario. Nunca la tarjeta (la guarda Stripe). Detalle completo para el cliente: /privacidad/.
 
 export interface WebEnv {
   OAUTH_KV: KVNamespace;

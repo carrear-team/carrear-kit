@@ -5,8 +5,8 @@ import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/w
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
 import { correosDelDia, bienvenidasPendientes } from './correo';
-import { metodoLab, metodoEmpresa, EMPRESA } from './lab';
-import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, avisoVersion } from './versiones';
+import { metodoLab, metodoEmpresa, ramaDe, EMPRESA } from './lab';
+import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, leerDeCanal, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
 import { estadoPlugin } from './plugin';
 import { mejora, ACCIONES, DECISIONES } from './compartido';
@@ -26,6 +26,7 @@ interface Env {
   GITHUB_TOKEN?: string;         // secreto: token de SOLO LECTURA del repo privado de la fuente (lo pone Eric). Lab: métodos; todos los canales: «empresa» y «estado» (solo equipo)
   FUENTE_REPO?: string;          // «carrear-team/carrear-fuente» por defecto
   FUENTE_RAMA?: string;          // «main» por defecto
+  FUENTE_RAMAS?: string;         // solo lab, opcional: «correo=rama;…» para probar una rama con una cuenta (lab.ts). Lleva correos: nunca en este repo público
   EQUIPO?: string;               // secreto: correos del equipo que construye CarrEar (separados por comas). Solo ellos ven «empresa», «estado» y «mejora» (cualquier canal)
   ESTADO_TOKEN?: string;         // secreto (cualquier canal con equipo): token con escritura SOLO en el repo privado carrear-estado (lo pone Eric). Herramienta «mejora» (fase 2)
   ESTADO_REPO?: string;          // «carrear-team/carrear-estado» por defecto
@@ -34,7 +35,7 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.8.2';
+const VERSION = '0.8.3';
 const CRON_BIENVENIDA = '*/15 * * * *'; // el mismo texto que en wrangler.toml (real y beta)
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
@@ -183,7 +184,8 @@ const TOOLS = [
 async function pagina(env: Env, email: string, args: any) {
   const lic = await licencia(env, email);
   if (lic.estado !== 'activa') return lic;
-  const man = (await env.OAUTH_KV.get(`pagina:${canal(env)}`, 'json') as any) || (await env.OAUTH_KV.get('pagina:actual', 'json') as any);
+  const rama = esLab(env) ? ramaDe(env, email) : undefined; // página de la rama de prueba, si se subió
+  const man = (rama && await env.OAUTH_KV.get(`pagina:lab:${rama}`, 'json') as any) || (await env.OAUTH_KV.get(`pagina:${canal(env)}`, 'json') as any) || (await env.OAUTH_KV.get('pagina:actual', 'json') as any);
   if (!man || !man.version) return { error: 'El código de la página no está disponible ahora mismo. Inténtalo más tarde.' };
   if (args?.parte === undefined || args?.parte === null) return { version: man.version, partes: man.partes, sha: man.sha || '' };
   const n = Number(args.parte);
@@ -215,19 +217,20 @@ async function instrucciones(env: Env, email: string, args: any) {
   if (!AGENTES.includes(agente)) return { error: `Agente desconocido: ${agente}. Usa claire, leo, helena, nina, marco, maya, reglas o instalador.` };
   if (SOLO_LAB.includes(agente) && !esLab(env)) return { error: `${agente} todavía no está disponible en tu plan.` };
   if (esLab(env)) {
-    const m = await metodoLab(env, agente);
+    const rama = ramaDe(env, email);
+    const m = await metodoLab(rama ? { OAUTH_KV: env.OAUTH_KV as any, GITHUB_TOKEN: env.GITHUB_TOKEN, FUENTE_REPO: env.FUENTE_REPO, FUENTE_RAMA: rama } : env, agente);
     if (m.error) return { error: m.error };
     const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined);
     if (sec === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
-    return { agente, version: 'lab (' + m.origen + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
+    return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
   }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;
-  let texto = await env.OAUTH_KV.get(claveAgente(agente, v.version));
+  let texto = await leerDeCanal(env.OAUTH_KV as any, canal(env), claveAgente(agente, v.version));
   // El Instalador existe como método desde la 1.1: si la versión de la cuenta no lo trae (p. ej. 1.0), se sirve el del canal.
   if (!texto && agente === 'instalador') {
     const pub: any = await env.OAUTH_KV.get(`version:${canal(env)}`, 'json');
-    if (pub && pub.version) texto = await env.OAUTH_KV.get(claveAgente(agente, pub.version));
+    if (pub && pub.version) texto = await leerDeCanal(env.OAUTH_KV as any, canal(env), claveAgente(agente, pub.version));
   }
   if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
   const est: any = await estadoVersion(env.OAUTH_KV as any, canal(env), email);

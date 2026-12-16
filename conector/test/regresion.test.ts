@@ -54,6 +54,8 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
     [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
+  'canales separados': [[IDX, /leerDeCanal\(env\.OAUTH_KV as any, canal\(env\), claveAgente\(agente, v\.version\)\)/, 'el método se lee por canal: un parche en Beta no llega a Real'],
+    ['conector/src/versiones.ts', /return canal === 'real' \? clave : clave\.replace/, 'Real usa solo sus claves de siempre']],
   'Stripe prueba': [[WEB, /function esPrueba\(env: WebEnv\) \{ return \/\^\(sk\|rk\)_test_\//, 'solo claves de prueba'],
     [WEB, /if \(ev\.livemode\) return new Response\('solo modo prueba'/, 'los eventos en vivo se descartan']],
 };

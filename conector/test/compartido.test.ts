@@ -8,7 +8,7 @@ function gh() {
   const f = (async (u: string, o: any = {}) => {
     assert.match(u, /repos\/carrear-team\/carrear-estado\/contents\/mejoras\.json$/);
     assert.equal(o.headers.Authorization, 'Bearer w');
-    if (!o.method || o.method === 'GET') return st.content === null ? new Response('nf', { status: 404 }) : Response.json({ content: btoa(String.fromCharCode(...new TextEncoder().encode(st.content))), sha: 's' + st.sha });
+    if (!o.method || o.method === 'GET') return st.content === null ? new Response('nf', { status: 404 }) : Response.json({ content: Buffer.from(st.content, 'utf8').toString('base64'), sha: 's' + st.sha });
     const b = JSON.parse(o.body); st.puts++;
     if (st.conflictoUnaVez) { st.conflictoUnaVez = false; st.sha++; return new Response('conflict', { status: 409 }); }
     if (st.content === null && b.sha) return new Response('x', { status: 409 });
@@ -124,4 +124,17 @@ test('listar con filtro', async () => {
   assert.match(r.texto!, /Mejoras \(2\)/);
   r = await mejora(ENV, { accion: 'listar', estado: 'abierta' }, B, g.f, T0);
   assert.match(r.texto!, /Uno/); assert.doesNotMatch(r.texto!, /Dos/);
+});
+
+test('archivo grande (más de 1 MB): escribir no revienta la pila (incidencia 16-dic)', async () => {
+  const g = gh();
+  const mejoras: any = {};
+  for (let i = 0; i < 400; i++) mejoras['m-' + i] = { id: 'm-' + i, titulo: 'Mejora ' + i, estado: 'abierta', creada: T0.toISOString(), por: A, candado: null, firmas: {}, historial: Array.from({ length: 6 }, () => ({ at: T0.toISOString(), cuenta: A, tipo: 'comentario', texto: 'ñ'.repeat(400) })) };
+  g.st.content = JSON.stringify({ version: 1, mejoras }, null, 2) + '\n';
+  assert.ok(g.st.content.length > 1_000_000);
+  const r = await mejora(ENV, { accion: 'comentar', id: 'm-7', texto: 'sigue funcionando con acentos: ñ é ü' }, B, g.f, T0);
+  assert.equal(r.error, undefined);
+  assert.match(r.texto!, /Comentario guardado en m-7/);
+  assert.equal(g.doc().mejoras['m-7'].historial.at(-1).texto, 'sigue funcionando con acentos: ñ é ü');
+  assert.equal(Object.keys(g.doc().mejoras).length, 400);
 });

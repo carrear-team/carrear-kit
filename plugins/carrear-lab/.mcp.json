@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "carrear": {
-      "type": "http",
-      "url": "https://carrear-conector-lab.ericalexandre-pulido.workers.dev/mcp"
-    }
-  }
-}

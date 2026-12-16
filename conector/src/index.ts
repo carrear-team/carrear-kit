@@ -283,7 +283,7 @@ const apiHandler = {
     switch (method) {
       case 'initialize':
         return rpc(id, { protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'carrear', title: esLab(env) ? 'CarrEar Lab' : 'CarrEar', version: VERSION },
+          serverInfo: { name: 'carrear', title: esLab(env) ? 'carrear' : 'CarrEar', version: VERSION }, // Lab se presenta como «carrear», el nombre que buscan las páginas (cascarón y Works), igual que el conector del plugin en Beta y Real (16-dic-2026)
           instructions: instruccionesPara(env, props.email) });
       case 'ping': return rpc(id, {});
       case 'tools/list': return rpc(id, { tools: herramientasPara(env, props.email) });

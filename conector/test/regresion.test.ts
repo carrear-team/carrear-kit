@@ -61,6 +61,7 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['conector/public/index.html', /¿Es seguro conectar mi correo y mi calendario\?/, 'pregunta de seguridad con enlaces oficiales']],
   'canales separados': [[IDX, /leerDeCanal\(env\.OAUTH_KV as any, canal\(env\), claveAgente\(agente, v\.version\)\)/, 'el método se lee por canal: un parche en Beta no llega a Real'],
     ['conector/src/versiones.ts', /return canal === 'real' \? clave : clave\.replace/, 'Real usa solo sus claves de siempre']],
+  'm-20261216-lab-carrear': [[IDX, /title: esLab\(env\) \? 'carrear' : 'CarrEar'/, 'el conector de Lab se presenta como «carrear»: las páginas lo encuentran']],
   'm-20261216-cascaron-works': [['pagina/carrear-works.html', /PROD = 'works';\n  window\.CR_PRODUCTO = PROD;/, 'el cascarón Works se declara Works antes de cargar la página'],
     ['pagina/carrear-works.html', /if\(lic\.producto !== PROD\)\{ saveC\(\{ ok: false, at: Date\.now\(\) \}\); gate\(t\('noworks'\), ''\); return; \}/, 'sin licencia Works, no se abre'],
     ['pagina/carrear-works.html', /if\(man\.producto !== PROD\)\{ throw/, 'solo acepta un manifiesto de Works'],

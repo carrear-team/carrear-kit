@@ -6,11 +6,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { claveLic, canalDe, webRoute } from '../src/web.ts';
 import { PLUGIN_MINIMO, estadoPlugin } from '../src/plugin.ts';
+import { correoUnaVez } from '../src/correo.ts';
 
 const K = new URL('../../', import.meta.url).pathname; // raíz de carrear-kit
 // En el código (.ts) los patrones se buscan sin comentarios: una guarda comentada no cuenta como presente.
 const sinComentarios = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{}(),])\/\/.*$/gm, '$1');
-const leer = (p: string) => { const t = readFileSync(K + p, 'utf8'); return p.endsWith('.ts') ? sinComentarios(t) : t; };
+// En HTML se quitan los comentarios <!-- … -->: un texto comentado tampoco cuenta.
+const sinComentariosHtml = (t: string) => t.replace(/<!--[\s\S]*?-->/g, '');
+const leer = (p: string) => { const t = readFileSync(K + p, 'utf8'); return p.endsWith('.ts') ? sinComentarios(t) : p.endsWith('.html') ? sinComentariosHtml(t) : t; };
 const WEB = 'conector/src/web.ts', IDX = 'conector/src/index.ts', COR = 'conector/src/correo.ts', HTML = 'conector/public/index.html';
 const HUMO = 'plugins/carrear-humo', BETA = 'plugins/carrear-beta';
 
@@ -116,4 +119,15 @@ test('regresión Stripe (prueba de comportamiento): un evento en vivo bien firma
   const r = await webRoute(req, env, new URL(req.url));
   assert.equal(await r!.text(), 'solo modo prueba');
   assert.equal(llamadas, 0); assert.equal(m.size, 0);
+});
+
+test('regresión #26 (prueba de comportamiento): el mismo correo sale una sola vez y la marca no lleva el correo en claro', async () => {
+  const m = new Map<string, string>();
+  const env: any = { CANAL: 'real', BIRD_API_KEY: 'k', OAUTH_KV: { async get(k: string) { return m.get(k) ?? null; }, async put(k: string, v: string) { m.set(k, v); } } };
+  let envios = 0; (globalThis as any).fetch = async () => { envios++; return new Response('{}', { status: 200 }); };
+  const l: any = { estado: 'activa', addons: [], hasta: '2027-01-20', origen: 'regalo' };
+  const a = await correoUnaVez(env, 'bienvenida', 'Alguien@Ejemplo.test', l, 'https://x.test');
+  const b = await correoUnaVez(env, 'bienvenida', 'Alguien@Ejemplo.test', l, 'https://x.test');
+  assert.equal(a.ok, true); assert.equal(b.ok, false); assert.equal((b as any).motivo, 'ya enviado'); assert.equal(envios, 1);
+  for (const k of m.keys()) assert.ok(k.startsWith('mail:bienvenida:real:') && !/@|alguien|ejemplo/i.test(k), `marca con el correo en claro: ${k}`);
 });

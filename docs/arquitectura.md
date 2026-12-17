@@ -75,7 +75,7 @@ Claude guarda en la cuenta de la persona una página de arranque (`carrear.html`
 
 Si la licencia viene de Stripe y lleva más de 6 horas sin confirmar, se vuelve a preguntar a Stripe. Si Stripe no responde, se mantiene lo guardado.
 
-**Pagos:** el código solo admite claves de **prueba** de Stripe. Con una clave real no crea ningún pago y descarta los avisos reales. Cobrar de verdad exige cambiar el código.
+**Pagos:** los lleva Stripe. Su configuración y lo que queda pendiente se documentan en `carrear-fuente`, que es privado.
 
 ## Qué se guarda: el KV
 

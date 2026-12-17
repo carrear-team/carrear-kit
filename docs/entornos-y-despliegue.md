@@ -36,7 +36,7 @@ Comprobado el 17-dic-2026 con los resultados que Cloudflare deja en GitHub y com
 
 Cloudflare también intenta construir Producción al unir a `main` y a `beta`, y también termina en error. Por eso la marca roja «Workers Builds: carrear-conector» aparece casi siempre.
 
-**Sin confirmar**, porque solo se ve en el panel de Cloudflare: por qué falla, qué rama tiene configurada Producción y con qué orden construye. Hasta saberlo, **no arregles esa construcción a ciegas**: si está configurada para `main`, arreglarla enviaría `main` a los clientes.
+No cambies la configuración de esa construcción sin hablarlo antes. Lo que falta por confirmar está en `carrear-fuente`.
 
 ## Subir un cambio del conector o de la web
 
@@ -44,7 +44,7 @@ Cloudflare también intenta construir Producción al unir a `main` y a `beta`, y
 2. **Probar en Dev** con una cuenta del equipo.
 3. **Promoción a `beta`:** una propuesta con **solo ese cambio**, no todo `main`. Al unirla, se despliega Staging.
 4. **Probar en Staging.** El tiempo mínimo lo fijan las reglas del equipo, en `carrear-fuente`.
-5. **Promoción a `real`,** con el sí de Eric y, otra vez, solo ese cambio.
+5. **Promoción a `real`,** con el sí de Eric o Edmond y, otra vez, solo ese cambio.
 6. **Desplegar Producción a mano,** desde la rama `real` limpia y al día:
 
 ```

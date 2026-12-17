@@ -11,20 +11,21 @@ import argparse, json, os, re, sys, unicodedata, urllib.request
 from pathlib import Path
 
 APARTADOS = [
-    ('Qué cambia', r'que (cambia|hace|corrige|anade|trae|es)\b|^cambios?\b|^resumen\b|^detalle'),
+    ('Qué cambia', r'^(lo )?que (se )?(cambia|hace|corrige|anade|trae|es)\b|^cambios?\b|^resumen\b|^detalle'),
     ('Por qué', r'^(y )?por que\b|\by por que\b|^para que\b|^motivo|^contexto|^problema'),
-    ('Pruebas', r'^pruebas?\b|^comprobad|^comprobaciones|^como se (ha )?prob|^verificad'),
+    ('Pruebas', r'^pruebas?\b(?!.*(pendiente|sin hacer|por hacer))|^comprobad|^comprobaciones|^como se (ha )?prob|^verificad'),
     ('Qué no está probado', r'no (esta |se ha |se )?(com)?probad|sin probar|falta (por )?probar|^limites|^riesgos'),
-    ('Cómo se deshace', r'(como se |para )?(deshac|reviert|revertir)|vuelta atras'),
+    ('Cómo se deshace', r'(como se |para )?(deshac|reviert|revertir)|vuelta atras|^rollback'),
 ]
 VERSION = ('Versión o canales', r'^version|^canales')
 A_CLIENTES = ('agentes/', 'comun/', 'pagina/', 'pagina-works/', 'versiones/',          # carrear-fuente
-              'plugins/', 'conector/src/', 'conector/public/', 'conector/wrangler.toml')  # carrear-kit (el mismo archivo en los dos repos)
-TAREA = re.compile(r'(?i)\b(?:issues?|tarea|ficha|mejora|propuesta)\b[^\n]{0,40}?(?:#\d+|\b[pm]-?\d{4}[\w-]*|\bd-\d{8}[\w-]*)|\bsin tarea\s*:\s*\S.{7,}')
+              '.claude-plugin/', 'plugins/', 'conector/src/', 'conector/public/', 'conector/wrangler.toml')  # carrear-kit (el mismo archivo en los dos repos)
+TAREA = re.compile(r'(?i)\b(?:issues?|tarea|ficha|mejora|propuesta|close[sd]?|fix(?:e[sd])?|resolve[sd]?|cierra|resuelve)\b(?:(?!ningun|encima|sobre)[^\n]){0,40}?(?:#\d+|\b[pm]-?\d{4}[\w-]*|\bd-\d{8}[\w-]*)|/issues/\d+|\bsin tarea\s*:\s*\S.{7,}')
 MINIMO = 15                                                             # letras: «sí» u «ok» no explican nada
 
 
 def plano(s):
+    s = re.sub(r'^[\W\d_]+', '', s)                                    # «🧪 Pruebas» y «3. Pruebas» valen igual
     s = ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn')
     return re.sub(r'\s+', ' ', re.sub(r'[*_`#¿?:]', '', s)).strip()
 
@@ -34,11 +35,14 @@ def apartados(texto):
     Un subtítulo no cierra su apartado: su texto cuenta también para el título de encima."""
     texto = re.sub(r'<!--.*?-->', '', (texto or '').replace('\r', ''), flags=re.S)
     out, en_codigo = [], False
+    if len(re.findall(r'(?m)^\s*```', texto)) % 2:                     # un bloque sin cerrar no se traga lo que viene detrás
+        i = texto.rindex('```')
+        texto = texto[:i] + texto[i + 3:]
     for l in texto.split('\n'):
         if l.lstrip().startswith('```'):
             en_codigo = not en_codigo
         m = None if en_codigo else re.match(r'^(#{1,6})\s+(.+)$', l)
-        n = None if en_codigo or m else re.match(r'^\s*\*\*(.+?)\*\*\s*(.*)$', l)
+        n = None if en_codigo or m else re.match(r'^\s*(?:[-*+]\s+)?\*\*(.+?)\*\*\s*(.*)$', l)
         if m:
             out.append([len(m[1]), plano(m[2]), ''])
         elif n:
@@ -61,7 +65,7 @@ def apartados(texto):
 
 
 def con_texto(c):
-    c = re.sub(r'(?m)^\s*-\s*\[ \].*$', '', c)                          # una casilla sin marcar es una promesa, no una prueba
+    c = re.sub(r'(?m)^\s*(?:[-*+]|\d+[.)])\s*\[ \].*$', '', c)                          # una casilla sin marcar es una promesa, no una prueba
     c = re.sub(r'\((una o dos frases|decisión, fecha|carrear-)[^)]*\)', '', c)
     return len(re.findall(r'\w', c)) >= MINIMO
 

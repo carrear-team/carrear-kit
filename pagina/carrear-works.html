@@ -286,13 +286,11 @@
         </div>
       </details>
       <details class="rules-cat" data-cat="whatsapp">
-        <summary><span class="rc-label"><span class="car">▶</span>💬 WhatsApp: alertas y respuestas automáticas</span><span class="rc-count" id="count-wa-rules">—</span></summary>
+        <summary><span class="rc-label"><span class="car">▶</span>💬 WhatsApp: alertas</span><span class="rc-count" id="count-wa-rules">—</span></summary>
         <div class="rules-body">
-          <p><b>Respuesta automática (Make, en tiempo real):</b> para los grupos que marques en «⚙️ Reglas de la respuesta automática», salvo quien tenga «no» en la columna K de la pestaña WhatsApp de tu hoja «Digital Brain — Personas». Si pasan los minutos que elijas en «⚙️ Reglas de la respuesta automática» (panel WhatsApp) sin que contestes, responde con tu voz para esa persona: saludos y «¿cómo estás?» los contesta; si te piden algo (plan, fecha, dato, favor) manda un mensaje de espera y, si no está claro, pregunta si es urgente; nunca inventa nada. Temas sensibles (salud, dinero, malas noticias, conflicto, algo íntimo): no responde. Todo queda en la pestaña «Registro WhatsApp».</p>
-          <p><b>Push al móvil:</b> solo si el mensaje es urgente o sensible, por la app de Make en tu iPhone.</p>
-          <p><b>Revisión de la Chief of Staff:</b> cada 2 horas de 7:00 a 23:00 te avisa aquí arriba de lo importante que sigue sin respuesta, con borrador en tu voz. Lo que Make contestó con un mensaje de espera sigue contando como pendiente. Nunca envía nada por ti.</p>
+          <p><b>Revisión de la Chief of Staff:</b> cada 2 horas de 7:00 a 23:00 te avisa aquí arriba de lo importante que sigue sin respuesta, con borrador en tu voz. Nunca envía nada por ti.</p>
           <div id="wa-rules-live"></div>
-          <p class="wa-rules-links" id="wa-rules-links"><a href="#" target="_blank" rel="noopener">Elegir quién recibe respuesta automática (columna K) ↗</a></p>
+          <p class="wa-rules-links" id="wa-rules-links"></p>
         </div>
       </details>
       <details class="rules-cat" data-cat="accion">
@@ -748,20 +746,42 @@
     try{ navigator.clipboard.writeText(q).then(done, done); }catch(e){ done(); }
   }, true);
 
-  async function bajar(mcp, man){
-    var n = man.partes, got = new Array(n), hechos = 0, sig = 0;
+  async function bajar(mcp, man, desde, cuantas){
+    var base = desde || 0, n = cuantas || man.partes, got = new Array(n), hechos = 0, sig = 0;
     async function uno(){
       while(sig < n){
-        var i = sig++, r = null, k;
+        var j = sig++, i = base + j, r = null, k;
         for(k = 0; k < 3 && !r; k++){
           try{ var x = await mcp.callTool('carrear', 'pagina', { parte: i, producto: PROD }); var p = (x && x.payload) || {}; if(typeof p.texto === 'string' && p.version === man.version) r = p.texto; }catch(e){}
         }
         if(r === null) throw new Error('parte ' + i);
-        got[i] = r; hechos++; prog(10 + 85 * hechos / n);
+        got[j] = r; hechos++; prog(10 + 85 * hechos / n);
       }
     }
     await Promise.all([uno(), uno(), uno()]);
     return got.join('');
+  }
+
+  /* carga por partes (17-dic): primero el núcleo (lo que se ve al abrir), el diccionario solo si el idioma no es
+     español, y el resto de pantallas después de pintar o al cambiar de pantalla. Cada grupo queda en la caché. */
+  function idioma(){ var l = ''; try{ l = localStorage.getItem('cr-lang') || ''; }catch(e){} if(!l) l = String(navigator.language || 'es').slice(0, 2); return l; }
+  function dic(G, l){ return G && G['i18n-' + l] ? 'i18n-' + l : 'i18n'; }
+  function runCache(cache){ if(cache.nucleo){ run(cache.nucleo); var l = idioma(), g = cache['i18n-' + l] ? 'i18n-' + l : 'i18n'; if(l !== 'es' && cache[g]) run(cache[g]); if(cache.resto) setTimeout(function(){ run(cache.resto); }, 600); } else run(cache.texto); }
+  async function porGrupos(mcp, man, cache){
+    var G = man.grupos, C = (cache && cache.version === man.version && cache.nucleo) ? cache : { version: man.version }, hecho = {};
+    async function uno(g){
+      if(!G[g] || hecho[g]) return; hecho[g] = 1;
+      var t = C[g] || await bajar(mcp, man, G[g][0], G[g][1]);
+      if(!C[g]){ C[g] = t; cachePut(C); }
+      run(t);
+    }
+    await uno('nucleo');
+    // un diccionario por idioma: en inglés no se baja el francés, y al revés
+    if(idioma() !== 'es') uno(dic(G, idioma())).catch(function(e){ console.error('[CarrEar] idioma', e); });
+    window.addEventListener('cr-lang', function(e){ if(e && e.detail && e.detail.lang && e.detail.lang !== 'es') uno(dic(G, e.detail.lang)).catch(function(){}); });
+    var resto = function(){ uno('resto').catch(function(e){ console.error('[CarrEar] resto', e); }); };
+    window.addEventListener('hashchange', resto, { once: true });
+    setTimeout(resto, 600);
   }
 
   async function boot(){
@@ -769,14 +789,14 @@
     try{ mcp = await window.claude.use('mcp'); }catch(e){}
     var gracia = c && c.ok && Date.now() - c.at < GRACE && c.lic && c.lic.producto === PROD;
     if(!mcp){
-      if(gracia && cache){ run(cache.texto); after(c.lic || null); return; }
+      if(gracia && cache){ runCache(cache); after(c.lic || null); return; }
       gate(t('nomcp'), ''); return;
     }
     var lic;
     try{
       var r = await mcp.callTool('carrear', 'licencia', {}); lic = (r && r.payload) || {};
     }catch(e){
-      if(gracia && cache){ run(cache.texto); after(c.lic || null); return; }
+      if(gracia && cache){ runCache(cache); after(c.lic || null); return; }
       var code = (e && e.code) || '';
       if(code === 'not_granted' || code === 'consent_required' || code === 'dismissed'){ gate(t('perm'), ''); return; }
       gate(t('err'), 'https://claude.ai/settings/connectors'); return;
@@ -789,13 +809,14 @@
       var m = await mcp.callTool('carrear', 'pagina', { producto: PROD }); var man = (m && m.payload) || {};
       if(!man.version){ throw new Error(man.error || 'sin versión'); }
       if(man.producto !== PROD){ throw new Error('el manifiesto no es de Works'); }
+      if(man.grupos && man.grupos.nucleo){ await porGrupos(mcp, man, cache); after(lic); return; }
       var texto;
       if(cache && cache.version === man.version) texto = cache.texto;
       else { texto = await bajar(mcp, man); cachePut({ version: man.version, texto: texto }); }
       run(texto); after(lic);
     }catch(e){
       console.error('[CarrEar] código', e);
-      if(cache){ run(cache.texto); after(lic); return; }
+      if(cache){ runCache(cache); after(lic); return; }
       gate(t('code'), '');
     }
   }

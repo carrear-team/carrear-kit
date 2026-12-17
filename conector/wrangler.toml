@@ -13,6 +13,11 @@ keep_vars = true
 [triggers]
 crons = ["37 8 * * *", "*/15 * * * *"]
 
+# Candado de rama (17-dic-2026, tras el incidente del 16-dic): antes de cada despliegue, Wrangler corre este script.
+# Real solo se publica desde la rama «real», al día con GitHub; si no, el despliegue se para.
+[build]
+command = "node scripts/rama.mjs real"
+
 [[kv_namespaces]]
 binding = "OAUTH_KV"
 id = "4d7a4765480a40a1a3d0575f258eeda1"
@@ -24,7 +29,7 @@ binding = "ASSETS"
 not_found_handling = "none"
 
 # ---- Canal beta (p-0322): mismo código, otro Worker. Lo usan Eric y la cuenta de prueba.
-# Despliegue (Eric): npx wrangler deploy --env beta
+# Despliegue: fusionar la PR en la rama «beta» (Workers Builds lo publica). A mano, solo con la rama «beta» en checkout y al día: el candado [env.beta.build] para cualquier otro caso.
 # En el Worker «carrear-conector-beta» (Settings › Variables): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (secreto),
 # LICENCIAS_ACTIVAS (las cuentas de beta), PUBLIC_URL (su dirección workers.dev), EQUIPO y GITHUB_TOKEN (secreto: solo lectura de
 # carrear-fuente; lo usan «empresa» y «estado», solo para el equipo). En Google Cloud, añadir <PUBLIC_URL>/callback
@@ -34,6 +39,11 @@ not_found_handling = "none"
 name = "carrear-conector-beta"
 vars = { CANAL = "beta" }
 keep_vars = true
+
+# Candado de rama (17-dic-2026, tras el incidente del 16-dic): antes de cada despliegue, Wrangler corre este script.
+# Beta solo se publica desde la rama «beta», al día con GitHub; si no, el despliegue se para.
+[env.beta.build]
+command = "node scripts/rama.mjs beta"
 
 [env.beta.triggers]
 crons = ["37 8 * * *", "*/15 * * * *"]
@@ -59,6 +69,11 @@ name = "carrear-conector-lab"
 # Igual FUENTE_RAMAS («correo=rama»): esa cuenta de prueba recibe los métodos de esa rama de carrear-fuente; las demás siguen en main.
 vars = { CANAL = "lab", GOOGLE_CLIENT_ID = "855513488412-jd97u50ddm63k7tgaqi954s747q1vf7m.apps.googleusercontent.com", PUBLIC_URL = "https://carrear-conector-lab.ericalexandre-pulido.workers.dev" }
 keep_vars = true
+
+# Candado de rama (17-dic-2026, tras el incidente del 16-dic): antes de cada despliegue, Wrangler corre este script.
+# Lab: sin candado (siempre lo último de main); el bloque existe para no heredar el de Real.
+[env.lab.build]
+command = "node scripts/rama.mjs lab"
 
 [[env.lab.kv_namespaces]]
 binding = "OAUTH_KV"

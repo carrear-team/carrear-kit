@@ -40,6 +40,14 @@ function lineaVersion(canal: string, pub: any): string {
     (pub.porDefecto ? ` · por defecto: ${pub.porDefecto}` : '') + (pub.plazoDias !== undefined ? ` · plazo ${pub.plazoDias} días` : '') + '.';
 }
 
+// Versión vigente de las reglas comunes (m-20261217-candado-despliegue-y-recarga-reglas): un chat que cargó una copia
+// más vieja (o hace más de un día) las recarga con «empresa» antes de actuar (carrear-reglas §0).
+export function versionReglas(txt: string | null): string {
+  const m = txt && /^# Reglas comunes de CarrEar · (v[\d.]+)(?: \(([^)]+)\))?/m.exec(txt);
+  if (!m) return '- **Reglas comunes**: no pude leer su versión en `empresa/carrear-reglas/SKILL.md`.';
+  return `- **Reglas comunes vigentes: ${m[1]}${m[2] ? ' (' + m[2] + ')' : ''}.** Si tu copia en este chat es más vieja o la cargaste hace más de un día, recarga «reglas» y tu método con «empresa» antes de actuar (carrear-reglas §0).`;
+}
+
 export async function leerEstado(env: EstadoEnv, args: any, canal: string, version: string, f: typeof fetch = fetch, now = new Date()): Promise<{ texto?: string; error?: string }> {
   const que = String(args?.que || 'todo').toLowerCase();
   if (!QUE.includes(que)) return { error: `«que» desconocido: ${que}. Usa liberaciones, versiones o todo.` };
@@ -52,6 +60,7 @@ export async function leerEstado(env: EstadoEnv, args: any, canal: string, versi
 
   const partes: string[] = [`# Estado de CarrEar Works (solo lectura)`, `Leído ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC de carrear-fuente (main) y del KV · conector ${version}, canal ${canal}. Caché ${CACHE_S} s.`];
   try {
+    partes.push('', versionReglas(await archivo(env, 'empresa/carrear-reglas/SKILL.md', f)));
     if (que === 'liberaciones' || que === 'todo') {
       const lib = await archivo(env, 'estado/liberaciones.md', f);
       partes.push('', '## Liberaciones', lib === null ? '_Aún no existe `estado/liberaciones.md` en main. La fuente es la pantalla Liberaciones._' : lib.trim());

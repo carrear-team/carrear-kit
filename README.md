@@ -1,39 +1,54 @@
 # carrear-kit
 
-Marketplace de plugins de CarrEar.
+Lo que una persona instala y usa para tener CarrEar en su Claude: la web, el conector y los plugins.
 
-## Plugins
-- **carrear** 0.3.0 — kit de prueba de humo: `carrear-hola` (cascarón) y `carrear-instalar-humo` (mini-instalador según el onboarding de cliente: proyecto «Digital Brain», chat «📌 Instalador — CarrEar», carpeta «Digital Brain — <Nombre>» con 6 subcarpetas, «Digital Brain — Configuración», bitácora de pruebas aparte y tarea «⚙️ CarrEar — prueba de humo (diaria)»).
+> **Este repositorio es público.** Aquí no van datos de personas, claves ni el método de los agentes. El método vive en el repositorio privado `carrear-fuente`.
 
-No contiene datos de ninguna persona.
+> **Cuidado con `plugins/` y con el catálogo.** Al unir un cambio a `main`, llega a los clientes que sincronizan el plugin, sin pasar por Staging. Se revisa como si fuera Producción.
 
-## Instalar
-En Claude Code: `/plugin install carrear --marketplace carrear-team/carrear-kit`
-En claude.ai: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio › `carrear-team/carrear-kit` › Sincronizar; luego, en De tus marketplaces, «carrear» › Agregar (en Beta, «carrear-beta»; solo uno de los dos).
+## Qué hay
 
-## Despliegue del conector (Cloudflare Workers Builds)
-Cada cambio en `main` (carpeta `conector/`) se despliega solo en los tres workers:
-- `carrear-conector` (Real, clientes): `npx wrangler deploy`
-- `carrear-conector-beta` (Beta, cuenta de prueba): `npx wrangler deploy --env beta`
-- `carrear-conector-lab` (Lab, cuenta de la empresa): `npx wrangler deploy --env lab`
+| Carpeta | Qué es |
+|---|---|
+| `conector/` | El Worker de Cloudflare: web, inicio de sesión, licencias, pagos, correos y herramientas para Claude |
+| `plugins/carrear-humo/` | El plugin **carrear**, el de los clientes. La carpeta conserva su nombre antiguo |
+| `plugins/carrear-beta/` | El plugin **carrear-beta**, el de Staging |
+| `.claude-plugin/marketplace.json` | El catálogo: qué plugins se ofrecen y en qué versión |
+| `pagina/` | Páginas de arranque que pide el código al conector, y la página provisional |
+| `tools/video-instalacion/` | Cómo se genera el vídeo de instalación |
 
-Variables y secretos (GOOGLE_*, LICENCIAS_ACTIVAS, EQUIPO, GITHUB_TOKEN) viven en el panel de Cloudflare, nunca en el repo. Sin `EQUIPO`, nadie ve la herramienta «empresa».
+## Documentación
 
-Herramientas solo para el equipo (correos en `EQUIPO`): «empresa» (agentes de empresa en vivo desde carrear-fuente, todos los canales) «estado» (0.7.0, solo lectura: liberaciones, versiones beta/real y huellas; caché 60 s en el KV por canal) y «mejora» (registro compartido en carrear-estado), las tres en todos los canales desde el 9-dic. «empresa» y «estado» leen con `GITHUB_TOKEN` (solo lectura) y «mejora» escribe con `ESTADO_TOKEN` (solo carrear-estado; «decidir» solo para `DECISORES`): deben estar en el worker de cada canal donde se usen. Pruebas: `cd conector && npm test`.
+1. [Arquitectura](docs/arquitectura.md): las piezas, cómo se hablan y qué se guarda.
+2. [Entornos y despliegue](docs/entornos-y-despliegue.md): Dev, Staging y Producción, cómo se sube y cómo se vuelve atrás.
+3. [Herramientas del conector](docs/herramientas-del-conector.md): qué puede pedirle Claude y quién puede usar cada una.
+4. [Operaciones](docs/operaciones.md): licencias regalo y correos automáticos.
 
-## Correos automáticos (10-dic-2026)
-Salen de hello@carrearworks.com con Bird (`src/correo.ts`): bienvenida con el enlace a `/#gracias` y los pasos de instalación (al comprar, y a los regalos en la corrida diaria), aviso 7 días antes de que termine el acceso gratis y aviso el día que termina un regalo. Una sola vez cada uno (marca `mail:*` con huella del correo, 400 días). El aviso de «primer cobro» solo va a suscripciones en modo real. Cron diario 8:37 UTC en Real y Beta; Lab no manda correos.
-Para encenderlos (Eric): verificar `carrearworks.com` en Bird (registros SPF/DKIM en el DNS), crear una clave de API del workspace y ponerla como secreto `BIRD_API_KEY` en `carrear-conector` y `carrear-conector-beta`. Sin la clave no sale nada. Orden de despliegue de este cambio: Beta, migración de las compras de prueba hechas desde Beta (de `lic:` a `lic:beta:`), y al final Real.
+## Instalar el plugin
 
-## Licencias regalo (amigos y familia, piloto)
-Acceso gratuito por invitación, sin Stripe (decisión del frente Onboarding, 9-dic-2026). **Solo las da Eric**, con wrangler desde su Mac; nadie más escribe en el KV.
-- Clave `lic:<gmail en minúsculas>` (Real; los clientes de prueba van a Real, decisión de Eric 10-dic) con `{"estado":"activa","addons":["pro","nina","marco"],"hasta":"AAAA-MM-DD","origen":"regalo","lang":"es","updatedAt":"<hoy ISO>"}`. `lang` (es, fr o en) es el idioma de sus correos. El Gmail es el mismo con el que la persona entrará en Claude y conectará CarrEar.
-- Comando: `npx --yes wrangler kv key put --namespace-id 4d7a4765480a40a1a3d0575f258eeda1 --remote "lic:<gmail>" '<json>'`; comprobar con `kv key get`.
-- La herramienta «licencia» la da por activa hasta «hasta» (origen «regalo»; **sin «hasta» no vale**), nunca consulta Stripe; al vencer pasa a inactiva con el enlace para suscribirse. «Mi cuenta» le dice que es regalo y hasta cuándo. Si la persona se suscribe después con el mismo Gmail, Stripe sobrescribe la licencia (origen pasa a «suscripcion»; la prueba de 30 días empieza ese día, no al acabar el regalo).
-- No se da a quien ya tiene suscripción: `kv key put` sustituye el JSON entero y se perderían sus datos de Stripe.
-- Vale en Real, y también en Beta y Lab (que leen la de Real en solo lectura). Al revés no: desde el 10-dic cada canal guarda sus licencias aparte (Real `lic:<correo>`, Beta `lic:beta:<correo>`, Lab `lic:lab:<correo>`), así que una compra de prueba con 4242 en Beta ya no abre Real.
-- En Real, quien tiene un regalo vigente y entra por «Empezar mi mes gratis» va directo a la bienvenida, sin Stripe. En Beta no (solo equipo: compra con 4242). El enlace directo a la bienvenida es `https://mycarrear.com/#gracias`. Registro de quién la tiene: en el Digital Brain de Eric (datos personales), nunca en este repo; en el Drive de la empresa solo el número y la fecha de fin.
+- **claude.ai**: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio › `carrear-team/carrear-kit` › Sincronizar. Después, en «De tus marketplaces», «carrear» › Agregar. En Staging, «carrear-beta». Solo uno de los dos.
+- **Claude Code**: `/plugin install carrear --marketplace carrear-team/carrear-kit`
 
-## Puerta de no regresión (1.3)
+## Cambiar algo
 
-`conector/test/regresion.test.ts` (corre con `npm test`) comprueba que cada arreglo publicado del kit sigue en main. **Cada arreglo nuevo añade su línea en la misma PR que lo construye.** Pareja de `generador/regresion_check.py` en carrear-fuente.
+Hace falta Node 22 (`conector/.nvmrc`).
+
+```
+cd conector
+npm ci
+npm test            # conector, no regresión y coherencia
+npm run tipos       # el código encaja entre sí
+npm run compilar    # los tres Workers se construyen, sin subir nada
+```
+
+GitHub corre lo mismo en cada cambio.
+
+| Prueba | Qué vigila |
+|---|---|
+| `test/*.test.ts` | Licencias, versiones, páginas, correos, estado y mejoras |
+| `test/regresion.test.ts` | Que cada arreglo ya publicado siga aquí. **Cada arreglo nuevo añade su línea en el mismo cambio** |
+| `test/coherencia.test.ts` | Que el catálogo, los plugins, las skills, la web y estos documentos digan lo mismo y no apunten a nada que no exista |
+
+**Qué no demuestran:** que Google, Stripe o el correo respondan, ni que Claude siga las instrucciones. Eso se prueba en Staging.
+
+Si añades una herramienta, una variable o un tipo de clave del KV, las pruebas piden que la documentes en `docs/`.

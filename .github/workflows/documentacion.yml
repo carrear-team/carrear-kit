@@ -1,0 +1,30 @@
+# Cada PR explica qué cambia, por qué, con qué se probó, qué no se probó y cómo se deshace. Apartados: .github/pull_request_template.md.
+# Borrador: solo avisa. Listo para revisar: sale en rojo si falta algo. Solo lee la descripción y la lista de archivos.
+name: documentacion
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review, converted_to_draft]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: documentacion-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  documentacion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Revisar la descripción
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+        run: python3 .github/scripts/pr_documentada.py

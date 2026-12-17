@@ -722,6 +722,22 @@
     try{ if(window.CR_CFG && CR_CFG._apply) CR_CFG._apply(CR_CFG.all()); }catch(e){}
     chats(); try{ window.addEventListener('cr-config', chats); }catch(e){}
     unsplash();
+    recordar();
+  }
+  /* «Entrar» en la web (17-dic): la página le dice al conector cuál es su enlace (el de su configuración), una vez por sesión.
+     Si la página no tiene esa herramienta en sus permisos, no pasa nada. */
+  function recordar(){
+    var go = async function(){
+      try{
+        var u = window.CR_CFG ? String(window.CR_CFG.get('worksUrl') || '') : '';
+        if(!/^https:\/\/claude\.ai\/(code\/)?artifact\/[A-Za-z0-9_-]+\/?$/.test(u)) return;
+        var k = 'cr-mipag-' + u; try{ if(sessionStorage.getItem(k)) return; }catch(e){}
+        var mcp = await window.claude.use('mcp'); if(!mcp) return;
+        await mcp.callTool('carrear', 'mi_pagina', { url: u, producto: 'works' });
+        try{ sessionStorage.setItem(k, '1'); }catch(e){}
+      }catch(e){}
+    };
+    setTimeout(go, 4000); try{ window.addEventListener('cr-config', function(){ setTimeout(go, 500); }); }catch(e){}
   }
 
   function cfg(k){ try{ return window.CR_CFG ? window.CR_CFG.get(k) : ''; }catch(e){ return ''; } }

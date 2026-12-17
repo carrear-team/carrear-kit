@@ -44,6 +44,7 @@ function lineas(extras: string[]) {
   return l.map((x) => ({ k: x.k, ...PLANES[x.k] }));
 }
 
+import { leerMiPagina } from './mipagina.ts';
 import { correoUnaVez, idioma } from './correo.ts'; // con extensión: así lo importan también las pruebas de node
 
 // ---------- Licencias en el KV («lic:<correo>») ----------
@@ -243,7 +244,7 @@ async function s256(v: string) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
   return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-async function googleLogin(env: WebEnv, origin: string, next: { para: 'pagar' | 'cuenta'; extras?: string; meta?: string; claude?: string; lang?: string }) {
+async function googleLogin(env: WebEnv, origin: string, next: { para: 'pagar' | 'cuenta' | 'abrir'; extras?: string; meta?: string; claude?: string; lang?: string }) {
   const state = 'web.' + crypto.randomUUID();
   const verifier = crypto.randomUUID() + crypto.randomUUID();
   await env.OAUTH_KV.put('webst:' + state, JSON.stringify({ verifier, ...next }), { expirationTtl: 900 });
@@ -290,11 +291,20 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
     return googleLogin(env, url.origin, { para: 'pagar', extras: extrasValidos(ex).join(','), meta: String(url.searchParams.get('profile') || url.searchParams.get('meta') || '').slice(0, 40), claude: String(url.searchParams.get('lane') || url.searchParams.get('claude') || '').slice(0, 40), lang: idioma(url.searchParams.get('lang'), req.headers.get('accept-language')) } as any);
   }
   if (p === '/cuenta') return googleLogin(env, url.origin, { para: 'cuenta' });
+  // «Entrar» (Eric 17-dic): Continuar con Google y directo a tu página CarrEar en Claude
+  if (p === '/abrir') return googleLogin(env, url.origin, { para: 'abrir' });
 
   if (p === '/callback' && String(url.searchParams.get('state') || '').startsWith('web.')) {
     const r: any = await googleVuelta(env, url);
     if (r.error) return Response.redirect(base + '/empezar-simple?e=' + encodeURIComponent(r.error), 302);
     const { email, st } = r;
+    if (st.para === 'abrir') {
+      const pg = await leerMiPagina(env.OAUTH_KV as any, canalDe(env), email);
+      if (pg && pg.mycarrear && !pg.works) return Response.redirect(pg.mycarrear, 302);
+      if (pg && pg.works && !pg.mycarrear) return Response.redirect(pg.works, 302);
+      if (pg) return html('Entrar · My CarrEar', `<h1>¿A cuál entras?</h1><p class="mut">${esc(email)}</p><div class="card"><p><a class="btn" href="${esc(pg.mycarrear!)}">Mi espacio personal →</a></p><p><a class="btn" href="${esc(pg.works!)}">Mi espacio de trabajo (Works) →</a></p></div><p class="note">Se abre en Claude, con tu cuenta. Tu página es privada: solo tú la ves.</p>`, 200);
+      return html('Entrar · My CarrEar', `<h1>Aún no encontramos tu página</h1><div class="aviso">Con ${esc(email)} todavía no hay una página CarrEar registrada. Ábrela una vez desde Claude (en tu proyecto Digital Brain, o pídele a Claire «abre mi página») y a partir de ahí este botón te lleva directo. Si aún no la tienes, escribe «Instala CarrEar» en tu proyecto.</div><p class="note">¿Entraste con otro correo de Google? <a href="/abrir">Prueba con otra cuenta</a>.</p>`, 200);
+    }
     if (st.para === 'cuenta') {
       const l = await leerLic(env, email);
       if (!l?.customerId && l?.origen === 'regalo') {

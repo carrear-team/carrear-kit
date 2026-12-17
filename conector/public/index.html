@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;border-radius:999px;padding:14px 24px;font:600 15.5px var(--body);background:var(--amber);color:var(--amber-ink);transition:transform .2s var(--ease)}
 .btn:hover{transform:translateY(-2px)}
 .btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn.sm{padding:9px 16px;font-size:14px}
+.btn.sm{padding:9px 16px;font-size:14px}.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 @media (max-width:1100px){.steps-nav span{display:none}.steps-nav button{max-width:36px}}
 @media (max-width:640px){.bar .btn{display:none}.bar #meetBtn{padding:4px 10px 4px 4px;font-size:13px;gap:7px}.mc-faces img:nth-child(n+3),.mc-play{display:none}.mark small{font-size:10px}.bar-in{gap:12px;position:relative}.steps-nav{position:absolute;left:0;right:0;bottom:0;gap:4px}.steps-nav button{max-width:none;padding:0 0 6px}}
 
@@ -378,6 +378,7 @@ dialog#join::backdrop{background:rgba(18,26,61,.55);backdrop-filter:blur(6px);-w
         <button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="fr" aria-pressed="false">FR</button><button type="button" data-l="es" aria-pressed="false">ES</button>
       </div>
       <button type="button" class="meet-cta" id="meetBtn"><span class="mc-faces" aria-hidden="true"><img src="img/nina.jpg" alt=""><img src="img/marco.jpg" alt=""><img src="img/claire.jpg" alt=""></span><span data-i="meet"></span><i class="mc-play" aria-hidden="true">&#9654;</i></button>
+      <a class="btn sm line" href="/abrir" data-i="login"></a>
       <a class="btn sm" href="#c7" data-i="cta"></a>
     </div>
   </div>
@@ -526,7 +527,7 @@ const PRICE={base:2.9,pro:2.9,nina:5,marco:5,both:8};
 const T={
 en:{
 nav:["What it is","What it does","Together","Not a chat","Why it’s better","Easy","Price","Start"],hR:"One job search. Five agents passing the work along.",pR:"This is a normal week when your team works together on your search.",watchR:"Watch it in the team film",teamFilm:"Team film",relay:[["helena","You tell Helena about your career and what you want next. She sets your north and hands it to Nina."],["nina","Nina searches every day and brings you the best jobs, with your CV and letter ready to apply."],["marco","Marco finds the people who decide, writes your way in and walks you to the offer, step by step."],["claire","Claire filters every message, so not one recruiter reply slips through."],["leo","Leo books every interview around your work and your personal life."]],
-cta:"Start my free month",how:"See how it works",play:"Play the film (30 s)",pl:"Play",bmy:"my",btag:"your personal AI team",hfA:"3 new jobs that fit you. Best match 92%",hfB:"Interview booked: Thursday, 10:00",hfC:"Found the hiring manager",
+login:"Log in",cta:"Start my free month",how:"See how it works",play:"Play the film (30 s)",pl:"Play",bmy:"my",btag:"your personal AI team",hfA:"3 new jobs that fit you. Best match 92%",hfB:"Interview booked: Thursday, 10:00",hfC:"Found the hiring manager",
 h1:"Your career now has a team!",
 lede:"Six AI agents look after your job search, your growth and your day. They work inside your own Claude and never send anything without your yes.",
 free:"From €2.90 a month. First month free: cancel within the 30 free days and you pay nothing.",
@@ -570,7 +571,7 @@ foot:"my CarrEar, your personal AI team, is a product of CarrEar Works, Paris."
 },
 fr:{
 nav:["C’est quoi","Ce qu’elle fait","Ensemble","Pas un chat","Pourquoi mieux","Simple","Prix","Commencer"],hR:"Une recherche d’emploi. Cinq agents qui se passent le relais.",pR:"Voici une semaine normale quand votre équipe travaille ensemble sur votre recherche.",watchR:"Le voir dans le film de l’équipe",teamFilm:"Film de l’équipe",relay:[["helena","Vous racontez à Helena votre parcours et ce que vous voulez ensuite. Elle fixe votre cap et passe le relais à Nina."],["nina","Nina cherche chaque jour et vous apporte les meilleures offres, CV et lettre prêts pour postuler."],["marco","Marco trouve ceux qui décident, rédige votre porte d’entrée et vous accompagne jusqu’à l’offre, étape par étape."],["claire","Claire filtre chaque message : aucune réponse de recruteur ne vous échappe."],["leo","Leo cale chaque entretien autour de votre travail et de votre vie personnelle."]],
-cta:"Commencer mon mois offert",how:"Voir comment ça marche",play:"Lancer le film (30 s)",pl:"Lire",bmy:"ma",btag:"votre équipe IA personnelle",hfA:"3 nouvelles offres pour vous. Meilleure correspondance 92 %",hfB:"Entretien calé : jeudi, 10 h",hfC:"Le manager qui recrute est trouvé",
+login:"Se connecter",cta:"Commencer mon mois offert",how:"Voir comment ça marche",play:"Lancer le film (30 s)",pl:"Lire",bmy:"ma",btag:"votre équipe IA personnelle",hfA:"3 nouvelles offres pour vous. Meilleure correspondance 92 %",hfB:"Entretien calé : jeudi, 10 h",hfC:"Le manager qui recrute est trouvé",
 h1:"Votre carrière a enfin son équipe !",
 lede:"Six agents IA s’occupent de votre recherche, de votre évolution et de votre quotidien. Ils travaillent dans votre propre Claude et n’envoient rien sans votre accord.",
 free:"À partir de 2,90 € par mois. Premier mois offert : résiliez pendant les 30 jours offerts et vous ne payez rien.",
@@ -614,7 +615,7 @@ foot:"ma CarrEar, votre équipe IA personnelle, est un produit de CarrEar Works,
 },
 es:{
 nav:["Qué es","Qué hace","En equipo","No es un chat","Por qué es mejor","Fácil","Precio","Empieza"],hR:"Una búsqueda de trabajo. Cinco agentes pasándose la estafeta.",pR:"Así se ve una semana normal cuando tu equipo trabaja junto en tu búsqueda.",watchR:"Verlo en la película del equipo",teamFilm:"Película del equipo",relay:[["helena","Le cuentas a Helena tu carrera y lo que quieres después. Ella fija tu norte y se lo pasa a Nina."],["nina","Nina busca todos los días y te trae las mejores vacantes, con tu CV y tu carta listos para aplicar."],["marco","Marco encuentra a quienes deciden, redacta cómo entrar y te lleva paso a paso hasta la oferta."],["claire","Claire filtra cada mensaje para que no se te pase ni una respuesta de un reclutador."],["leo","Leo agenda cada entrevista alrededor de tu trabajo y tu vida personal."]],
-cta:"Empezar mi mes gratis",how:"Ver cómo funciona",play:"Ver la película (30 s)",pl:"Reproducir",bmy:"mi",btag:"tu equipo personal de IA",hfA:"3 vacantes nuevas para ti. La mejor, al 92 %",hfB:"Entrevista agendada: jueves, 10:00",hfC:"Encontré al hiring manager",
+login:"Entrar",cta:"Empezar mi mes gratis",how:"Ver cómo funciona",play:"Ver la película (30 s)",pl:"Reproducir",bmy:"mi",btag:"tu equipo personal de IA",hfA:"3 vacantes nuevas para ti. La mejor, al 92 %",hfB:"Entrevista agendada: jueves, 10:00",hfC:"Encontré al hiring manager",
 h1:"¡Tu carrera ya tiene equipo!",
 lede:"Seis agentes de IA se encargan de tu búsqueda de trabajo, de tu crecimiento y de tu día a día. Trabajan dentro de tu propio Claude y nunca envían nada sin tu sí.",
 free:"Desde 2,90 € al mes. Primer mes gratis: cancela dentro de los 30 días gratis y no pagas nada.",

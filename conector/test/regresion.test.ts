@@ -150,3 +150,13 @@ test('regresión #26 (prueba de comportamiento): el mismo correo sale una sola v
   assert.equal(a.ok, true); assert.equal(b.ok, false); assert.equal((b as any).motivo, 'ya enviado'); assert.equal(envios, 1);
   for (const k of m.keys()) assert.ok(k.startsWith('mail:bienvenida:real:') && !/@|alguien|ejemplo/i.test(k), `marca con el correo en claro: ${k}`);
 });
+
+test('regresión incidente 16-dic (m-20261217-candado-despliegue-y-recarga-reglas): Real y Beta llevan el candado de rama en wrangler.toml', async () => {
+  const { readFileSync } = await import('node:fs');
+  const t = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  assert.match(t, /^\[build\]\s*\ncommand = "node scripts\/rama\.mjs real"/m);
+  assert.match(t, /^\[env\.beta\.build\]\s*\ncommand = "node scripts\/rama\.mjs beta"/m);
+  assert.match(t, /^\[env\.lab\.build\]\s*\ncommand = "node scripts\/rama\.mjs lab"/m);
+  const { decidir } = await import('../scripts/rama.mjs');
+  assert.equal(decidir({ canal: 'beta', rama: 'main', head: 'a', origen: 'a', limpio: true, ci: false }).ok, false);
+});

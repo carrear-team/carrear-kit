@@ -60,7 +60,7 @@ test('todo: liberaciones + versiones del KV + huellas + VERSIONES.md, y cachea 6
 test('liberaciones: solo lee ese archivo; sin VERSIONES.md no falla', async () => {
   const log: string[] = [];
   const r = await leerEstado({ OAUTH_KV: kv(), GITHUB_TOKEN: 't' }, { que: 'liberaciones' }, 'beta', '0.7.0', gh({ 'estado/liberaciones.md': LIB }, log), NOW);
-  assert.match(r.texto!, /Liberaciones abiertas/); assert.equal(log.length, 1);
+  assert.match(r.texto!, /Liberaciones abiertas/); assert.equal(log.length, 2); // liberaciones + versión de las reglas (17-dic)
   const v = await leerEstado({ OAUTH_KV: kv(), GITHUB_TOKEN: 't' }, { que: 'versiones' }, 'beta', '0.7.0', gh({ 'salida/huellas.json': HU }), NOW);
   assert.match(v.texto!, /sin versión publicada/); assert.doesNotMatch(v.texto!, /## VERSIONES\.md/);
 });
@@ -79,4 +79,11 @@ test('GitHub caído: error, no cachea', async () => {
   const K = kv();
   const r = await leerEstado({ OAUTH_KV: K, GITHUB_TOKEN: 't' }, {}, 'lab', '0.7.0', (async () => new Response('x', { status: 502 })) as any, NOW);
   assert.match(r.error!, /GitHub 502/); assert.equal(K.m.size, 0);
+});
+
+test('versionReglas: lee la versión de la cabecera y pide recargar (m-20261217-candado-despliegue-y-recarga-reglas)', async () => {
+  const { versionReglas } = await import('../src/estado.ts');
+  const l = versionReglas('---\nname: x\n---\n\n# Reglas comunes de CarrEar · v1.17 (17-dic-2026)\nFuente única.');
+  assert.match(l, /v1\.17 \(17-dic-2026\)/); assert.match(l, /recarga «reglas»/);
+  assert.match(versionReglas(null), /no pude leer/);
 });

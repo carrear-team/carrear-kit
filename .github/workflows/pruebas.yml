@@ -1,5 +1,6 @@
-# Red de pruebas de carrear-kit: corre las pruebas del conector (con la puerta de no regresión) en cada PR y cada push a main.
-# Node 22 fijo (.nvmrc). Sin instalar dependencias: las pruebas solo importan src/ que no las necesita. Sin secretos.
+# Red de pruebas de carrear-kit, en cada PR y cada push a main. Node 22 fijo (.nvmrc). Sin secretos: no despliega nada.
+# - pruebas: conector, puerta de no regresión y coherencia (plugins, skills, web y docs). No instala dependencias.
+# - compila: tipos y compilación en seco de los tres Workers (Producción, Staging y Dev), igual que al desplegar pero sin subir.
 name: pruebas
 
 on:
@@ -20,6 +21,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Pruebas del conector (incluye test/regresion.test.ts)
+      - name: Pruebas del conector, no regresión y coherencia
         working-directory: conector
         run: node --experimental-strip-types --test test/*.test.ts
+
+  compila:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: conector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: conector/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Tipos
+        run: npm run tipos
+      - name: Compilar en seco los tres Workers
+        run: npm run compilar

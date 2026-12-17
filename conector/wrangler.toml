@@ -60,6 +60,11 @@ name = "carrear-conector-lab"
 vars = { CANAL = "lab", GOOGLE_CLIENT_ID = "855513488412-jd97u50ddm63k7tgaqi954s747q1vf7m.apps.googleusercontent.com", PUBLIC_URL = "https://carrear-conector-lab.ericalexandre-pulido.workers.dev" }
 keep_vars = true
 
+# Lab sin tareas programadas (17-dic): los correos de bienvenida y avisos son de Beta y Real, y la cuenta gratuita de Cloudflare
+# solo admite 5 tareas programadas en total (Real 2 + Beta 2): con las 2 de Lab el despliegue fallaba.
+[env.lab.triggers]
+crons = []
+
 [[env.lab.kv_namespaces]]
 binding = "OAUTH_KV"
 id = "4d7a4765480a40a1a3d0575f258eeda1"

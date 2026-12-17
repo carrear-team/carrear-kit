@@ -19,7 +19,7 @@ const HUMO = 'plugins/carrear-humo', BETA = 'plugins/carrear-beta';
 
 // id → [archivo, patrón, qué protege]
 export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
-  'kit#5 B8': [[`${HUMO}/skills/carrear-instalar-humo/SKILL.md`, /Paso 1 — Proyecto «Digital Brain»/, 'el instalador comprueba que el chat vive en el proyecto'],
+  'kit#5 B8': [[`${HUMO}/skills/carrear-instalar/SKILL.md`, /instrucciones` del conector CarrEar con `\{"agente": "instalador"\}/, 'Producción: el mismo instalador versionado por el conector, no una copia vieja'],
     [`${BETA}/skills/carrear-instalar/SKILL.md`, /instrucciones` del conector CarrEar con `\{"agente": "instalador"\}/, 'instalador versionado por el conector']],
   'kit#8 B9': [['conector/src/plugin.ts', /export const PLUGIN_MINIMO/, 'versión mínima del plugin'],
     [IDX, /estadoPlugin/, '«licencia» avisa de plugin viejo']],

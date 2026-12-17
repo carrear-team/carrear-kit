@@ -9,6 +9,11 @@ test('el espacio Dev no nombra ningún documento, página ni conector de Staging
   assert.doesNotMatch(t, /Digital Brain(?! Dev)/); assert.doesNotMatch(t, /"server": "carrear"/);
   assert.doesNotMatch(t, /Instala CarrEar(?! Dev)/); assert.match(t, /uno llamado «CarrEar Dev»/);
 });
+test('tampoco los documentos sueltos, el plugin ni las skills de Staging; correo y calendario, solo lectura', () => {
+  const t = separarDev('«MAESTRO — Career Brain {n}», «Remuneración y negociaciones», «Seguimiento — <Proyecto>», «Bitácora multicanal — <Proyecto>», `CarrEar · Bitácora de pruebas`. La skill **carrear-instalar** del plugin carrear (en Beta, carrear-beta). Plugins › carrear (en Beta, carrear-beta) › Conectores › carrear › Conectar. {"server": "Gmail", "tools": ["search_threads", "trash_thread"]}, {"server": "Google Calendar", "tools": ["list_events", "delete_event"]}').slice(AVISO_DEV.length);
+  assert.equal(t.split('Dev · ').length - 1, 5); assert.match(t, /\*\*carrear-dev-instalar\*\* del plugin carrear-dev\./); assert.match(t, /Plugins › carrear-dev › Conectores › carrear-dev › Conectar/);
+  assert.doesNotMatch(t, /carrear-beta|trash_thread|delete_event|Dev · Dev/);
+});
 test('separar dos veces no duplica el «Dev»', () => { assert.doesNotMatch(separarDev(separarDev(MET)), /Dev Dev/); });
 test('el aviso va primero y frena tareas y envíos', () => {
   assert.ok(separarDev(MET).startsWith('> **Estás en CarrEar Dev**')); assert.match(AVISO_DEV, /No crees, cambies ni borres tareas programadas/); assert.match(AVISO_DEV, /Nunca envíes nada/);

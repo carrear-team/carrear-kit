@@ -19,9 +19,6 @@ const HUMO = 'plugins/carrear-humo', BETA = 'plugins/carrear-beta';
 
 // id → [archivo, patrón, qué protege]
 export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
-  'conectores uno a uno': [[HTML, /tu equipo te pedirá cada permiso de Google cuando lo necesite/, 'la web no pide los cinco permisos de golpe (es)'],
-    [HTML, /your team will ask for each Google permission when it needs it/, 'la web no pide los cinco permisos de golpe (en)'],
-    [HTML, /votre équipe demandera chaque autorisation Google au moment utile/, 'la web no pide los cinco permisos de golpe (fr)']],
   'kit#5 B8': [[`${HUMO}/skills/carrear-instalar-humo/SKILL.md`, /Paso 1 — Proyecto «Digital Brain»/, 'el instalador comprueba que el chat vive en el proyecto'],
     [`${BETA}/skills/carrear-instalar/SKILL.md`, /instrucciones` del conector CarrEar con `\{"agente": "instalador"\}/, 'instalador versionado por el conector']],
   'kit#8 B9': [['conector/src/plugin.ts', /export const PLUGIN_MINIMO/, 'versión mínima del plugin'],
@@ -81,6 +78,9 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [IDX, /if \(!agentePermitido\(agente, canal\(env\), productoDe\(lic\)\)\)/, 'agentes B2B solo con licencia works y canal abierto']],
   'Stripe prueba': [[WEB, /function esPrueba\(env: WebEnv\) \{ return \/\^\(sk\|rk\)_test_\//, 'solo claves de prueba'],
     [WEB, /if \(ev\.livemode\) return new Response\('solo modo prueba'/, 'los eventos en vivo se descartan']],
+  'conectores uno a uno': [[HTML, /tu equipo te pedirá cada permiso de Google cuando lo necesite/, 'la web no pide los cinco permisos de golpe (es)'],
+    [HTML, /your team will ask for each Google permission when it needs it/, 'la web no pide los cinco permisos de golpe (en)'],
+    [HTML, /votre équipe demandera chaque autorisation Google au moment utile/, 'la web no pide los cinco permisos de golpe (fr)']],
 };
 
 // Lo que no vive en este repositorio, con su motivo.

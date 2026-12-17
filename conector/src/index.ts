@@ -1,6 +1,7 @@
 // CarrEar · conector mínimo (prueba T2, doc «Instalación de cliente»).
 // Un solo Worker: servidor de autorización (entrar con Google) + MCP en /mcp con 2 herramientas de solo lectura.
 // Guarda solo: id y correo de Google (cifrados en el token, como props). Nunca contenido del usuario.
+import { guardarMiPagina } from './mipagina.ts';
 import { OAuthProvider, AuthorizationError, CimdFetchError } from '@cloudflare/workers-oauth-provider';
 import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
@@ -49,7 +50,7 @@ const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCa
 const veEstado = (env: Env, email: string) => estadoVisible(canal(env), esEquipo(env, email));
 // Herramientas visibles para esta cuenta en este canal.
 function herramientasPara(env: Env, email: string) {
-  return TOOLS.filter((x) => (x.name !== 'empresa' || esEquipo(env, email)) && ((x.name !== 'estado' && x.name !== 'mejora') || veEstado(env, email)));
+  return TOOLS.filter((x) => (x.name !== 'mi_pagina' || canal(env) !== 'real') && (x.name !== 'empresa' || esEquipo(env, email)) && ((x.name !== 'estado' && x.name !== 'mejora') || veEstado(env, email)));
 }
 const INSTR_BASE = 'Conector de CarrEar. Antes de cualquier trabajo de CarrEar llama a «licencia». Si está inactiva, muestra su mensaje y el enlace, y para. Si trae «version.disponible», avisa según el método (Claire lo ofrece; los demás, una línea). El método de cada agente se pide con «instrucciones»; la versión solo la cambia el Instalador con «fijar_version» y el sí del usuario.';
 // Línea extra para el equipo (Eric, 8-dic-2026): agentes de empresa con «empresa» (nunca en skills); estado con «estado».
@@ -175,6 +176,9 @@ const TOOLS = [
   { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (cualquier canal): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
     inputSchema: { type: 'object', properties: { accion: { type: 'string', enum: ACCIONES }, id: { type: 'string', description: 'Id de la mejora (p. ej. m-20261209-firmas). En «pedir» es opcional.' }, titulo: { type: 'string' }, texto: { type: 'string', description: 'Texto del pedido, comentario, nota de firma o evidencia (máx. 1500; sin datos sensibles).' }, agente: { type: 'string', description: 'Agente con el que actúas (CTO, Arquitecto, Personas, Leo…). Obligatorio en «firmar».' }, ok: { type: 'boolean', description: 'Solo «firmar»: true = firma, false = no firma.' }, decision: { type: 'string', enum: DECISIONES }, estado: { type: 'string', description: 'Solo «listar»: filtra por estado (abierta, aprobada, en construcción, hecha…).' } }, required: ['accion'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
+  { name: 'mi_pagina', title: 'Recordar el enlace de mi página', description: 'Guarda el enlace de la página CarrEar de esta cuenta (la personal o Works) para que el botón «Entrar» de la web lleve a cada uno a la suya. Lo llama la propia página al abrirse; solo guarda el enlace, nunca datos.',
+    inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Enlace de la página: https://claude.ai/artifact/<id>.' }, producto: { type: 'string', enum: ['mycarrear', 'works'] } }, required: ['url'], additionalProperties: false },
+    annotations: { readOnlyHint: false, idempotentHint: true, destructiveHint: false, openWorldHint: false } },
   { name: 'pagina', title: 'Código de mi página CarrEar', description: 'Entrega el código de la página CarrEar del usuario, por partes, solo si el acceso está activo. Lo llama la propia página al abrirse; no hace falta llamarla desde un chat.',
     inputSchema: { type: 'object', properties: { parte: { type: 'integer', minimum: 0, description: 'Número de parte (desde 0). Sin él devuelve solo la versión y cuántas partes hay.' }, producto: { type: 'string', enum: ['mycarrear', 'works'], description: 'Opcional, lo pasa el cascarón de la página: mycarrear (por defecto) o works.' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -354,6 +358,9 @@ const apiHandler = {
           }
         }
         else if (name === 'pagina') out = await pagina(env, props.email, params?.arguments);
+        else if (name === 'mi_pagina') { // botón «Entrar»: solo Lab y Beta por ahora (Eric 17-dic) y solo con licencia activa
+          if (canal(env) === 'real') out = { error: 'No disponible.' };
+          else { const lc: any = await licencia(env, props.email); out = lc.estado === 'activa' ? await guardarMiPagina(env.OAUTH_KV as any, canal(env), props.email, params?.arguments) : { error: 'Tu acceso no está activo.' }; } }
         else return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);
         if (name === 'pagina' && out && out.texto !== undefined) return rpc(id, { content: [{ type: 'text', text: `Parte ${out.parte + 1} de ${out.partes} (versión ${out.version}).` }], structuredContent: out });
         return rpc(id, { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out });

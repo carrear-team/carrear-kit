@@ -194,7 +194,8 @@ async function pagina(env: Env, email: string, args: any) {
 }
 
 // Secciones largas que solo se sirven a petición (paso): el catálogo de reglas.
-const BAJO_DEMANDA = /^## (catálogo de reglas|núcleo para tareas frecuentes)/i;
+// 17-dic: el modo SUPERMERCADO de Claire también (se carga solo con paso «SUPERMERCADO», desde el botón de la página).
+const BAJO_DEMANDA = /^## (catálogo de reglas|núcleo para tareas frecuentes|\d+\. modo supermercado)/i;
 
 function seccion(texto: string, paso?: string) {
   const partes = texto.split(/\n(?=## )/);

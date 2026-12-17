@@ -61,3 +61,12 @@ test('agentes B2B: solo licencia works en Lab; los demás, siempre', () => {
   assert.equal(agentePermitido('nina', 'real', 'mycarrear'), true);
   assert.equal(agentePermitido('claire', 'beta', 'works'), true);
 });
+
+test('carga por partes: el manifiesto con grupos los anuncia y sirve sus partes; sin grupos, igual que antes', async () => {
+  const G = { 'pagina:lab': { version: '2.0.20', partes: 2, sha: 'a', grupos: { nucleo: [2, 1, 'n'], i18n: [3, 1, 'i'], resto: [4, 1, 'r'] }, total: 5 },
+    'pagina:2.0.20:0': 'p0', 'pagina:2.0.20:1': 'p1', 'pagina:2.0.20:2': 'nu', 'pagina:2.0.20:3': 'di', 'pagina:2.0.20:4': 're' };
+  assert.deepEqual(await servirPagina(kv(G), 'lab', LIC_MC, {}), { version: '2.0.20', partes: 2, sha: 'a', grupos: G['pagina:lab'].grupos, total: 5 });
+  assert.deepEqual(await servirPagina(kv(G), 'lab', LIC_MC, { parte: 4 }), { version: '2.0.20', partes: 2, parte: 4, texto: 're', grupos: G['pagina:lab'].grupos, total: 5 });
+  assert.deepEqual(await servirPagina(kv(G), 'lab', LIC_MC, { parte: 5 }), { error: 'Parte fuera de rango: 5' });
+  assert.deepEqual(await servirPagina(kv(MC), 'lab', LIC_MC, { parte: 2 }), { error: 'Parte fuera de rango: 2' });
+});

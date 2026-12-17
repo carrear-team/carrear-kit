@@ -52,7 +52,7 @@ const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCa
 const veEstado = (env: Env, email: string) => estadoVisible(canal(env), esEquipo(env, email));
 // Herramientas visibles para esta cuenta en este canal.
 function herramientasPara(env: Env, email: string) {
-  return TOOLS.filter((x) => (x.name !== 'empresa' || esEquipo(env, email)) && ((x.name !== 'estado' && x.name !== 'mejora') || veEstado(env, email)));
+  return TOOLS.filter((x) => (x.name !== 'mi_pagina' || canal(env) !== 'real') && (x.name !== 'empresa' || esEquipo(env, email)) && ((x.name !== 'estado' && x.name !== 'mejora') || veEstado(env, email)));
 }
 const INSTR_BASE = 'Conector de CarrEar. Antes de cualquier trabajo de CarrEar llama a «licencia». Si está inactiva, muestra su mensaje y el enlace, y para. Si trae «version.disponible», avisa según el método (Claire lo ofrece; los demás, una línea). El método de cada agente se pide con «instrucciones»; la versión solo la cambia el Instalador con «fijar_version» y el sí del usuario.';
 // Línea extra para el equipo (Eric, 8-dic-2026): agentes de empresa con «empresa» (nunca en skills); estado con «estado».
@@ -362,7 +362,9 @@ const apiHandler = {
           }
         }
         else if (name === 'pagina') out = await pagina(env, props.email, params?.arguments);
-        else if (name === 'mi_pagina') out = await guardarMiPagina(env.OAUTH_KV as any, canal(env), props.email, params?.arguments);
+        else if (name === 'mi_pagina') { // botón «Entrar»: solo Lab y Beta por ahora (Eric 17-dic) y solo con licencia activa
+          if (canal(env) === 'real') out = { error: 'No disponible.' };
+          else { const lc: any = await licencia(env, props.email); out = lc.estado === 'activa' ? await guardarMiPagina(env.OAUTH_KV as any, canal(env), props.email, params?.arguments) : { error: 'Tu acceso no está activo.' }; } }
         else return rpcErr(id, -32602, `Herramienta desconocida: ${name}`);
         if (name === 'pagina' && out && out.texto !== undefined) return rpc(id, { content: [{ type: 'text', text: `Parte ${out.parte + 1} de ${out.partes} (versión ${out.version}).` }], structuredContent: out });
         return rpc(id, { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out });

@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;border-radius:999px;padding:14px 24px;font:600 15.5px var(--body);background:var(--amber);color:var(--amber-ink);transition:transform .2s var(--ease)}
 .btn:hover{transform:translateY(-2px)}
 .btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn.sm{padding:9px 16px;font-size:14px}.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.sm{padding:9px 16px;font-size:14px}.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}#loginBtn[hidden]{display:none}
 @media (max-width:1100px){.steps-nav span{display:none}.steps-nav button{max-width:36px}}
 @media (max-width:640px){.bar .btn{display:none}.bar #meetBtn{padding:4px 10px 4px 4px;font-size:13px;gap:7px}.mc-faces img:nth-child(n+3),.mc-play{display:none}.mark small{font-size:10px}.bar-in{gap:12px;position:relative}.steps-nav{position:absolute;left:0;right:0;bottom:0;gap:4px}.steps-nav button{max-width:none;padding:0 0 6px}}
 
@@ -378,7 +378,8 @@ dialog#join::backdrop{background:rgba(18,26,61,.55);backdrop-filter:blur(6px);-w
         <button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="fr" aria-pressed="false">FR</button><button type="button" data-l="es" aria-pressed="false">ES</button>
       </div>
       <button type="button" class="meet-cta" id="meetBtn"><span class="mc-faces" aria-hidden="true"><img src="img/nina.jpg" alt=""><img src="img/marco.jpg" alt=""><img src="img/claire.jpg" alt=""></span><span data-i="meet"></span><i class="mc-play" aria-hidden="true">&#9654;</i></button>
-      <a class="btn sm line" href="/abrir" data-i="login"></a>
+      <a class="btn sm line" href="/abrir" data-i="login" id="loginBtn" hidden></a>
+      <script>(function(){ /* «Entrar»: solo Lab y Beta por ahora (Eric 17-dic) */ var h = location.hostname, b = document.getElementById('loginBtn'); if(b && (/-lab\.|-beta\.|^lab\.|^beta\.|localhost/.test(h))){ b.hidden = false; b.addEventListener('click', function(){ var l = (document.documentElement.lang || 'es').slice(0, 2); b.href = '/abrir?lang=' + l; }); } })();</script>
       <a class="btn sm" href="#c7" data-i="cta"></a>
     </div>
   </div>

@@ -12,8 +12,10 @@ export async function guardarMiPagina(kv: KV, canal: string, email: string, args
   if (!email) return { error: 'Sin cuenta.' };
   if (!ENLACE.test(url)) return { error: 'Ese enlace no es de una página de Claude (https://claude.ai/artifact/…).' };
   const prev = ((await kv.get(clavePag(canal, email), 'json')) as any) || {};
-  if (prev[producto] === url) return { ok: true, sinCambios: true };
-  await kv.put(clavePag(canal, email), JSON.stringify({ ...prev, [producto]: url, at: new Date().toISOString() }));
+  // caduca a los 13 meses sin abrir la página (DPO 17-dic); cada apertura la renueva una vez al día como mucho
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (prev[producto] === url && String(prev.at || '').slice(0, 10) === hoy) return { ok: true, sinCambios: true };
+  await kv.put(clavePag(canal, email), JSON.stringify({ ...prev, [producto]: url, at: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 395 });
   return { ok: true };
 }
 

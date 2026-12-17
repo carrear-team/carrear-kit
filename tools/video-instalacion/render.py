@@ -122,10 +122,6 @@ def mock(lang, key):
         return side(lab, on="plugins") + plugins_page(lab, installed=True, finish_hl=True)
     if key == "s2_google":
         return f'<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:820px;border:1px solid #d3d9ea;border-radius:22px;padding:44px"><div style="color:#737c9f;font-size:22px">G · {e(lab["google_s"])}</div><div style="font:700 34px Manrope;margin:18px 0 10px">{e(lab["google_t"])}</div><div style="font-size:24px;color:#4a5378">m...@gmail.com</div><div style="text-align:right;margin-top:40px"><span class="btn q">{e(lab["cancel"])}</span> <span class="btn hl" style="background:#3d6fe8">{e(lab["allow"])}</span></div></div>'
-    if key == "s2_conn":
-        return side(lab, on="plugins") + plugins_page(lab, installed=True, tab="connectors")
-    if key == "s2_perm":
-        return f'<div style="padding:110px 140px;font-size:34px;line-height:1.5"><div class="check"><i>✓</i><div>Gmail · Google Drive · Google Calendar · Google Docs · Google Sheets</div></div><div class="check" style="background:#fff7e8"><i style="background:#f2a93b">!</i><div>{e(T[lang][key][2])}</div></div></div>'
     if key == "s3_proj":
         return side(lab, hl="projects") + f'<div class="main"><div class="h1">{e(lab["projects"])}</div><span class="btn hl" style="position:absolute;right:90px;top:40px">+ {e(lab["new_project"])}</span><div class="field" style="font-family:Inst;margin-top:40px;width:700px">Digital Brain</div></div>'
     if key in ("s3_chat", "done"):

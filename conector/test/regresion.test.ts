@@ -19,6 +19,9 @@ const HUMO = 'plugins/carrear-humo', BETA = 'plugins/carrear-beta';
 
 // id → [archivo, patrón, qué protege]
 export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
+  'conectores uno a uno': [[HTML, /tu equipo te pedirá cada permiso de Google cuando lo necesite/, 'la web no pide los cinco permisos de golpe (es)'],
+    [HTML, /your team will ask for each Google permission when it needs it/, 'la web no pide los cinco permisos de golpe (en)'],
+    [HTML, /votre équipe demandera chaque autorisation Google au moment utile/, 'la web no pide los cinco permisos de golpe (fr)']],
   'kit#5 B8': [[`${HUMO}/skills/carrear-instalar-humo/SKILL.md`, /Paso 1 — Proyecto «Digital Brain»/, 'el instalador comprueba que el chat vive en el proyecto'],
     [`${BETA}/skills/carrear-instalar/SKILL.md`, /instrucciones` del conector CarrEar con `\{"agente": "instalador"\}/, 'instalador versionado por el conector']],
   'kit#8 B9': [['conector/src/plugin.ts', /export const PLUGIN_MINIMO/, 'versión mínima del plugin'],

@@ -42,7 +42,7 @@ test('cada cascarón manda la versión de su plugin.json, y ningún plugin queda
     for (const sk of readdirSync(new URL(`${dir}/skills/`, raiz))) {
       const t = readFileSync(new URL(`${dir}/skills/${sk}/SKILL.md`, raiz), 'utf8');
       const m = t.match(/"plugin": \{"nombre": "([^"]+)", "version": "([^"]+)"\}/);
-      if (!m) continue; // hola e instalar-humo no llaman a licencia con plugin
+      if (!m) continue; // hola no llama a licencia con plugin
       assert.equal(m[1], pj.name, `${dir}/${sk}: nombre`); assert.equal(m[2], pj.version, `${dir}/${sk}: versión`);
     }
   }

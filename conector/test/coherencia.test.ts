@@ -101,8 +101,7 @@ export function documentacion(r: Repo) {
 export function copias(r: Repo) {
   const f: string[] = [], o = 'pagina/carrear-piloto.html';
   for (const p of r.archivos) if (p !== o && p.endsWith('/carrear-piloto.html') && r.leer(p) !== r.leer(o)) f.push(`${p}: no es igual a ${o}`);
-  const c = r.archivos.filter((p) => /^plugins\/.*\/carrear\.html$/.test(p)); // el cascarón de los dos plugins es el mismo
-  for (const p of c.slice(1)) if (r.leer(p) !== r.leer(c[0])) f.push(`${p}: no es igual a ${c[0]}`);
+  // El cascarón de Staging (carrear-beta) puede ir por delante del de Producción: no se comparan (kit #66).
   return f;
 }
 

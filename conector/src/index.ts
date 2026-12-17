@@ -6,6 +6,7 @@ import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
 import { correosDelDia, bienvenidasPendientes } from './correo';
 import { metodoLab, metodoEmpresa, ramaDe, EMPRESA } from './lab';
+import { separarDev } from './espacio';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, leerDeCanal, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
 import { estadoPlugin } from './plugin';
@@ -160,7 +161,7 @@ const TOOLS = [
   { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar. Las skills del plugin pasan «plugin» con su nombre y versión: si el plugin está viejo, la respuesta trae «plugin.aviso» con los pasos para ponerlo al día.',
     inputSchema: { type: 'object', properties: { plugin: { type: 'object', description: 'Opcional, lo pasan las skills del plugin CarrEar: su nombre y su versión.', properties: { nombre: { type: 'string' }, version: { type: 'string' } }, additionalProperties: false } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) o, con agente «reglas», las reglas comunes que toda tarea carga primero, en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
-    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' } }, required: ['agente'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' }, espacio: { type: 'string', enum: ['dev'], description: 'Opcional, solo lo pasa el plugin carrear-dev del equipo: nombres aparte para que Dev y Staging convivan en una cuenta.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'cambios', title: 'Qué cambia en la versión nueva', description: 'Para el Instalador (modo ACTUALIZAR): devuelve lo que cambia en la versión disponible de esta cuenta. Sin «parte», la lista de partes y las novedades; con «parte» (procedimiento, reglas, tareas, config o novedades), su texto (CSV o Markdown).',
     inputSchema: { type: 'object', properties: { version: { type: 'string' }, parte: { type: 'string', enum: ['procedimiento', 'reglas', 'tareas', 'config', 'novedades'] } }, additionalProperties: false },
@@ -220,7 +221,7 @@ async function instrucciones(env: Env, email: string, args: any) {
     if (m.error) return { error: m.error };
     const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined);
     if (sec === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
-    return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
+    return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: args?.espacio === 'dev' ? separarDev(sec) : sec };
   }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;

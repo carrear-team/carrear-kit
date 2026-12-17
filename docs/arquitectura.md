@@ -18,7 +18,7 @@ flowchart LR
   end
   KV[("KV<br/>licencias, métodos, páginas")]
   G["Google<br/>quién eres"]
-  S["Stripe<br/>pagos de prueba"]
+  S["Stripe<br/>pagos"]
   B["Bird<br/>correo"]
   F["GitHub privado<br/>métodos y estado"]
   P -->|licencia, instrucciones| MCP
@@ -113,7 +113,7 @@ Se ponen en el panel de Cloudflare de cada Worker, nunca en el repositorio. Las 
 | `CANAL` | Entorno: `beta` o `lab` | Se comporta como Producción |
 | `PUBLIC_URL` | Dirección pública del entorno | Usa mycarrear.com o la dirección de la visita |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (secreto) | Entrar con Google | Nadie puede conectar ni darse de alta |
-| `STRIPE_SECRET_KEY` (secreto) | Pagos de prueba | La web dice que el pago aún no está activado |
+| `STRIPE_SECRET_KEY` (secreto) | Pagos | La web dice que el pago aún no está activado |
 | `STRIPE_WEBHOOK_SECRET` (secreto) | Comprobar que un aviso es de Stripe | Los avisos se rechazan |
 | `LICENCIAS_ACTIVAS` | Cuentas con acceso puesto a mano | Solo valen las licencias guardadas |
 | `LICENCIA_EXTRAS` | Extras de esas cuentas | Tienen todos |

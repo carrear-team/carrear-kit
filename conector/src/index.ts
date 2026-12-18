@@ -7,11 +7,13 @@ import type { ConsentDescription } from '@cloudflare/workers-oauth-provider';
 import { webRoute, licVigente } from './web';
 import { correosDelDia, bienvenidasPendientes } from './correo';
 import { metodoLab, metodoEmpresa, ramaDe, EMPRESA } from './lab';
+import { separarDev } from './espacio';
 import { estadoVersion, versionParaServir, fijarVersion, cambiosDe, claveAgente, leerDeCanal, avisoVersion } from './versiones';
 import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
 import { estadoPlugin } from './plugin';
 import { mejora, ACCIONES, DECISIONES } from './compartido';
 import { servirPagina, productoDe, agentePermitido } from './paginas';
+import { anotarUso } from './telemetria';
 
 interface Env {
   OAUTH_KV: KVNamespace;
@@ -37,7 +39,7 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.8.4';
+const VERSION = '0.8.6';
 const CRON_BIENVENIDA = '*/15 * * * *'; // el mismo texto que en wrangler.toml (real y beta)
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
@@ -45,6 +47,8 @@ const AGENTES = ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-busin
 // B2B (nina-business, marco-works): licencia producto works + canal abierto a Works (hoy solo lab). Antes SOLO_LAB (4-dic-2026).
 const canal = (env: Env) => { const c = String(env.CANAL || 'real').toLowerCase(); return c === 'beta' || c === 'lab' ? c : 'real'; };
 const esLab = (env: Env) => canal(env) === 'lab';
+// Lab es solo para el equipo (Eric, 16-dic-2026): fuera del EQUIPO no ve herramientas ni puede usarlas, tenga la licencia que tenga.
+const soloEquipoLab = (env: Env, email: string) => !esLab(env) || esEquipo(env, email);
 const esEquipo = (env: Env, email: string) => String(env.EQUIPO || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).includes(String(email || '').toLowerCase());
 // «estado» (fase 1, solo lectura) y «mejora»: solo el equipo (EQUIPO), en cualquier canal (estado.ts).
 const veEstado = (env: Env, email: string) => estadoVisible(canal(env), esEquipo(env, email));
@@ -159,7 +163,7 @@ const TOOLS = [
   { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar. Las skills del plugin pasan «plugin» con su nombre y versión: si el plugin está viejo, la respuesta trae «plugin.aviso» con los pasos para ponerlo al día.',
     inputSchema: { type: 'object', properties: { plugin: { type: 'object', description: 'Opcional, lo pasan las skills del plugin CarrEar: su nombre y su versión.', properties: { nombre: { type: 'string' }, version: { type: 'string' } }, additionalProperties: false } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) o, con agente «reglas», las reglas comunes que toda tarea carga primero, en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
-    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' } }, required: ['agente'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' }, espacio: { type: 'string', enum: ['dev'], description: 'Opcional, solo lo pasa el plugin carrear-dev del equipo: nombres aparte para que Dev y Staging convivan en una cuenta.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'cambios', title: 'Qué cambia en la versión nueva', description: 'Para el Instalador (modo ACTUALIZAR): devuelve lo que cambia en la versión disponible de esta cuenta. Sin «parte», la lista de partes y las novedades; con «parte» (procedimiento, reglas, tareas, config o novedades), su texto (CSV o Markdown).',
     inputSchema: { type: 'object', properties: { version: { type: 'string' }, parte: { type: 'string', enum: ['procedimiento', 'reglas', 'tareas', 'config', 'novedades'] } }, additionalProperties: false },
@@ -170,8 +174,8 @@ const TOOLS = [
   { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo, soporte o reglas). Es la única vía para cargar estos agentes: nunca los busques en skills. Carga primero «reglas» y luego el del agente; síguelo en este chat. Con «paso» devuelve solo la sección cuyo título lo contiene. El estado de la empresa (liberaciones, versiones) se lee con «estado».',
     inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: EMPRESA }, paso: { type: 'string', description: 'Opcional: parte del título de una sección.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main) y del KV. «que»: liberaciones (foto de las liberaciones abiertas), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
-    inputSchema: { type: 'object', properties: { que: { type: 'string', enum: QUE, description: 'Opcional: liberaciones, versiones o todo (por defecto).' } }, additionalProperties: false },
+  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main; registro «mejora» en carrear-estado) y del KV. «que»: liberaciones (el registro «mejora» por etapa: abiertas, aprobadas, en construcción y hechas recientes), uso (telemetría mínima de probadores de este canal: cuentas y agentes cargados por día, solo recuentos; no entra en «todo»), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
+    inputSchema: { type: 'object', properties: { que: { type: 'string', enum: QUE, description: 'Opcional: liberaciones, versiones, uso o todo (por defecto; «uso» no entra en «todo»).' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (cualquier canal): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
     inputSchema: { type: 'object', properties: { accion: { type: 'string', enum: ACCIONES }, id: { type: 'string', description: 'Id de la mejora (p. ej. m-20261209-firmas). En «pedir» es opcional.' }, titulo: { type: 'string' }, texto: { type: 'string', description: 'Texto del pedido, comentario, nota de firma o evidencia (máx. 1500; sin datos sensibles).' }, agente: { type: 'string', description: 'Agente con el que actúas (CTO, Arquitecto, Personas, Leo…). Obligatorio en «firmar».' }, ok: { type: 'boolean', description: 'Solo «firmar»: true = firma, false = no firma.' }, decision: { type: 'string', enum: DECISIONES }, estado: { type: 'string', description: 'Solo «listar»: filtra por estado (abierta, aprobada, en construcción, hecha…).' } }, required: ['accion'], additionalProperties: false },
@@ -196,7 +200,8 @@ async function pagina(env: Env, email: string, args: any) {
 }
 
 // Secciones largas que solo se sirven a petición (paso): el catálogo de reglas.
-const BAJO_DEMANDA = /^## (catálogo de reglas|núcleo para tareas frecuentes)/i;
+// 17-dic: el modo SUPERMERCADO de Claire también (se carga solo con paso «SUPERMERCADO», desde el botón de la página).
+const BAJO_DEMANDA = /^## (catálogo de reglas|núcleo para tareas frecuentes|\d+\. modo supermercado)/i;
 
 function seccion(texto: string, paso?: string) {
   const partes = texto.split(/\n(?=## )/);
@@ -222,7 +227,7 @@ async function instrucciones(env: Env, email: string, args: any) {
     if (m.error) return { error: m.error };
     const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined);
     if (sec === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
-    return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: sec };
+    return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: args?.espacio === 'dev' ? separarDev(sec) : sec };
   }
   const v: any = await versionParaServir(env.OAUTH_KV as any, canal(env), email, args?.version ? String(args.version) : undefined);
   if (v.error) return v;
@@ -267,7 +272,7 @@ async function licencia(env: Env, email: string): Promise<any> {
   if (regalo) return { estado: 'inactiva', cuenta: email, origen: 'regalo', enlacePago: pago,
     mensaje: `Tu licencia regalo de CarrEar terminó${l!.hasta ? ' el ' + l!.hasta : ''}. Para seguir, suscríbete en el enlace con este mismo Gmail (${email}).` };
   return { estado: 'inactiva', cuenta: email, enlacePago: l ? web + '/cuenta' : pago,
-    mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : `No encontramos un acceso a CarrEar para ${email}. Si pagaste con otro Gmail, conecta CarrEar en Claude con ese mismo correo (Plugins › ${canal(env) === 'beta' ? 'carrear-beta' : 'carrear'} › Conectores › carrear › Desconectar y volver a conectar). Si aún no tienes acceso, actívalo en el enlace con ${email}.` };
+    mensaje: l ? 'Tu suscripción a CarrEar no está activa. Revisa tu pago en el enlace.' : `No encontramos un acceso a CarrEar para ${email}. Si pagaste con otro Gmail, conecta CarrEar en Claude con ese mismo correo (${esLab(env) ? 'Plugins › tu plugin de Dev › Conectores' : `Plugins › ${canal(env) === 'beta' ? 'carrear-beta' : 'carrear'} › Conectores › carrear`} › Desconectar y volver a conectar). Si aún no tienes acceso, actívalo en el enlace con ${email}.` };
 }
 
 const rpc = (id: any, result: any) => Response.json({ jsonrpc: '2.0', id, result });
@@ -287,16 +292,18 @@ const apiHandler = {
     switch (method) {
       case 'initialize':
         return rpc(id, { protocolVersion: params?.protocolVersion || '2025-06-18', capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'carrear', title: esLab(env) ? 'CarrEar Lab' : 'CarrEar', version: VERSION },
+          serverInfo: { name: 'carrear', title: esLab(env) ? 'carrear' : 'CarrEar', version: VERSION }, // Lab se presenta como «carrear», el nombre que buscan las páginas (cascarón y Works), igual que el conector del plugin en Beta y Real (16-dic-2026)
           instructions: instruccionesPara(env, props.email) });
       case 'ping': return rpc(id, {});
-      case 'tools/list': return rpc(id, { tools: herramientasPara(env, props.email) });
+      case 'tools/list': return rpc(id, { tools: soloEquipoLab(env, props.email) ? herramientasPara(env, props.email) : [] });
       case 'tools/call': {
         const name = params?.name;
         let out: any;
+        if (!soloEquipoLab(env, props.email)) return rpc(id, { content: [{ type: 'text', text: JSON.stringify({ error: 'Este conector no está disponible para tu cuenta.' }) }], isError: true });
         if (name === 'hola') out = { ok: true, mensaje: `Hola, estás conectado a CarrEar ${VERSION} con ${props.email}.`, cuenta: props.email };
         else if (name === 'licencia') {
           out = await licencia(env, props.email);
+          if (out.estado === 'activa') ctx?.waitUntil?.(anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'licencia', undefined, esEquipo(env, props.email))); // telemetría mínima: sin contenido, por huella; sin espera
           if (out.estado === 'activa') out.version = esLab(env) ? { instalada: 'lab', canal: 'lab', nota: 'Canal lab: siempre lo último de GitHub; sin versiones ni actualizaciones.' } : await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
           const pl = estadoPlugin(params?.arguments?.plugin); // nota 8: aviso si el plugin está viejo (también con licencia inactiva: no cuesta nada)
           if (pl) out.plugin = pl;
@@ -310,6 +317,7 @@ const apiHandler = {
         }
         else if (name === 'instrucciones') {
           const r: any = await instrucciones(env, props.email, params?.arguments);
+          if (r.metodo) ctx?.waitUntil?.(anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'instrucciones', params?.arguments?.agente, esEquipo(env, props.email)));
           // Solo texto: si va también structuredContent, Claude puede leer solo ese objeto (agente, versión, aviso) y no ver el método.
           if (r.metodo) return rpc(id, { content: [{ type: 'text', text: `${r.aviso} (método ${r.agente}, versión ${r.version})\n\n${r.metodo}` }] });
           out = r;

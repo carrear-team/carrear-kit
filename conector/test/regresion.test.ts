@@ -58,6 +58,9 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
     [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
+  'm-20261218-estado-liberaciones-sirve-la-foto-del-9-': [
+    ['conector/src/estado.ts', /lib = await porEtapa\(env as any, f, now\)/, '«estado» › liberaciones lee el registro «mejora»'],
+    ['conector/src/estado.ts', /'## Liberaciones \(registro «mejora», por etapa\)'/, 'título nuevo: ya no la foto fija del 9-dic']],
   'm-20261217-lab-sin-crons': [['conector/wrangler.toml', /\[env\.lab\.triggers\]\ncrons = \[\]/, 'Lab sin crons: no supera el límite de 5 ni quita el */15 a Real']],
   'enlaces legales y confianza': [[WEB, /Acepto las <a href="\/condiciones\/"[^>]*>condiciones de uso<\/a> y la <a href="\/privacidad\/"/, 'condiciones y privacidad con enlace en /empezar-simple (#31)'],
     ['conector/public/index.html', /¿Es seguro conectar mi correo y mi calendario\?/, 'pregunta de seguridad con enlaces oficiales']],

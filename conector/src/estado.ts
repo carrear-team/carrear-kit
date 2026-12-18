@@ -60,6 +60,7 @@ export async function leerEstado(env: EstadoEnv, args: any, canal: string, versi
   } catch {}
   if (!env.GITHUB_TOKEN) return { error: 'Falta el token de GitHub de solo lectura en este Worker (GITHUB_TOKEN; lo pone Eric en Cloudflare).' };
 
+  let sinCache = false; // si el registro falló, no se guarda el aviso de error 60 s
   const partes: string[] = [`# Estado de CarrEar Works (solo lectura)`, `Leído ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC de carrear-fuente (main) y del KV · conector ${version}, canal ${canal}. Caché ${CACHE_S} s.`];
   try {
     partes.push('', versionReglas(await archivo(env, 'empresa/carrear-reglas/SKILL.md', f)));
@@ -67,7 +68,7 @@ export async function leerEstado(env: EstadoEnv, args: any, canal: string, versi
       // 18-dic: ya no la foto fija estado/liberaciones.md (era del 9-dic); el embudo vivo es el registro «mejora».
       let lib: string;
       if (!env.ESTADO_TOKEN) lib = '_Este Worker no tiene acceso al registro «mejora» (ESTADO_TOKEN). Usa «mejora» › listar._';
-      else { try { lib = await porEtapa(env as any, f, now); } catch (e: any) { lib = `_No pude leer el registro «mejora» (${e?.message || e}). Usa «mejora» › listar._`; } }
+      else { try { lib = await porEtapa(env as any, f, now); } catch (e: any) { sinCache = true; lib = `_No pude leer el registro «mejora» (${e?.message || e}). Usa «mejora» › listar._`; } }
       partes.push('', '## Liberaciones (registro «mejora», por etapa)', lib);
     }
     if (que === 'versiones' || que === 'todo') {
@@ -81,7 +82,7 @@ export async function leerEstado(env: EstadoEnv, args: any, canal: string, versi
     return { error: `No pude leer el estado en GitHub (${e?.message || e}). Inténtalo en un minuto.` };
   }
   const texto = partes.join('\n');
-  try { await env.OAUTH_KV.put(clave, JSON.stringify({ at: now.toISOString(), texto }), { expirationTtl: CACHE_S }); } catch {}
+  if (!sinCache) { try { await env.OAUTH_KV.put(clave, JSON.stringify({ at: now.toISOString(), texto }), { expirationTtl: CACHE_S }); } catch {} }
   return { texto };
 }
 

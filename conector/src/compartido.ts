@@ -173,3 +173,30 @@ export async function mejora(env: CompartidoEnv, args: any, cuenta: string, f: t
     return { error: `No pude usar carrear-estado (${e?.message || e}). Inténtalo en un minuto.` };
   }
 }
+
+// «estado» › liberaciones (m-20261218-estado-liberaciones-sirve-la-foto-del-9-): el embudo vivo es este registro.
+// Resumen por etapa, solo lectura, sin cuentas (correos): id, título, quién la tiene (agente) y firmas.
+const ETAPAS = ['abierta', 'aprobada', 'en construcción', 'aparcada'];
+export async function porEtapa(env: CompartidoEnv, f: typeof fetch = fetch, now = new Date(), diasHechas = 14): Promise<string> {
+  const { doc } = await leer(env, f);
+  const ms = Object.values(doc.mejoras);
+  const linea = (m: Mejora) => {
+    const c = candadoVivo(m, now) ? ` · 🔒 ${m.candado!.agente || 'tomada'} hasta ${m.candado!.hasta.slice(0, 10)}` : '';
+    const fs = Object.entries(m.firmas).map(([a, x]) => `${a} ${x.ok ? '✓' : '✗'}`).join(', ');
+    return `- \`${m.id}\` · ${m.titulo}${c}${fs ? ' · firmas: ' + fs : ''}`;
+  };
+  const out: string[] = [`Registro «mejora» (carrear-estado), ${ms.length} mejoras. Detalle de cada una: «mejora» › ver.`];
+  for (const e of ETAPAS) {
+    const xs = ms.filter((m) => m.estado === e).sort((a, b) => a.creada.localeCompare(b.creada));
+    if (xs.length) out.push('', `### ${e} (${xs.length})`, ...xs.map(linea));
+  }
+  const desde = now.getTime() - diasHechas * 86400000;
+  const fin = (m: Mejora) => [...m.historial].reverse().find((h) => /hecha|terminar|evidencia/i.test(h.tipo))?.at || m.creada;
+  const hechas = ms.filter((m) => m.estado === 'hecha');
+  const recientes = hechas.filter((m) => Date.parse(fin(m)) >= desde).sort((a, b) => fin(b).localeCompare(fin(a)));
+  out.push('', `### hecha (${hechas.length}; últimos ${diasHechas} días: ${recientes.length})`, ...recientes.map((m) => `- \`${m.id}\` · ${m.titulo} · ${fin(m).slice(0, 10)}`));
+  const rech = ms.filter((m) => m.estado === 'rechazada').length;
+  if (rech) out.push('', `Rechazadas: ${rech}.`);
+  return out.join('\n');
+}
+

@@ -4,7 +4,7 @@
 // si se comprobó la licencia y qué agentes se cargaron. Nada del contenido, ni pasos, ni textos.
 // Clave «tel:<canal>:<AAAA-MM-DD>:<huella>», valor "1" y los datos en metadata {"l":1,"a":["claire"]}; caduca a los 365 días.
 // No anota el canal lab, las cuentas del EQUIPO ni a quien se opuso («tel:no:<huella>», scripts/telemetria-oposicion.mjs).
-// Cupo: como mucho TEL_MAX_DIA escrituras de telemetría por canal y día (el KV gratis da 1.000 escrituras al día para todo:
+// Cupo: como mucho TEL_MAX_DIA anotaciones (2 escrituras cada una: dato y cupo) por canal y día (el KV gratis da 1.000 escrituras al día para todo:
 // OAuth, caché y correos). Al llegar, deja de anotar ese día. Nunca rompe la llamada: cualquier error se ignora.
 // index.ts la llama con ctx.waitUntil: no añade espera a «licencia» ni a «instrucciones».
 

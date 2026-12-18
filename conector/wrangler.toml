@@ -75,6 +75,12 @@ keep_vars = true
 [env.lab.build]
 command = "node scripts/rama.mjs lab"
 
+# Lab sin crons (Eric, 18-dic-2026; m-20261217-lab-sin-crons-en-wrangler-toml-limite-fr): el plan Workers Free admite
+# 5 crons por cuenta (Real 2 + Beta 2 = 4). Sin esta línea env.lab hereda los 2 de arriba, la build de Lab falla
+# (code 10072) y un despliegue de Lab podría dejar a Real sin el */15 de bienvenidas. Lab nunca manda correos.
+[env.lab.triggers]
+crons = []
+
 [[env.lab.kv_namespaces]]
 binding = "OAUTH_KV"
 id = "4d7a4765480a40a1a3d0575f258eeda1"

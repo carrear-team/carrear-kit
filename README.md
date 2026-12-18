@@ -12,10 +12,12 @@ En Claude Code: `/plugin install carrear --marketplace carrear-team/carrear-kit`
 En claude.ai: Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio › `carrear-team/carrear-kit` › Sincronizar; luego, en De tus marketplaces, «carrear» › Agregar (en Beta, «carrear-beta»; solo uno de los dos).
 
 ## Despliegue del conector (Cloudflare Workers Builds)
-Cada cambio en `main` (carpeta `conector/`) se despliega solo en los tres workers:
-- `carrear-conector` (Real, clientes): `npx wrangler deploy`
-- `carrear-conector-beta` (Beta, cuenta de prueba): `npx wrangler deploy --env beta`
-- `carrear-conector-lab` (Lab, cuenta de la empresa): `npx wrangler deploy --env lab`
+Cada worker se publica solo desde su rama (regla de Eric, 17-dic-2026, tras el incidente del 16-dic):
+- `carrear-conector-lab` (Lab, cuenta de la empresa): rama `main` (`npx wrangler deploy --env lab`).
+- `carrear-conector-beta` (Beta): rama `beta`. Para publicar, se fusiona la PR en `beta` y Workers Builds lo despliega.
+- `carrear-conector` (Real, clientes): rama `real`. Igual: PR fusionada en `real`.
+
+Nadie da ni teclea comandos de despliegue escritos a mano (carrear-reglas §20). Aun así, `wrangler.toml` lleva un candado (`scripts/rama.mjs`): si Beta o Real se intentan publicar desde otra rama, con cambios sin guardar o con la rama atrasada respecto a GitHub, el despliegue se para con un mensaje. Las compilaciones de vista previa de otras ramas en los workers de Beta y Real también se paran, a propósito.
 
 Variables y secretos (GOOGLE_*, LICENCIAS_ACTIVAS, EQUIPO, GITHUB_TOKEN) viven en el panel de Cloudflare, nunca en el repo. Sin `EQUIPO`, nadie ve la herramienta «empresa».
 

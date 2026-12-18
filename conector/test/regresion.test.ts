@@ -61,6 +61,10 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
   'm-20261218-estado-liberaciones-sirve-la-foto-del-9-': [
     ['conector/src/estado.ts', /lib = await porEtapa\(env as any, f, now\)/, '«estado» › liberaciones lee el registro «mejora»'],
     ['conector/src/estado.ts', /'## Liberaciones \(registro «mejora», por etapa\)'/, 'título nuevo: ya no la foto fija del 9-dic']],
+  'm-20261215-telemetria-minima-de-probadores-que-agen': [
+    ['conector/src/telemetria.ts', /if \(canal === 'lab' \|\| equipo \|\| !email\) return false;/, 'sin lab ni equipo'],
+    ['conector/src/telemetria.ts', /export const TEL_TTL_S = 365 \* 86400;/, 'caduca a los 12 meses'],
+    ['conector/src/index.ts', /await anotarUso\(env\.OAUTH_KV as any, canal\(env\), props\.email, 'instrucciones'/, 'anota al cargar un agente']],
   'm-20261217-lab-sin-crons': [['conector/wrangler.toml', /\[env\.lab\.triggers\]\ncrons = \[\]/, 'Lab sin crons: no supera el límite de 5 ni quita el */15 a Real']],
   'enlaces legales y confianza': [[WEB, /Acepto las <a href="\/condiciones\/"[^>]*>condiciones de uso<\/a> y la <a href="\/privacidad\/"/, 'condiciones y privacidad con enlace en /empezar-simple (#31)'],
     ['conector/public/index.html', /¿Es seguro conectar mi correo y mi calendario\?/, 'pregunta de seguridad con enlaces oficiales']],

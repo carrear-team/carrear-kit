@@ -13,6 +13,7 @@ import { leerEstado, QUE, estadoVisible, lineaEquipo } from './estado';
 import { estadoPlugin } from './plugin';
 import { mejora, ACCIONES, DECISIONES } from './compartido';
 import { servirPagina, productoDe, agentePermitido } from './paginas';
+import { anotarUso } from './telemetria';
 
 interface Env {
   OAUTH_KV: KVNamespace;
@@ -38,7 +39,7 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.8.5';
+const VERSION = '0.8.6';
 const CRON_BIENVENIDA = '*/15 * * * *'; // el mismo texto que en wrangler.toml (real y beta)
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
@@ -173,8 +174,8 @@ const TOOLS = [
   { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo, soporte o reglas). Es la única vía para cargar estos agentes: nunca los busques en skills. Carga primero «reglas» y luego el del agente; síguelo en este chat. Con «paso» devuelve solo la sección cuyo título lo contiene. El estado de la empresa (liberaciones, versiones) se lee con «estado».',
     inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: EMPRESA }, paso: { type: 'string', description: 'Opcional: parte del título de una sección.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main; registro «mejora» en carrear-estado) y del KV. «que»: liberaciones (el registro «mejora» por etapa: abiertas, aprobadas, en construcción y hechas recientes), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
-    inputSchema: { type: 'object', properties: { que: { type: 'string', enum: QUE, description: 'Opcional: liberaciones, versiones o todo (por defecto).' } }, additionalProperties: false },
+  { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main; registro «mejora» en carrear-estado) y del KV. «que»: liberaciones (el registro «mejora» por etapa: abiertas, aprobadas, en construcción y hechas recientes), uso (telemetría mínima de probadores de este canal: cuentas y agentes cargados por día, solo recuentos; no entra en «todo»), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
+    inputSchema: { type: 'object', properties: { que: { type: 'string', enum: QUE, description: 'Opcional: liberaciones, versiones, uso o todo (por defecto; «uso» no entra en «todo»).' } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'mejora', title: 'Mejoras de la empresa CarrEar (compartido)', description: 'Solo para el equipo que construye CarrEar (cualquier canal): el registro compartido de mejoras entre todas las cuentas de Claude (repo privado carrear-estado). Cada escritura queda firmada con tu cuenta y, si lo dices, con el agente. «accion»: listar (opcional «estado»), ver, pedir (titulo, texto), comentar (id, texto), firmar (id, agente, ok, texto), decidir (id, decision; solo Eric), tomar (id: candado para trabajarla; nadie más la toca 48 h), soltar (id), terminar (id, texto con la evidencia). ANTES de construir o cambiar algo de una mejora, tómala; si la tiene otra cuenta, no la toques. Nunca pongas correos, teléfonos, importes ni datos personales: usa IDs o enlaces.',
     inputSchema: { type: 'object', properties: { accion: { type: 'string', enum: ACCIONES }, id: { type: 'string', description: 'Id de la mejora (p. ej. m-20261209-firmas). En «pedir» es opcional.' }, titulo: { type: 'string' }, texto: { type: 'string', description: 'Texto del pedido, comentario, nota de firma o evidencia (máx. 1500; sin datos sensibles).' }, agente: { type: 'string', description: 'Agente con el que actúas (CTO, Arquitecto, Personas, Leo…). Obligatorio en «firmar».' }, ok: { type: 'boolean', description: 'Solo «firmar»: true = firma, false = no firma.' }, decision: { type: 'string', enum: DECISIONES }, estado: { type: 'string', description: 'Solo «listar»: filtra por estado (abierta, aprobada, en construcción, hecha…).' } }, required: ['accion'], additionalProperties: false },
@@ -302,6 +303,7 @@ const apiHandler = {
         if (name === 'hola') out = { ok: true, mensaje: `Hola, estás conectado a CarrEar ${VERSION} con ${props.email}.`, cuenta: props.email };
         else if (name === 'licencia') {
           out = await licencia(env, props.email);
+          if (out.estado === 'activa') await anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'licencia', undefined, esEquipo(env, props.email)); // telemetría mínima: sin contenido, por huella
           if (out.estado === 'activa') out.version = esLab(env) ? { instalada: 'lab', canal: 'lab', nota: 'Canal lab: siempre lo último de GitHub; sin versiones ni actualizaciones.' } : await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
           const pl = estadoPlugin(params?.arguments?.plugin); // nota 8: aviso si el plugin está viejo (también con licencia inactiva: no cuesta nada)
           if (pl) out.plugin = pl;
@@ -315,6 +317,7 @@ const apiHandler = {
         }
         else if (name === 'instrucciones') {
           const r: any = await instrucciones(env, props.email, params?.arguments);
+          if (r.metodo) await anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'instrucciones', params?.arguments?.agente, esEquipo(env, props.email));
           // Solo texto: si va también structuredContent, Claude puede leer solo ese objeto (agente, versión, aviso) y no ver el método.
           if (r.metodo) return rpc(id, { content: [{ type: 'text', text: `${r.aviso} (método ${r.agente}, versión ${r.version})\n\n${r.metodo}` }] });
           out = r;

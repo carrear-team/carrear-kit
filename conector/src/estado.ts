@@ -5,6 +5,7 @@
 // Caché de 60 s en el KV (clave «estado:cache:<canal>:<que>»: lab, beta y real comparten el KV). Nunca escribe en GitHub.
 import { leerPublicada } from './versiones.ts'; // con extensión: así lo importan también las pruebas de node
 import { porEtapa } from './compartido.ts';
+import { resumenUso } from './telemetria.ts';
 
 export interface EstadoEnv {
   OAUTH_KV: { get(k: string, t?: any): Promise<any>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> };
@@ -12,7 +13,7 @@ export interface EstadoEnv {
   ESTADO_TOKEN?: string; ESTADO_REPO?: string; // registro «mejora» (carrear-estado): de ahí salen las liberaciones (18-dic)
 }
 
-export const QUE = ['liberaciones', 'versiones', 'todo'];
+export const QUE = ['liberaciones', 'versiones', 'todo', 'uso'];
 export const CACHE_S = 60;
 
 // Lee un archivo de la fuente. null = no existe (404); lanza si GitHub falla.
@@ -52,7 +53,7 @@ export function versionReglas(txt: string | null): string {
 
 export async function leerEstado(env: EstadoEnv, args: any, canal: string, version: string, f: typeof fetch = fetch, now = new Date()): Promise<{ texto?: string; error?: string }> {
   const que = String(args?.que || 'todo').toLowerCase();
-  if (!QUE.includes(que)) return { error: `«que» desconocido: ${que}. Usa liberaciones, versiones o todo.` };
+  if (!QUE.includes(que)) return { error: `«que» desconocido: ${que}. Usa liberaciones, versiones, uso o todo.` };
   const clave = `estado:cache:${canal}:${que}`;
   try {
     const c = (await env.OAUTH_KV.get(clave, 'json')) as any;
@@ -71,6 +72,7 @@ export async function leerEstado(env: EstadoEnv, args: any, canal: string, versi
       else { try { lib = await porEtapa(env as any, f, now); } catch (e: any) { sinCache = true; lib = `_No pude leer el registro «mejora» (${e?.message || e}). Usa «mejora» › listar._`; } }
       partes.push('', '## Liberaciones (registro «mejora», por etapa)', lib);
     }
+    if (que === 'uso') partes.push('', '## Uso de probadores (telemetría mínima, sin contenido)', await resumenUso(env.OAUTH_KV as any, canal, 14, now));
     if (que === 'versiones' || que === 'todo') {
       const [beta, real] = await Promise.all([leerPublicada(env.OAUTH_KV as any, 'beta'), leerPublicada(env.OAUTH_KV as any, 'real')]);
       partes.push('', '## Versiones vigentes (KV)', lineaVersion('beta', beta), lineaVersion('real', real), '- **lab**: sin versiones; siempre lo último de `main`.');

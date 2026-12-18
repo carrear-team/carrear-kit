@@ -96,3 +96,13 @@ test('versionReglas: lee la versión de la cabecera y pide recargar (m-20261217-
   assert.match(l, /v1\.17 \(17-dic-2026\)/); assert.match(l, /recarga «reglas»/);
   assert.match(versionReglas(null), /no pude leer/);
 });
+
+test('uso: agregado de la telemetría del canal, fuera de «todo»', async () => {
+  const K: any = kv({ 'tel:beta:2026-12-08:abc123abc123abc123abc123': { l: 1, a: ['claire'] } });
+  K.list = async ({ prefix }: any) => ({ keys: [...K.m.keys()].filter((k: string) => k.startsWith(prefix)).map((name: string) => ({ name })), list_complete: true });
+  const r = await leerEstado({ OAUTH_KV: K, GITHUB_TOKEN: 't' }, { que: 'uso' }, 'beta', '0.8.6', gh({}), NOW);
+  assert.match(r.texto!, /## Uso de probadores/); assert.match(r.texto!, /claire 1/); assert.doesNotMatch(r.texto!, /abc123/);
+  const t = await leerEstado({ OAUTH_KV: kv(), GITHUB_TOKEN: 't', ESTADO_TOKEN: 't' }, { que: 'todo' }, 'beta', '0.8.6', gh({ 'mejoras.json': LIB }), NOW);
+  assert.doesNotMatch(t.texto!, /Uso de probadores/);
+});
+

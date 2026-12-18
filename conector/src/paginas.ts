@@ -42,10 +42,14 @@ export async function servirPagina(kv: KV, canal: string, lic: { producto?: unkn
     : ((await kv.get(`pagina:${canal}`, 'json')) as any) || ((await kv.get('pagina:actual', 'json')) as any);
   if (!man || !man.version) return works ? NO_DISPONIBLE : { error: 'El código de la página no está disponible ahora mismo. Inténtalo más tarde.' };
   if (works && man.producto !== 'works') return NO_DISPONIBLE; // un manifiesto de My CarrEar nunca se sirve como Works
-  const extra = works ? { producto: 'works' } : {};
+  const extra: Record<string, unknown> = works ? { producto: 'works' } : {};
+  // Carga por partes (17-dic): los grupos (núcleo, i18n, resto) van en partes después de las de siempre.
+  // Los cascarones viejos solo piden 0..partes-1 y siguen igual.
+  const total = Number.isInteger(man.total) && man.total > man.partes ? man.total : man.partes;
+  if (man.grupos && total > man.partes) { extra.grupos = man.grupos; extra.total = total; }
   if (args?.parte === undefined || args?.parte === null) return { version: man.version, partes: man.partes, sha: man.sha || '', ...extra };
   const n = Number(args.parte);
-  if (!Number.isInteger(n) || n < 0 || n >= man.partes) return { error: `Parte fuera de rango: ${args.parte}` };
+  if (!Number.isInteger(n) || n < 0 || n >= total) return { error: `Parte fuera de rango: ${args.parte}` };
   const texto = await kv.get(`${pre}:${man.version}:${n}`);
   if (texto === null) return { error: 'Falta una parte del código. Inténtalo más tarde.' };
   return { version: man.version, partes: man.partes, parte: n, texto, ...extra };

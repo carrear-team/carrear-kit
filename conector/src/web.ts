@@ -60,7 +60,7 @@ export function claveLic(env: { CANAL?: string }, email: string) { const c = can
 function claveSub(env: { CANAL?: string }, subId: string) { const c = canalDe(env); return 'sub:' + (c === 'real' ? '' : c + ':') + subId; }
 export async function leerLic(env: WebEnv, email: string): Promise<Lic | null> {
   const propia = (await env.OAUTH_KV.get(claveLic(env, email), 'json')) as Lic | null;
-  if (propia || canalDe(env) === 'real') return propia;
+  if (propia || canalDe(env) === 'real' || canalDe(env) === 'lab') return propia; // Lab: solo su licencia propia (lic:lab:) o la lista del piloto; nunca la de Real (plugin carrear-lab, 16-dic-2026)
   const deReal = (await env.OAUTH_KV.get('lic:' + email.toLowerCase(), 'json')) as Lic | null;
   return deReal ? { ...deReal, canal: 'real' } : null; // marcada: no se reescribe en el canal de Real
 }

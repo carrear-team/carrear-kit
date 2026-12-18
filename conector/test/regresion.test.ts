@@ -73,6 +73,7 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['pagina/carrear-works.html', /if\(man\.producto !== PROD\)\{ throw/, 'solo acepta un manifiesto de Works'],
     ['pagina/carrear-works.html', /DBN = 'carrear-codigo-works'/, 'caché propia: nunca mezcla el código de My CarrEar'],
     ['pagina/carrear-works.html', /lic: \{ estado: lic\.estado, producto: lic\.producto, addons: lic\.addons \|\| \[\], hasta: lic\.hasta \|\| '' \}/, 'la caché guarda solo producto, add-ons y fecha (DPO)']],
+  'm-20261218-cascaron-movil-la-barra-de-chats-cr-chat': [[`${BETA}/skills/carrear-instalar/carrear.html`, /'@media \(max-width:560px\)\{#cr-chats\{bottom:calc\(84px \+ env\(safe-area-inset-bottom,0px\)\);z-index:204\}\}'/, 'en móvil la barra de chats va encima de la barra de abajo y no tapa «Mails» ni «Más»']],
   'm-20261216-dos-paginas': [[IDX, /return servirPagina\(env\.OAUTH_KV as any, canal\(env\), lic, args\)/, '«pagina» pasa por servirPagina'],
     ['conector/src/paginas.ts', /: \(\(await kv\.get\(`pagina:\$\{canal\}`, 'json'\)\) as any\) \|\| \(\(await kv\.get\('pagina:actual', 'json'\)\) as any\);/, 'pagina() sin producto: pagina:<canal> y respaldo pagina:actual, como antes'],
     ['conector/src/paginas.ts', /\? \(\(await kv\.get\(`works:\$\{canal\}`, 'json'\)\) as any\)\n/, 'Works solo lee works:<canal>, sin respaldo'],

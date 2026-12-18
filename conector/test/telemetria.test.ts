@@ -1,13 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anotarUso, resumenUso, huellaTel, TEL_TTL_S } from '../src/telemetria.ts';
+import { anotarUso, resumenUso, huellaTel, TEL_TTL_S, TEL_MAX_DIA } from '../src/telemetria.ts';
+// @ts-ignore
+import { huella as huellaScript, clavesDe } from '../scripts/telemetria-oposicion.mjs';
 
 function kv() {
-  const m = new Map<string, string>(); const ttl = new Map<string, number | undefined>(); let puts = 0;
-  return { m, ttl, get puts() { return puts; },
+  const m = new Map<string, string>(); const meta = new Map<string, any>(); const ttl = new Map<string, number | undefined>(); let puts = 0;
+  return { m, meta, ttl, get puts() { return puts; },
     async get(k: string, t?: any) { const v = m.get(k); if (v === undefined) return null; return t === 'json' ? JSON.parse(v) : v; },
-    async put(k: string, v: string, o?: any) { puts++; m.set(k, v); ttl.set(k, o?.expirationTtl); },
-    async list({ prefix }: any) { return { keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; } };
+    async getWithMetadata(k: string) { return { value: m.has(k) ? m.get(k) : null, metadata: meta.get(k) ?? null }; },
+    async put(k: string, v: string, o?: any) { puts++; m.set(k, v); ttl.set(k, o?.expirationTtl); if (o?.metadata) meta.set(k, o.metadata); },
+    async list({ prefix }: any) { return { keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name, metadata: meta.get(name) })), list_complete: true }; } };
 }
 const NOW = new Date('2026-12-18T10:00:00Z');
 
@@ -17,9 +20,9 @@ test('anota por huella, nunca el correo; caduca a los 365 días; no repite escri
   assert.equal(await anotarUso(K, 'real', 'ana@x.com', 'licencia', undefined, false, NOW), false); // ya estaba: no escribe
   assert.equal(await anotarUso(K, 'real', 'ana@x.com', 'instrucciones', 'claire', false, NOW), true);
   assert.equal(await anotarUso(K, 'real', 'ana@x.com', 'instrucciones', 'claire', false, NOW), false);
-  assert.equal(K.puts, 2);
+  assert.equal(K.puts, 4); // 2 anotaciones + 2 del cupo
   const clave = `tel:real:2026-12-18:${await huellaTel('ana@x.com')}`;
-  assert.deepEqual(JSON.parse(K.m.get(clave)!), { l: 1, a: ['claire'] });
+  assert.deepEqual(K.meta.get(clave), { l: 1, a: ['claire'] }); assert.equal(K.m.get(clave), '1');
   assert.equal(K.ttl.get(clave), TEL_TTL_S);
   assert.ok(![...K.m.keys(), ...K.m.values()].some((x) => /ana|x\.com/i.test(x)));
 });
@@ -51,3 +54,19 @@ test('resumen: solo recuentos por día y agente, sin huellas; ventana de 14 día
   for (const e of ['a@x.com', 'b@x.com']) assert.ok(!r.includes(await huellaTel(e)));
   assert.match(await resumenUso(kv(), 'beta', 14, NOW), /Sin uso anotado/);
 });
+
+test('oposición: con tel:no no anota; el script calcula la misma huella y encuentra sus claves', async () => {
+  const K = kv(); const h = await huellaTel('opo@x.com');
+  assert.equal(huellaScript(' OPO@x.com '), h);
+  await K.put('tel:no:' + h, '1');
+  assert.equal(await anotarUso(K, 'real', 'opo@x.com', 'licencia', undefined, false, NOW), false);
+  assert.deepEqual(clavesDe([`tel:real:2026-12-18:${h}`, `tel:beta:2026-12-17:${h}`, `tel:real:2026-12-18:otra`, `tel:no:${h}`, `tel:cupo:real:2026-12-18`], h), [`tel:real:2026-12-18:${h}`, `tel:beta:2026-12-17:${h}`]);
+});
+
+test('cupo diario por canal: al llegar, deja de anotar (el KV gratis es de todos)', async () => {
+  const K = kv(); await K.put('tel:cupo:real:2026-12-18', String(TEL_MAX_DIA));
+  assert.equal(await anotarUso(K, 'real', 'nuevo@x.com', 'licencia', undefined, false, NOW), false);
+  assert.equal(await anotarUso(K, 'beta', 'nuevo@x.com', 'licencia', undefined, false, NOW), true); // otro canal, su propio cupo
+  assert.match(await resumenUso(K, 'real', 1, NOW), /Sin uso anotado|cupo/);
+});
+

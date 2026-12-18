@@ -303,7 +303,7 @@ const apiHandler = {
         if (name === 'hola') out = { ok: true, mensaje: `Hola, estás conectado a CarrEar ${VERSION} con ${props.email}.`, cuenta: props.email };
         else if (name === 'licencia') {
           out = await licencia(env, props.email);
-          if (out.estado === 'activa') await anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'licencia', undefined, esEquipo(env, props.email)); // telemetría mínima: sin contenido, por huella
+          if (out.estado === 'activa') ctx?.waitUntil?.(anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'licencia', undefined, esEquipo(env, props.email))); // telemetría mínima: sin contenido, por huella; sin espera
           if (out.estado === 'activa') out.version = esLab(env) ? { instalada: 'lab', canal: 'lab', nota: 'Canal lab: siempre lo último de GitHub; sin versiones ni actualizaciones.' } : await estadoVersion(env.OAUTH_KV as any, canal(env), props.email);
           const pl = estadoPlugin(params?.arguments?.plugin); // nota 8: aviso si el plugin está viejo (también con licencia inactiva: no cuesta nada)
           if (pl) out.plugin = pl;
@@ -317,7 +317,7 @@ const apiHandler = {
         }
         else if (name === 'instrucciones') {
           const r: any = await instrucciones(env, props.email, params?.arguments);
-          if (r.metodo) await anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'instrucciones', params?.arguments?.agente, esEquipo(env, props.email));
+          if (r.metodo) ctx?.waitUntil?.(anotarUso(env.OAUTH_KV as any, canal(env), props.email, 'instrucciones', params?.arguments?.agente, esEquipo(env, props.email)));
           // Solo texto: si va también structuredContent, Claude puede leer solo ese objeto (agente, versión, aviso) y no ver el método.
           if (r.metodo) return rpc(id, { content: [{ type: 'text', text: `${r.aviso} (método ${r.agente}, versión ${r.version})\n\n${r.metodo}` }] });
           out = r;

@@ -58,6 +58,10 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
     [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
+  'm-20261218-licencias-regalo-borrar-a-peticion-derec': [
+    ['README.md', /con el script `generador\/licencia_regalo\.py` de carrear-fuente desde su Mac \(reglas de empresa §20/, 'sin comando de KV a mano en el README (§20)'],
+    ['README.md', /Supresión a petición de la persona: `--borrar`/, 'supresión con el script'],
+    ['conector/public/privacidad/index.html', /cada canal guarda la suya aparte y este aviso vale para todas/, 'aviso art. 14 para Beta y Lab']],
   'm-20261216-dpo-textos-para-clientes-claros': [
     ['conector/public/privacidad/index.html', /<td>Versión de CarrEar<\/td>/, 'privacidad: versión por cuenta'],
     ['conector/public/privacidad/index.html', /<td>Marcas de correos enviados<\/td>/, 'privacidad: marcas de correo enviado'],

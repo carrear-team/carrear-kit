@@ -21,7 +21,7 @@
   --display:"Manrope","Avenir Next","Segoe UI",system-ui,sans-serif;
   --body:"Instrument Sans","Helvetica Neue",Arial,system-ui,sans-serif;
   --c-nina:#3d6fe8; --c-marco:#d4802f; --c-helena:#8b6cc9; --c-claire:#3f9a74; --c-leo:#4f78c4; --c-maya:#d2653a;
-  --bar:64px; --ease:cubic-bezier(.65,0,.25,1);
+  --bar:94px; --ease:cubic-bezier(.65,0,.25,1);
 }
 *{box-sizing:border-box}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
@@ -35,26 +35,35 @@ button{font:inherit;color:inherit}
 
 /* header + progress */
 .bar{position:fixed;inset:0 0 auto;z-index:30;padding-top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--mist) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.bar-in{height:var(--bar);display:flex;align-items:center;gap:20px}
+.bar-in{height:68px;display:flex;align-items:center;gap:20px;transition:height .3s var(--ease)}
+.bar.small .bar-in{height:56px}
+.bar-gap{flex:1}
+.bar-sep{width:1px;height:24px;background:var(--line);flex:none}
 .mark{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:none}
 .mark b{font:800 18px var(--display);letter-spacing:-.02em;white-space:nowrap;display:block}
 .mark small{display:block;font:600 11.5px var(--body);color:var(--mute);letter-spacing:.01em}
 .mark b i,.hero-brand b i{font-style:normal;font-weight:600;color:var(--mute);margin-right:1px}.mark b em,.hero-brand b em{font-style:normal;color:#d98a12}
-.steps-nav{flex:1;display:flex;gap:6px;min-width:0;justify-content:center}
-.steps-nav button{border:0;background:none;cursor:pointer;padding:6px 4px 8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:0;flex:1;max-width:120px;color:var(--mute);font:600 12.5px var(--body);text-align:left}
-.steps-nav i{display:block;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--amber) var(--p,0%),var(--line) 0)}
+.steps-nav{height:26px;display:flex;gap:10px;min-width:0;justify-content:center;align-items:flex-start;max-width:1100px;margin:0 auto}
+.steps-nav button{border:0;background:none;cursor:pointer;padding:0 2px 6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0;flex:1;max-width:132px;color:var(--mute);font:600 11.5px var(--body);text-align:left}
+.steps-nav i{display:block;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amber) var(--p,0%),var(--line) 0)}
 .steps-nav button[aria-current="step"]{color:var(--ink)}
 .steps-nav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tools{display:flex;align-items:center;gap:10px;flex:none}
-.lang{display:flex;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line)}
-.lang button{border:0;background:none;cursor:pointer;padding:6px 10px;font:600 12.5px var(--body);color:var(--mute);border-radius:999px}
-.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tools{display:flex;align-items:center;gap:14px;flex:none}
+.lang{display:flex;gap:2px}
+.lang button{border:0;background:none;cursor:pointer;padding:6px 8px;font:600 13px var(--body);color:var(--mute);border-radius:8px}
+.lang button[aria-pressed="true"]{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;text-decoration:none;border-radius:999px;padding:14px 24px;font:600 15.5px var(--body);background:var(--amber);color:var(--amber-ink);transition:transform .2s var(--ease)}
 .btn:hover{transform:translateY(-2px)}
 .btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.sm{padding:9px 16px;font-size:14px}.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}#loginBtn[hidden]{display:none}
-@media (max-width:1100px){.steps-nav span{display:none}.steps-nav button{max-width:36px}}
-@media (max-width:640px){.bar .btn{display:none}.bar #meetBtn{padding:4px 10px 4px 4px;font-size:13px;gap:7px}.mc-faces img:nth-child(n+3),.mc-play{display:none}.mark small{font-size:10px}.bar-in{gap:12px;position:relative}.steps-nav{position:absolute;left:0;right:0;bottom:0;gap:4px}.steps-nav button{max-width:none;padding:0 0 6px}}
+.btn.text{background:none;color:var(--ink);box-shadow:none;min-height:44px;padding:0 14px;font-size:15.5px}
+.btn.hire{position:relative;min-height:48px;padding:0 26px;font:700 16px var(--body);box-shadow:0 8px 22px -8px rgba(242,169,59,.9)}
+.btn.hire::before{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--amber);opacity:0;animation:ring 2.6s ease-out infinite}
+@media (max-width:860px){.steps-nav span{display:none}.steps-nav{height:14px}}
+@media (max-width:960px){:root{--bar:68px}.bar-in,.bar.small .bar-in{height:56px;gap:8px}.tools{gap:6px}.bar-sep,.mark small{display:none}.bar #meetBtn{padding:3px;gap:4px}.bar #meetBtn [data-i=meet]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mc-faces img:nth-child(n+3){display:none}.lang button{padding:6px 5px}.btn.text{padding:0 8px;font-size:14px}.btn.hire{min-height:40px;padding:0 16px;font-size:14px}.steps-nav{height:12px;gap:4px}.steps-nav span{display:none}.steps-nav button{max-width:none;padding:0 0 6px}}
+@media (max-width:560px){.mark>span{display:none}}
+@media (max-width:460px){.bar-in{gap:6px}.tools{gap:4px}.lang button{padding:6px 3px;font-size:12px}.btn.text{padding:0 5px;font-size:13px}.btn.hire{padding:0 12px;font-size:13px}.btn.hire::before{inset:-2px}}
+@media (max-width:440px){.bar #meetBtn .mc-faces{display:none}.bar #meetBtn{padding:0;background:none}}
 
 /* fixed stage with the cast */
 .stage{position:fixed;z-index:1;top:0;right:0;width:50vw;height:100svh;display:flex;align-items:center;justify-content:center;padding-top:var(--bar);pointer-events:none}
@@ -198,12 +207,11 @@ footer a{color:var(--ink)}
 /* meet your agents */
 
 /* meet your agents: header call to action */
-.meet-cta{position:relative;display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;padding:5px 8px 5px 5px;border-radius:999px;background:var(--ink);color:#fff;font:700 14px var(--body);white-space:nowrap;box-shadow:0 10px 26px -12px rgba(18,26,61,.7);transition:transform .2s var(--ease)}
-.meet-cta::before{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--amber);opacity:0;animation:ring 2.6s ease-out infinite}
+.meet-cta{position:relative;display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;padding:5px 14px 5px 5px;border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--body);white-space:nowrap;transition:transform .2s var(--ease)}
 @keyframes ring{0%{opacity:.9;transform:scale(.96)}70%,100%{opacity:0;transform:scale(1.12)}}
 .meet-cta:hover{transform:translateY(-2px)}
 .mc-faces{display:flex}
-.mc-faces img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--ink)}
+.mc-faces img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--surface)}
 .mc-faces img+img{margin-left:-9px}
 .mc-play{width:26px;height:26px;border-radius:50%;background:var(--amber);color:var(--amber-ink);font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;padding-left:2px}
 /* big play on photos and the team film */
@@ -372,17 +380,19 @@ dialog#join::backdrop{background:rgba(18,26,61,.55);backdrop-filter:blur(6px);-w
       <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="#f2a93b" stroke-width="2"/><path d="M17 7.5a9.5 9.5 0 1 0 6.7 16.2" fill="none" stroke="#121a3d" stroke-width="2.4" stroke-linecap="round"/><path d="M17 12.5a4.5 4.5 0 1 0 3.2 7.7" fill="none" stroke="#f2a93b" stroke-width="2.4" stroke-linecap="round"/><circle cx="25.6" cy="10.2" r="2.2" fill="#f2a93b"/></svg>
       <span><b><i data-i="bmy">my</i> Carr<em>Ear</em></b><small data-i="btag">your personal AI team</small></span>
     </a>
-    <nav class="steps-nav" id="nav" aria-label="Tour"></nav>
+    <span class="bar-gap"></span>
     <div class="tools">
+      <button type="button" class="meet-cta" id="meetBtn"><span class="mc-faces" aria-hidden="true"><img src="img/nina.jpg" alt=""><img src="img/marco.jpg" alt=""><img src="img/claire.jpg" alt=""></span><span data-i="meet"></span><i class="mc-play" aria-hidden="true">&#9654;</i></button>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="fr" aria-pressed="false">FR</button><button type="button" data-l="es" aria-pressed="false">ES</button>
       </div>
-      <button type="button" class="meet-cta" id="meetBtn"><span class="mc-faces" aria-hidden="true"><img src="img/nina.jpg" alt=""><img src="img/marco.jpg" alt=""><img src="img/claire.jpg" alt=""></span><span data-i="meet"></span><i class="mc-play" aria-hidden="true">&#9654;</i></button>
-      <a class="btn sm line" href="/abrir" data-i="login" id="loginBtn" hidden></a>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <a class="btn text" href="/abrir" data-i="login" id="loginBtn" hidden></a>
       <script>(function(){ /* «Entrar»: solo Lab y Beta por ahora (Eric 17-dic) */ var h = location.hostname, b = document.getElementById('loginBtn'); if(b && (/-lab\.|-beta\.|^lab\.|^beta\.|localhost/.test(h))){ b.hidden = false; b.addEventListener('click', function(){ var l = (document.documentElement.lang || 'es').slice(0, 2); b.href = '/abrir?lang=' + l; }); } })();</script>
-      <a class="btn sm" href="#c7" data-i="cta"></a>
+      <a class="btn hire" href="#c7" data-i="hire"></a>
     </div>
   </div>
+  <nav class="steps-nav" id="nav" aria-label="Tour"></nav>
 </header>
 
 <div class="stage" aria-hidden="true"><div class="cast" id="cast"><svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="14,25 33,57 52,25 71,57 88,25" fill="none" stroke="#f2a93b" stroke-width=".6" stroke-dasharray="1.6 1.4" vector-effect="non-scaling-stroke" style="stroke-width:2px"/></svg><div class="core" id="core"><b></b><small></small></div></div></div>
@@ -528,7 +538,7 @@ const PRICE={base:2.9,pro:2.9,nina:5,marco:5,both:8};
 const T={
 en:{
 nav:["What it is","What it does","Together","Not a chat","Why it’s better","Easy","Price","Start"],hR:"One job search. Five agents passing the work along.",pR:"This is a normal week when your team works together on your search.",watchR:"Watch it in the team film",teamFilm:"Team film",relay:[["helena","You tell Helena about your career and what you want next. She sets your north and hands it to Nina."],["nina","Nina searches every day and brings you the best jobs, with your CV and letter ready to apply."],["marco","Marco finds the people who decide, writes your way in and walks you to the offer, step by step."],["claire","Claire filters every message, so not one recruiter reply slips through."],["leo","Leo books every interview around your work and your personal life."]],
-login:"Log in",cta:"Start my free month",how:"See how it works",play:"Play the film (30 s)",pl:"Play",bmy:"my",btag:"your personal AI team",hfA:"3 new jobs that fit you. Best match 92%",hfB:"Interview booked: Thursday, 10:00",hfC:"Found the hiring manager",
+login:"Log in",hire:"Get started",cta:"Start my free month",how:"See how it works",play:"Play the film (30 s)",pl:"Play",bmy:"my",btag:"your personal AI team",hfA:"3 new jobs that fit you. Best match 92%",hfB:"Interview booked: Thursday, 10:00",hfC:"Found the hiring manager",
 h1:"Your career now has a team!",
 lede:"Six AI agents look after your job search, your growth and your day. They work inside your own Claude and never send anything without your yes.",
 free:"From €2.90 a month. First month free: cancel within the 30 free days and you pay nothing.",
@@ -572,7 +582,7 @@ foot:"my CarrEar, your personal AI team, is a product of CarrEar Works, Paris."
 },
 fr:{
 nav:["C’est quoi","Ce qu’elle fait","Ensemble","Pas un chat","Pourquoi mieux","Simple","Prix","Commencer"],hR:"Une recherche d’emploi. Cinq agents qui se passent le relais.",pR:"Voici une semaine normale quand votre équipe travaille ensemble sur votre recherche.",watchR:"Le voir dans le film de l’équipe",teamFilm:"Film de l’équipe",relay:[["helena","Vous racontez à Helena votre parcours et ce que vous voulez ensuite. Elle fixe votre cap et passe le relais à Nina."],["nina","Nina cherche chaque jour et vous apporte les meilleures offres, CV et lettre prêts pour postuler."],["marco","Marco trouve ceux qui décident, rédige votre porte d’entrée et vous accompagne jusqu’à l’offre, étape par étape."],["claire","Claire filtre chaque message : aucune réponse de recruteur ne vous échappe."],["leo","Leo cale chaque entretien autour de votre travail et de votre vie personnelle."]],
-login:"Se connecter",cta:"Commencer mon mois offert",how:"Voir comment ça marche",play:"Lancer le film (30 s)",pl:"Lire",bmy:"ma",btag:"votre équipe IA personnelle",hfA:"3 nouvelles offres pour vous. Meilleure correspondance 92 %",hfB:"Entretien calé : jeudi, 10 h",hfC:"Le manager qui recrute est trouvé",
+login:"Connexion",hire:"Je m’abonne",cta:"Commencer mon mois offert",how:"Voir comment ça marche",play:"Lancer le film (30 s)",pl:"Lire",bmy:"ma",btag:"votre équipe IA personnelle",hfA:"3 nouvelles offres pour vous. Meilleure correspondance 92 %",hfB:"Entretien calé : jeudi, 10 h",hfC:"Le manager qui recrute est trouvé",
 h1:"Votre carrière a enfin son équipe !",
 lede:"Six agents IA s’occupent de votre recherche, de votre évolution et de votre quotidien. Ils travaillent dans votre propre Claude et n’envoient rien sans votre accord.",
 free:"À partir de 2,90 € par mois. Premier mois offert : résiliez pendant les 30 jours offerts et vous ne payez rien.",
@@ -616,7 +626,7 @@ foot:"ma CarrEar, votre équipe IA personnelle, est un produit de CarrEar Works,
 },
 es:{
 nav:["Qué es","Qué hace","En equipo","No es un chat","Por qué es mejor","Fácil","Precio","Empieza"],hR:"Una búsqueda de trabajo. Cinco agentes pasándose la estafeta.",pR:"Así se ve una semana normal cuando tu equipo trabaja junto en tu búsqueda.",watchR:"Verlo en la película del equipo",teamFilm:"Película del equipo",relay:[["helena","Le cuentas a Helena tu carrera y lo que quieres después. Ella fija tu norte y se lo pasa a Nina."],["nina","Nina busca todos los días y te trae las mejores vacantes, con tu CV y tu carta listos para aplicar."],["marco","Marco encuentra a quienes deciden, redacta cómo entrar y te lleva paso a paso hasta la oferta."],["claire","Claire filtra cada mensaje para que no se te pase ni una respuesta de un reclutador."],["leo","Leo agenda cada entrevista alrededor de tu trabajo y tu vida personal."]],
-login:"Entrar",cta:"Empezar mi mes gratis",how:"Ver cómo funciona",play:"Ver la película (30 s)",pl:"Reproducir",bmy:"mi",btag:"tu equipo personal de IA",hfA:"3 vacantes nuevas para ti. La mejor, al 92 %",hfB:"Entrevista agendada: jueves, 10:00",hfC:"Encontré al hiring manager",
+login:"Entrar",hire:"Contrata ya",cta:"Empezar mi mes gratis",how:"Ver cómo funciona",play:"Ver la película (30 s)",pl:"Reproducir",bmy:"mi",btag:"tu equipo personal de IA",hfA:"3 vacantes nuevas para ti. La mejor, al 92 %",hfB:"Entrevista agendada: jueves, 10:00",hfC:"Encontré al hiring manager",
 h1:"¡Tu carrera ya tiene equipo!",
 lede:"Seis agentes de IA se encargan de tu búsqueda de trabajo, de tu crecimiento y de tu día a día. Trabajan dentro de tu propio Claude y nunca envían nada sin tu sí.",
 free:"Desde 2,90 € al mes. Primer mes gratis: cancela dentro de los 30 días gratis y no pagas nada.",
@@ -732,7 +742,7 @@ function paintNav(){const cur=pos.t>.5?pos.ch+1:pos.ch;S.ch=cur;document.documen
 let tops=[];function measure(){tops=secs.map(s=>s.offsetTop);}
 function update(){const y=scrollY,a=y+innerHeight*.5;let k=0;tops.forEach((tp,i)=>{if(tp<=a)k=i;});
   const top=tops[k],next=k+1<tops.length?tops[k+1]:top+secs[k].offsetHeight,f=(a-top)/Math.max(1,next-top);
-  pos.ch=k+1;pos.t=k+1<secs.length?Math.min(1,Math.max(0,(f-.55)/.45)):0;draw();paintNav();}
+  document.querySelector(".bar").classList.toggle("small",y>40);pos.ch=k+1;pos.t=k+1<secs.length?Math.min(1,Math.max(0,(f-.55)/.45)):0;draw();paintNav();}
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;let lenis=null;
 if(!calm&&window.Lenis){lenis=new Lenis({lerp:.085,wheelMultiplier:.9});const loop=tm=>{lenis.raf(tm);requestAnimationFrame(loop)};requestAnimationFrame(loop);}
 addEventListener("scroll",update,{passive:true});

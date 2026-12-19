@@ -668,6 +668,9 @@
     '#cr-gate h2{margin:0 0 10px;font-size:20px}#cr-gate p{margin:0 0 18px;line-height:1.45;color:#555}#cr-gate a{display:inline-block;background:#1f3d2b;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none}' +
     '#cr-chats{position:fixed;right:12px;bottom:12px;z-index:2147482000;display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}' +
     '#cr-chats.on{display:flex}#cr-chats a{font:600 12px/1 inherit;background:#1f3d2b;color:#fff;border-radius:999px;padding:8px 11px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}' +
+    /* móvil (18-dic, m-20261218-cascaron-movil-la-barra-de-chats-cr-chat): la página pone abajo su barra fija (#viewtabs.cr-nav,
+       z-index 200, hasta 560px). Los chats suben por encima de ella (como .dbar) y quedan bajo el menú «Más» (205/210). */
+    '@media (max-width:560px){#cr-chats{bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:204}}' +
     '#cr-toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;z-index:2147483001;font-size:13px;display:none}';
   document.head.appendChild(st);
   var splash = document.createElement('div'); splash.id = 'cr-load';

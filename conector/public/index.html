@@ -60,8 +60,10 @@ button{font:inherit;color:inherit}
 .btn.hire{position:relative;min-height:48px;padding:0 26px;font:700 16px var(--body);box-shadow:0 8px 22px -8px rgba(242,169,59,.9)}
 .btn.hire::before{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--amber);opacity:0;animation:ring 2.6s ease-out infinite}
 @media (max-width:860px){.steps-nav span{display:none}.steps-nav{height:14px}}
-@media (max-width:640px){:root{--bar:68px}.bar-in,.bar.small .bar-in{height:56px;gap:8px}.tools{gap:6px}.bar #meetBtn,.bar-sep,.mark small{display:none}.lang button{padding:6px 5px}.btn.text{padding:0 8px;font-size:14px}.btn.hire{min-height:40px;padding:0 16px;font-size:14px}.steps-nav{height:12px;gap:4px}.steps-nav button{max-width:none;padding:0 0 6px}.mc-faces img:nth-child(n+3),.mc-play{display:none}}
-@media (max-width:420px){.mark>span{display:none}}
+@media (max-width:960px){:root{--bar:68px}.bar-in,.bar.small .bar-in{height:56px;gap:8px}.tools{gap:6px}.bar-sep,.mark small{display:none}.bar #meetBtn{padding:3px;gap:4px}.bar #meetBtn [data-i=meet]{display:none}.mc-faces img:nth-child(n+3){display:none}.lang button{padding:6px 5px}.btn.text{padding:0 8px;font-size:14px}.btn.hire{min-height:40px;padding:0 16px;font-size:14px}.steps-nav{height:12px;gap:4px}.steps-nav span{display:none}.steps-nav button{max-width:none;padding:0 0 6px}}
+@media (max-width:560px){.mark>span{display:none}}
+@media (max-width:460px){.bar-in{gap:6px}.tools{gap:4px}.lang button{padding:6px 3px;font-size:12px}.btn.text{padding:0 5px;font-size:13px}.btn.hire{padding:0 12px;font-size:13px}.btn.hire::before{inset:-2px}}
+@media (max-width:440px){.bar #meetBtn{display:none}}
 
 /* fixed stage with the cast */
 .stage{position:fixed;z-index:1;top:0;right:0;width:50vw;height:100svh;display:flex;align-items:center;justify-content:center;padding-top:var(--bar);pointer-events:none}
@@ -580,7 +582,7 @@ foot:"my CarrEar, your personal AI team, is a product of CarrEar Works, Paris."
 },
 fr:{
 nav:["C’est quoi","Ce qu’elle fait","Ensemble","Pas un chat","Pourquoi mieux","Simple","Prix","Commencer"],hR:"Une recherche d’emploi. Cinq agents qui se passent le relais.",pR:"Voici une semaine normale quand votre équipe travaille ensemble sur votre recherche.",watchR:"Le voir dans le film de l’équipe",teamFilm:"Film de l’équipe",relay:[["helena","Vous racontez à Helena votre parcours et ce que vous voulez ensuite. Elle fixe votre cap et passe le relais à Nina."],["nina","Nina cherche chaque jour et vous apporte les meilleures offres, CV et lettre prêts pour postuler."],["marco","Marco trouve ceux qui décident, rédige votre porte d’entrée et vous accompagne jusqu’à l’offre, étape par étape."],["claire","Claire filtre chaque message : aucune réponse de recruteur ne vous échappe."],["leo","Leo cale chaque entretien autour de votre travail et de votre vie personnelle."]],
-login:"Se connecter",hire:"Je m’abonne",cta:"Commencer mon mois offert",how:"Voir comment ça marche",play:"Lancer le film (30 s)",pl:"Lire",bmy:"ma",btag:"votre équipe IA personnelle",hfA:"3 nouvelles offres pour vous. Meilleure correspondance 92 %",hfB:"Entretien calé : jeudi, 10 h",hfC:"Le manager qui recrute est trouvé",
+login:"Connexion",hire:"Je m’abonne",cta:"Commencer mon mois offert",how:"Voir comment ça marche",play:"Lancer le film (30 s)",pl:"Lire",bmy:"ma",btag:"votre équipe IA personnelle",hfA:"3 nouvelles offres pour vous. Meilleure correspondance 92 %",hfB:"Entretien calé : jeudi, 10 h",hfC:"Le manager qui recrute est trouvé",
 h1:"Votre carrière a enfin son équipe !",
 lede:"Six agents IA s’occupent de votre recherche, de votre évolution et de votre quotidien. Ils travaillent dans votre propre Claude et n’envoient rien sans votre accord.",
 free:"À partir de 2,90 € par mois. Premier mois offert : résiliez pendant les 30 jours offerts et vous ne payez rien.",

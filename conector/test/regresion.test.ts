@@ -79,6 +79,10 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['conector/src/telemetria.ts', /if \(usadas >= TEL_MAX_DIA\) return false;/, 'cupo diario de escrituras'],
     ['conector/src/index.ts', /ctx\?\.waitUntil\?\.\(anotarUso\(/, 'sin espera en las llamadas'],
     ['conector/public/condiciones/index.html', /qué días abres CarrEar y qué agentes cargas/, 'y las condiciones']],
+  'm-20261218-gravedad-alta-aligerar-de-verdad-los-cha': [
+    ['conector/src/secciones.ts', /const MARCA = \/<!--\\s\*nucleo-chat:/, 'núcleo por chat con la marca del método'],
+    ['conector/src/secciones.ts', /if \(!nucleo\) return partes\.filter/, 'métodos viejos se sirven igual'],
+    ['conector/src/index.ts', /seccion\(texto, args\?\.paso \? String\(args\.paso\) : undefined, agente\)/, 'Beta y Real usan el núcleo']],
   'm-20261217-lab-sin-crons': [['conector/wrangler.toml', /\[env\.lab\.triggers\]\ncrons = \[\]/, 'Lab sin crons: no supera el límite de 5 ni quita el */15 a Real']],
   'enlaces legales y confianza': [[WEB, /Acepto las <a href="\/condiciones\/"[^>]*>condiciones de uso<\/a> y la <a href="\/privacidad\/"/, 'condiciones y privacidad con enlace en /empezar-simple (#31)'],
     ['conector/public/index.html', /¿Es seguro conectar mi correo y mi calendario\?/, 'pregunta de seguridad con enlaces oficiales']],

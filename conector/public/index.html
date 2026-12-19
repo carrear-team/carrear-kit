@@ -344,6 +344,137 @@ dialog#join::backdrop{background:rgba(18,26,61,.55);backdrop-filter:blur(6px);-w
 .gbtn svg{flex:none}
 .pilot{padding:10px 14px;border-radius:12px;background:#fdf1dd;font-size:14px}
 .same{padding:12px 14px;border-radius:12px;background:#fde2e0;border:2px solid #d93b30;font-size:14.5px;line-height:1.4}
+
+/* «Antes de empezar» v1 (m-20261218-nueva-pagina-de-bienvenida-antes-de-empe) */
+dialog#join{width:min(560px,calc(100vw - 24px));background:var(--surface);border-radius:30px}
+#join .j-in{padding:22px 36px 34px;gap:26px}
+#join .j-top{justify-content:flex-end;margin-bottom:-18px}
+#join .j-head{display:grid;justify-items:center;text-align:center;gap:14px}
+#join .j-faces{display:flex;padding-left:10px}#join .j-faces img{width:44px;height:44px;border-radius:50%;object-fit:cover;margin-left:-10px;box-shadow:0 0 0 3px var(--surface)}
+#join .j-head h2{font:800 clamp(30px,5vw,40px)/1.04 var(--display);letter-spacing:-.04em}
+#join .j-head p{font-size:17.5px;color:var(--ink-soft)}
+#join .j-cq{display:grid;gap:12px;justify-items:center;text-align:center}
+#join .j-cq b{font:700 18px var(--display);letter-spacing:-.02em}
+#join .j-seg{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--tint)}
+#join .j-seg button{min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--ink-soft);font:600 15px var(--body);cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+#join .j-seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(18,26,61,.12)}
+#join .j-cq small{font-size:14px;line-height:1.5;color:var(--mute)}
+#join .same{text-align:center;font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0;padding:0;background:none;border:0;box-shadow:none}
+#join .j-terms a{color:var(--ink);font-weight:600}
+#join .j-foot{display:grid;gap:16px;padding-top:24px;border-top:1px solid var(--tint)}
+#join .j-terms{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;line-height:1.55;color:var(--ink-soft);cursor:pointer}
+#join .j-terms input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)}
+#join .gbtn{min-height:56px;font-size:17px}
+#join .j-free{text-align:center;font-size:14px;color:var(--mute)}
+@media (max-width:480px){#join .j-in{padding:18px 20px 26px}#join .j-seg button{font-size:13.5px}}
+
+/* Bienvenida v1 */
+#thanks{background:#f7f8fc}
+#thanks .wb a{color:var(--ink)}
+.wb-band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.wb-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px max(5vw,16px)}
+.wb-top b{font:800 19px var(--display);letter-spacing:-.02em}.wb-top b i{font-style:normal;font-weight:600;color:var(--mute)}.wb-top b em{font-style:normal;color:#d98a12}
+.wb-lang{box-shadow:none;gap:2px;padding:3px;border-radius:999px;background:var(--tint)}
+.wb-lang button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.wb-hero{text-align:center;display:grid;justify-items:center;gap:26px;max-width:1000px;margin:0 auto}
+.wb-faces{display:flex;padding-left:14px}
+.wb-faces img{width:76px;height:76px;border-radius:50%;object-fit:cover;margin-left:-14px;box-shadow:0 0 0 4px #f7f8fc,0 12px 30px rgba(0,0,0,.14);animation:wbFloat 6s ease-in-out infinite}
+.wb-faces img.off{opacity:.3;filter:grayscale(1)}
+.wb-hero h1{font:800 clamp(40px,6.6vw,84px)/1.02 var(--display);letter-spacing:-.04em}
+.wb-hero>p{font-size:clamp(19px,2vw,24px);line-height:1.45;color:var(--ink-soft);max-width:660px}
+.wb-hero>p.wb-acc{font-size:15px;color:var(--mute)}
+.wb-row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:center}
+.wb-cta{position:relative;overflow:hidden;min-height:56px;padding:0 30px;font-size:17px;box-shadow:0 10px 26px -10px rgba(242,169,59,.9)}
+.wb-cta::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));animation:wbGlint 3.2s ease-in-out infinite 1.2s}
+.wb-link{font-weight:600;font-size:17px}
+.wb-pw{background:var(--mist)}
+.wb-in{max-width:1180px;margin:0 auto;display:grid;gap:clamp(28px,4vw,48px)}
+.wb-h{text-align:center;display:grid;gap:12px;justify-items:center}
+.wb-clock{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--tint),0 8px 20px -12px rgba(18,26,61,.35);font-weight:600;font-size:15px}
+.wb-h h2{font:800 clamp(34px,4.8vw,60px)/1.04 var(--display);letter-spacing:-.04em;max-width:820px}
+.wb-h p{font-size:19px;color:var(--ink-soft)}
+.wb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
+.wb-tile{position:relative;min-height:420px;border-radius:32px;overflow:hidden;box-shadow:0 1px 0 rgba(18,26,61,.05),0 40px 80px -48px rgba(18,26,61,.35)}
+.wb-tile.off{opacity:.45;filter:grayscale(1)}
+.wb-dots{position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:18px 18px;opacity:.55}
+.wb-glow{position:absolute;left:50%;top:45%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;filter:blur(30px);opacity:.55;animation:wbFloat 6s ease-in-out infinite}
+.wb-face{position:absolute;left:50%;top:45%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;object-fit:cover}
+.wb-mini{position:absolute;animation:wbFloat 6s ease-in-out infinite}
+.wb-mini>div{display:flex;gap:10px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 18px 36px -18px rgba(18,26,61,.45),0 0 0 1px rgba(211,217,234,.8);max-width:250px}
+.wb-mini i{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;font-style:normal}
+.wb-mini b{display:block;font-size:13.5px;line-height:1.25}.wb-mini small{display:block;font-size:12px;color:var(--mute)}
+.wb-foot{position:absolute;left:18px;right:18px;bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wb-pill{padding:6px 12px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--tint);font-weight:700;font-size:13.5px}
+.wb-tile .btn{min-height:44px;padding:0 18px;font-size:14px}
+.wb-ok{text-align:center;font-size:19px;color:var(--ink-soft)}.wb-ok b{color:var(--ink)}
+.wb-steps{background:var(--surface)}
+.wb-narrow{max-width:860px;margin:0 auto;display:grid;gap:36px}
+.wb-prog{display:grid;gap:8px}.wb-prog>div:first-child{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.wb-bar{height:6px;border-radius:6px;background:var(--mist);overflow:hidden}.wb-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--amber),#3f9a74);transition:width .7s var(--ease)}
+.wb-list{border-top:1px solid var(--line)}
+.wb-step{border-bottom:1px solid var(--line)}
+.wb-sh{width:100%;border:0;background:transparent;cursor:pointer;display:grid;grid-template-columns:56px minmax(0,1fr) auto 24px;gap:16px;align-items:center;padding:24px 10px;text-align:left;border-radius:16px;color:var(--ink)}
+.wb-sh:hover{background:var(--mist)}
+.wb-n{font:500 40px var(--display);letter-spacing:-.04em;color:#b4bad2;transition:color .3s}.wb-step.open .wb-n{color:var(--ink)}
+.wb-chk{width:48px;height:48px;border-radius:50%;background:#3f9a74;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;animation:wbPop .55s cubic-bezier(.2,.7,.2,1) both}
+.wb-st{font:700 clamp(19px,2.3vw,26px) var(--display);letter-spacing:-.02em;display:block}.wb-sp{font-size:15px;color:var(--ink-soft);display:block}
+.wb-time{font-size:15px;font-weight:600;white-space:nowrap}
+.wb-arr{font-size:20px;color:var(--mute);transition:transform .3s}.wb-step.open .wb-arr{transform:rotate(180deg)}
+.wb-body{padding:4px 10px 32px 82px;display:grid;gap:18px;animation:wbOpen .45s cubic-bezier(.2,.7,.2,1) both}
+.wb-path{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center}
+.wb-path button{border:0;cursor:pointer;font:600 15px var(--body);min-height:38px;padding:7px 12px;border-radius:10px;background:var(--mist);color:var(--ink);transition:background .35s,box-shadow .35s}
+.wb-path button.on{background:var(--amber);color:var(--amber-ink);box-shadow:0 6px 16px -6px rgba(242,169,59,.9)}
+.wb-path span{color:#b4bad2}
+.wb-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 18px;border-radius:14px;background:var(--mist);max-width:460px}
+.wb-copy code{font-size:16px;overflow-wrap:anywhere}
+.wb-copy button{min-height:42px;padding:0 18px;border-radius:10px;border:0;background:var(--surface);font-weight:600;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.1);cursor:pointer}
+.wb-warn{font-size:15px;color:#9a5a06}
+.wb-view{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--mist);box-shadow:0 0 0 1px var(--line),0 24px 48px -28px rgba(18,26,61,.45)}
+.wb-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.wb-view img.on{opacity:1;transform:none}
+.wb-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wb-ctl>button{width:40px;height:40px;border-radius:50%;border:0;background:var(--mist);font-size:18px;cursor:pointer}
+.wb-dotsr{display:flex;gap:6px;align-items:center}
+.wb-dotsr button{width:8px;height:8px;border-radius:8px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .35s,background .35s}
+.wb-dotsr button.on{width:26px;background:var(--ink)}
+.wb-cap{flex:1 1 240px;font-size:15px;font-weight:500}
+.wb-did{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.wb-did .btn{margin-left:auto}
+.wb-note{text-align:center;font-size:16px;color:var(--ink-soft)}.wb-note a{font-weight:600}
+.wb-done{text-align:center;display:grid;justify-items:center;gap:8px}
+.wb-done b{font:800 clamp(28px,3.6vw,40px) var(--display);letter-spacing:-.035em}
+.wb-big{width:64px;height:64px;font-size:32px;box-shadow:0 14px 30px -12px rgba(63,154,116,.8)}
+.wb-see{background:var(--surface);padding-top:0}
+.wb-lap{width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+.wb-scr{width:100%;padding:14px 14px 18px;border-radius:26px 26px 10px 10px;background:var(--ink);box-shadow:0 40px 80px -30px rgba(0,0,0,.35)}
+.wb-win{border-radius:10px;overflow:hidden;background:#fff}
+.wb-chrome{height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--tint)}
+.wb-chrome i{width:10px;height:10px;border-radius:50%}.wb-chrome span{margin:0 auto;padding:3px 16px;border-radius:8px;background:#fff;font-size:12px;color:var(--ink-soft)}
+.wb-stage{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--mist)}
+.wb-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wb-stage .cla{object-position:left top;animation:wbCla 9s cubic-bezier(.2,.7,.2,1) infinite}
+.wb-stage .rip{position:absolute;left:var(--cx);top:3.6%;width:40px;height:40px;border-radius:50%;background:rgba(242,169,59,.6);opacity:0;animation:wbRip 9s ease-out infinite}
+.wb-stage svg{position:absolute;left:var(--cx);top:3.4%;opacity:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:wbCur 9s cubic-bezier(.45,0,.2,1) infinite}
+.wb-base{width:112%;max-width:1180px;height:16px;border-radius:0 0 22px 22px;background:linear-gradient(#d2d2d7,#b0b0b6)}
+.wb-trust{background:var(--mist)}
+.wb-trust .wb-narrow{text-align:center;justify-items:center;gap:22px}
+.wb-trust p{font-size:19px;line-height:1.55;color:var(--ink-soft);max-width:680px}.wb-trust p b{color:var(--ink)}
+.wb-trust .wb-row{gap:16px}
+.wb-vt{font:700 20px var(--display);margin-top:20px}
+#thanks .t-vid{width:100%}
+@keyframes wbFloat{50%{transform:translateY(-7px)}}
+@keyframes wbGlint{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+@keyframes wbPop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.18)}}
+@keyframes wbOpen{from{opacity:0;transform:translateY(-6px)}}
+@keyframes wbRise{from{opacity:0;transform:translateY(24px)}}
+@keyframes wbCur{0%,8%{left:48%;top:62%;opacity:0}14%{opacity:1}34%{left:var(--cx);top:3.4%;transform:scale(1)}38%{transform:scale(.8)}42%{transform:scale(1)}56%{opacity:1;left:var(--cx);top:3.4%}62%,100%{opacity:0;left:var(--cx);top:3.4%}}
+@keyframes wbRip{0%,37%{opacity:0;transform:translate(-50%,-50%) scale(.2)}39%{opacity:.7}50%,100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
+@keyframes wbCla{0%,44%{opacity:0;transform:translateY(5%) scale(.98)}54%,94%{opacity:1;transform:none}100%{opacity:0}}
+#thanks.wb-anim .wb-rv{opacity:0}
+#thanks.wb-anim .wb-rv.in{opacity:1;animation:wbRise 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@media (max-width:640px){.wb-mini>div{max-width:170px;padding:8px 10px 8px 8px;gap:8px}.wb-mini b{font-size:12px}.wb-mini small{font-size:11px}.wb-mini i{width:28px;height:28px;font-size:14px}.wb-face{width:130px;height:130px;margin:-65px 0 0 -65px}.wb-sh{grid-template-columns:44px minmax(0,1fr) auto;padding:20px 4px}.wb-arr{display:none}.wb-body{padding:4px 4px 28px}.wb-n{font-size:32px}.wb-tile{min-height:380px}.wb-mini>div{max-width:200px}}
+@media (prefers-reduced-motion:reduce){.wb-faces img,.wb-glow,.wb-mini,.wb-cta::after,.wb-chk,.wb-body,.wb-stage .cla,.wb-stage .rip,.wb-stage svg{animation:none!important}.wb-stage .cla{opacity:1}#thanks.wb-anim .wb-rv{opacity:1}}
+
 /* thanks view */
 #thanks{position:fixed;inset:0;z-index:60;background:var(--mist);overflow:auto}
 .t-in{max-width:880px;margin:0 auto;padding:calc(var(--bar) + 16px) 20px 56px;display:grid;gap:18px}
@@ -492,27 +623,53 @@ dialog#join::backdrop{background:rgba(18,26,61,.55);backdrop-filter:blur(6px);-w
 </div></dialog>
 
 <dialog id="join" aria-labelledby="joinH"><form class="j-in" id="joinF" method="dialog" data-lenis-prevent>
-  <div class="j-top"><h2 id="joinH"></h2><button type="button" class="m-x" id="joinX" aria-label="Close">&#x2715;</button></div>
-  <div class="req" id="reqBox2"></div>
-  <div class="j-checks" id="jChecks"></div>
-  <div class="j-q"><b id="jQ1"></b><div class="j-opts" id="jProf"></div></div>
-  <div class="j-q"><b id="jQ2"></b><div class="j-opts" id="jLane"></div></div>
-  <div class="j-sum"><div><small id="jSumL"></small><b id="jSum"></b></div><small id="jSumR"></small></div>
-  <p class="pilot" id="jPilot"></p>
-  <label class="j-checks"><span style="display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface);font-size:14px;color:var(--ink-soft)"><input type="checkbox" id="jTerms"><span id="jTermsT"></span></span></label>
+  <div class="j-top"><button type="button" class="m-x" id="joinX" aria-label="Close">&#x2715;</button></div>
+  <div class="j-head"><div class="j-faces" aria-hidden="true"><img src="img/claire.jpg" alt=""><img src="img/leo.jpg" alt=""><img src="img/helena.jpg" alt=""><img src="img/nina.jpg" alt=""><img src="img/marco.jpg" alt=""><img src="img/maya.jpg" alt=""></div><h2 id="joinH"></h2><p id="jSub"></p></div>
+  <div class="j-cq"><b id="jQ2"></b><div class="j-seg" role="radiogroup" id="jLane"></div><small id="jQ2n"></small></div>
   <p class="same" id="jSame"></p>
-  <button type="button" class="btn gbtn" id="jGo" disabled><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1c4.1-3.8 6.5-9.4 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg><span id="jGoT"></span></button>
+  <div class="j-foot">
+    <label class="j-terms"><input type="checkbox" id="jTerms"><span id="jTermsT"></span></label>
+    <button type="button" class="btn gbtn" id="jGo" disabled><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1c4.1-3.8 6.5-9.4 6.5-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.2c-.4-1.3-.7-2.7-.7-4.2s.3-2.9.7-4.2v-5.7H4.5C3 17.1 2 20.4 2 24s1 6.9 2.5 9.9l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg><span id="jGoT"></span></button>
+    <small class="j-free" id="jSumR"></small>
+  </div>
   <p class="fine" id="jDemo" hidden></p>
 </form></dialog>
 
-<section id="thanks" hidden aria-labelledby="tH" data-lenis-prevent><div class="t-in">
-  <h1 id="tH"></h1>
-  <p class="t-acc" id="tAcc"></p>
-  <div class="row"><a class="btn" id="tOpen" href="https://claude.ai" target="_blank" rel="noopener"></a><span class="fine" id="tKeep"></span></div>
-  <div class="t-vid"><video id="tVid" controls playsinline preload="metadata"></video></div>
-  <p class="fine" id="tVidN"></p>
-  <ol class="t-steps" id="tSteps"></ol>
-  <div class="t-help"><span id="tHelpT"></span><span class="row"><a class="btn" id="tHelp"></a><button type="button" class="btn quiet" id="tBack"></button></span></div>
+<section id="thanks" hidden aria-labelledby="tH" data-lenis-prevent><div class="wb">
+  <header class="wb-top"><b><i id="wbMy"></i> Carr<em>Ear</em></b><div class="lang wb-lang" role="group" aria-label="Language"><button type="button" data-l="es" aria-pressed="false">ES</button><button type="button" data-l="fr" aria-pressed="false">FR</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></header>
+  <div class="wb-band"><div class="wb-hero">
+    <div class="wb-faces wb-rv" id="wbFaces"></div>
+    <h1 id="tH" class="wb-rv" style="--d:.1s"></h1>
+    <p id="wbSub" class="wb-rv" style="--d:.2s"></p>
+    <div class="wb-row wb-rv" style="--d:.3s"><a class="btn wb-cta" href="#wbSteps" id="wbGo"></a><a class="wb-link" href="#wbPw" id="wbSee"></a></div>
+    <p class="wb-acc" id="tAcc"></p>
+  </div></div>
+  <div class="wb-band wb-pw" id="wbPw"><div class="wb-in">
+    <div class="wb-h wb-rv"><span class="wb-clock"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d98a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/></svg><span id="wbClock"></span></span><h2 id="wbPwH"></h2><p id="wbPlan"></p></div>
+    <div class="wb-tiles" id="wbTiles"></div>
+    <p class="wb-ok wb-rv" id="wbOk"></p>
+  </div></div>
+  <div class="wb-band wb-steps" id="wbSteps"><div class="wb-narrow">
+    <div class="wb-h wb-rv"><h2 id="wbStH"></h2><p id="wbStP"></p></div>
+    <div class="wb-prog"><div><span id="wbProgL"></span><span id="wbProgN"></span></div><div class="wb-bar"><i id="wbBar"></i></div></div>
+    <p class="wb-note" id="wbNoCl" hidden></p>
+    <div class="wb-list" id="tSteps"></div>
+    <p class="wb-note" id="wbApp"></p>
+    <div class="wb-done"><span class="wb-chk wb-big" id="wbAll" hidden>✓</span><b id="wbDoneH"></b><p class="wb-note" id="wbDoneP"></p><a class="btn quiet" id="tOpen" href="https://claude.ai" target="_blank" rel="noopener"></a></div>
+  </div></div>
+  <div class="wb-band wb-see"><div class="wb-in">
+    <div class="wb-h wb-rv"><h2 id="wbSeeH"></h2><p id="wbSeeP"></p></div>
+    <div class="wb-lap wb-rv" style="--d:.15s"><div class="wb-scr"><div class="wb-win"><div class="wb-chrome"><i style="background:#f26b5b"></i><i style="background:#f2c14b"></i><i style="background:#4fc06a"></i><span>mycarrear.com</span></div><div class="wb-stage" id="wbStage" role="img"></div></div></div><div class="wb-base" aria-hidden="true"></div></div>
+  </div></div>
+  <div class="wb-band wb-trust"><div class="wb-narrow">
+    <p id="wbTrust"></p>
+    <div class="wb-row" id="wbLinks"></div>
+    <div class="wb-row"><span id="tHelpT"></span><a class="btn" id="tHelp"></a><button type="button" class="btn quiet" id="tBack"></button></div>
+    <b class="wb-vt" id="wbVid"></b>
+    <div class="t-vid"><video id="tVid" controls playsinline preload="metadata"></video></div>
+    <p class="fine" id="tVidN"></p>
+    <span id="tKeep" hidden></span>
+  </div></div>
 </div></section>
 
 <dialog id="film" class="film" aria-label="Video"><button type="button" class="m-x" id="filmX" aria-label="Close">&#x2715;</button><video id="filmV" controls playsinline preload="none"></video></dialog>
@@ -679,6 +836,40 @@ thxH:"¡Listo! Tu acceso a CarrEar está activo.",thxAcc:e=>e?`Unido a <b>${e}</
 steps:[["Añade el paquete CarrEar", "En Claude, en la barra izquierda: ", "Plugins › Agregar › Agregar marketplace › Agregar desde un repositorio", "Pega esta dirección y haz clic en Sincronizar. Luego, en De tus marketplaces, abre «carrear» y haz clic en Agregar (el que se llama solo «carrear», no «carrear-beta»). Para recibir las novedades solas: Agregar › Gestionar marketplaces › ⋯ junto a carrear-kit › activa «Sincronizar automáticamente»."], ["Conecta CarrEar a tu cuenta", "En Plugins, junto a «carrear»: ", "Terminar la configuración › Conectar", "Elige el MISMO Gmail con el que acabas de pagar y haz clic en Permitir. Después, en Plugins › Conectores, conecta Gmail, Google Drive, Google Calendar, Google Docs y Google Sheets. Google te pedirá permisos para leer y enviar: es normal, tu equipo solo deja borradores y nunca envía nada sin tu sí."], ["Empieza", "En la barra izquierda: ", "Proyectos › Nuevo proyecto", "Llámalo «Digital Brain» y escribe en el cuadro de mensaje del proyecto: Instala CarrEar (si tu proyecto trabaja con hilos, el instalador se abre como un hilo: síguelo ahí). Cuando Claude te pregunte, elige «Permitir siempre»."]],copy:"Copiar",copied:"Copiado",did:"Ya lo hice",phrase:"Instala CarrEar",helpT:"¿Te atascas? Te responde una persona.",help:"Ayúdame",back:"Volver a la web"}
 };
 const j=k=>J[L][k];
+/* Textos de «Antes de empezar» y de la bienvenida v1 (es: Eric 18/19-dic; fr/en: borrador del CTO, revisa el CCO) */
+const W={
+es:{jH:"Antes de empezar.",jSub:"Puedes empezar ya, con tu Claude gratis.",jQ:"¿Tienes cuenta de Claude?",jOpts:["No todavía","Sí, gratis","Sí, Pro o Max"],jQn:"Para tener todas las funciones conviene Claude Pro y tener tu correo y tu calendario en Google.",jSame:"<b>Un solo Gmail para todo.</b> Entra con el mismo que usarás en Claude.",
+h1:"¡Bienvenido al futuro! Desde hoy, te multiplicas por 10.",sub:"Un equipo de IA que te conoce, trabaja por ti y nunca te hace repetir nada. ¡Listo para arrancar en menos de 2 minutos!",go:"Arrancar ahora",see:"Ver lo que hace tu equipo",clock:"Instalación en 2 minutos",pwH:"Ya lo tienes. Vamos a instalarlo.",planAll:"Tu equipo completo empieza a trabajar para ti hoy.",planPart:"Iluminados, los que ya son tuyos. Los demás, lo que te estás perdiendo.",unlock:n=>"Desbloquear a "+n,ok:"Tu equipo prepara; tú decides. <b>Nada sale sin tu OK.</b>",
+stH:"Tres pasos, una sola vez.",stP:"En menos de 2 minutos, ¡y empieza a usarlo!",progL:"Tu instalación",prog:(d,n)=>d+" de "+n+" listos",prev:"Anterior",next:"Siguiente",openCl:"Abrir claude.ai",noCl:"¿Aún no tienes cuenta de Claude? Créala gratis",
+app:"¿Quieres todas las funciones? <a href=\"https://claude.ai/download\" target=\"_blank\" rel=\"noopener\">Instala la app de Claude en tu computadora</a>: algunas funciones de CarrEar la necesitan.",doneH:"Listo. Tu equipo ya trabaja.",doneP:"Abre tu página en tu Claude, o en mycarrear.com con «Entrar».",seeH:"Esto es lo que verás.",seeP:"Entra en mycarrear.com, pulsa «Entrar» y tu equipo te espera.",
+trust:"<b>Todo lo tuyo vive en tu Google Drive.</b> CarrEar no ve tus correos, tu calendario ni tus chats: es Claude quien se conecta, dentro de tu cuenta.",vid:"¿Quieres más guía? Mira el vídeo.",
+minis:{claire:[["🎯","3 prioridades para hoy","De todos tus canales"],["✉️","Correo importante sin responder","Respuesta lista para tu OK"],["🛒","Tu carrito del súper, listo","Tus productos de siempre"]],leo:[["📅","Jueves 10:00 · Entrevista","Lugar e invitados verificados"],["✈️","Vuelo del lunes","Tarjeta de embarque lista"]],helena:[["🧭","Tu norte, definido","Puesto, sector y empresas"],["🎤","Entrevista del jueves","Tus 3 mejores historias"]],nina:[["⭐","Nueva vacante para ti","Match alto con tu norte"],["📬","4 ofertas esta mañana","Ya filtradas"]],marco:[["🔍","Tu futuro jefe, encontrado","Antes de la entrevista"],["📄","CV a medida, listo","Para esta vacante"]],maya:[["📸","Tu foto de estudio","Lista para LinkedIn"],["✍️","Post listo para el martes","Con tu voz"]]},
+steps:[{t:"Crea tu cuenta de Claude",time:"Gratis · 1 min",p:"Tu equipo vive dentro de Claude. Usa el mismo Gmail.",path:["Continuar con Google","Usar Claude gratis","Proyectos y Plugins, a la vista"],caps:["Entra en claude.ai y pulsa «Continuar con Google» con tu Gmail.","Elige «Usar Claude gratis». Puedes pasar a Pro cuando quieras.","Ya estás dentro: Proyectos y Plugins, en la barra izquierda."]},
+{t:"Añade CarrEar a tu Claude",time:"60 s",p:"Una vez y para siempre.",path:["Plugins","Añadir","Añadir marketplace","Pega la dirección","Sincronizar","«+» en Carrear","Finalizar configuración","Añadir…","Permitir"],copy:"@mk",warn:"Pulsa «+», no «Probar». Y «Añadir…», no «Listo».",caps:["En la barra izquierda, pulsa «Plugins».","Arriba a la derecha: «Añadir» › «Añadir marketplace».","Pega carrear-team/carrear-kit y pulsa «Sincronizar».","En Carrear, pulsa «+». No «Probar».","Pulsa «Finalizar configuración».","Pulsa «Añadir…». No «Listo».","Con tu mismo Gmail, pulsa «Permitir»."]},
+{t:"Crea tu cerebro digital",time:"5 s",p:"Aquí vive todo lo que tu equipo sabe de ti.",path:["Proyectos (debajo de Buscar)","Nuevo proyecto","Digital Brain"],caps:["En la barra izquierda, pulsa «Proyectos», debajo de Buscar.","Arriba a la derecha, «Nuevo proyecto».","Llámalo «Digital Brain»."]},
+{t:"Escribe «Instala CarrEar»",time:"10 s",p:"Tu equipo se presenta solo.",path:["Escribe «Instala CarrEar»","Enviar","Permitir siempre"],copy:"@ph",warn:"Cuando Claude pida permiso, elige «Permitir siempre», el botón del medio.",caps:["En el cuadro de mensaje de tu proyecto, escribe «Instala CarrEar» y envía.","Cuando Claude pida permiso, «Permitir siempre», el botón del medio."]}]},
+fr:{jH:"Avant de commencer.",jSub:"Vous pouvez commencer tout de suite, avec votre Claude gratuit.",jQ:"Avez-vous un compte Claude ?",jOpts:["Pas encore","Oui, gratuit","Oui, Pro ou Max"],jQn:"Pour profiter de toutes les fonctions, Claude Pro est conseillé, avec votre e-mail et votre agenda sur Google.",jSame:"<b>Un seul Gmail pour tout.</b> Connectez-vous avec celui que vous utiliserez dans Claude.",
+h1:"Bienvenue dans le futur ! Dès aujourd’hui, vous vous multipliez par 10.",sub:"Une équipe d’IA qui vous connaît, travaille pour vous et ne vous fait jamais rien répéter. Prête à démarrer en moins de 2 minutes !",go:"Démarrer maintenant",see:"Voir ce que fait votre équipe",clock:"Installation en 2 minutes",pwH:"C’est à vous. Installons-le.",planAll:"Toute votre équipe se met au travail pour vous aujourd’hui.",planPart:"En couleur, ceux qui sont déjà à vous. Les autres, ce que vous manquez.",unlock:n=>"Débloquer "+n,ok:"Votre équipe prépare ; vous décidez. <b>Rien ne part sans votre accord.</b>",
+stH:"Trois étapes, une seule fois.",stP:"En moins de 2 minutes, et c’est parti !",progL:"Votre installation",prog:(d,n)=>d+" sur "+n+" faites",prev:"Précédent",next:"Suivant",openCl:"Ouvrir claude.ai",noCl:"Pas encore de compte Claude ? Créez-le gratuitement",
+app:"Vous voulez toutes les fonctions ? <a href=\"https://claude.ai/download\" target=\"_blank\" rel=\"noopener\">Installez l’app Claude sur votre ordinateur</a> : certaines fonctions de CarrEar en ont besoin.",doneH:"C’est prêt. Votre équipe est au travail.",doneP:"Ouvrez votre page dans Claude, ou sur mycarrear.com avec « Se connecter ».",seeH:"Voici ce que vous verrez.",seeP:"Allez sur mycarrear.com, cliquez sur « Se connecter » et votre équipe vous attend.",
+trust:"<b>Tout ce qui est à vous reste dans votre Google Drive.</b> CarrEar ne voit ni vos e-mails, ni votre agenda, ni vos conversations : c’est Claude qui se connecte, dans votre compte.",vid:"Besoin d’un coup de main ? Regardez la vidéo.",
+minis:{claire:[["🎯","3 priorités pour aujourd’hui","De tous vos canaux"],["✉️","E-mail important sans réponse","Réponse prête pour votre accord"],["🛒","Votre panier de courses, prêt","Vos produits habituels"]],leo:[["📅","Jeudi 10h00 · Entretien","Lieu et invités vérifiés"],["✈️","Vol de lundi","Carte d’embarquement prête"]],helena:[["🧭","Votre cap, défini","Poste, secteur et entreprises"],["🎤","Entretien de jeudi","Vos 3 meilleures histoires"]],nina:[["⭐","Nouvelle offre pour vous","Match élevé avec votre cap"],["📬","4 offres ce matin","Déjà filtrées"]],marco:[["🔍","Votre futur manager, trouvé","Avant l’entretien"],["📄","CV sur mesure, prêt","Pour cette offre"]],maya:[["📸","Votre photo studio","Prête pour LinkedIn"],["✍️","Post prêt pour mardi","Avec votre voix"]]},
+steps:[{t:"Créez votre compte Claude",time:"Gratuit · 1 min",p:"Votre équipe vit dans Claude. Utilisez le même Gmail.",path:["Continuer avec Google","Utiliser Claude gratuitement","Projets et Plug-ins, en vue"],caps:["Allez sur claude.ai et cliquez sur « Continuer avec Google » avec votre Gmail.","Choisissez « Utiliser Claude gratuitement ». Vous pourrez passer à Pro quand vous voulez.","Vous y êtes : Projets et Plug-ins, dans la barre de gauche."]},
+{t:"Ajoutez CarrEar à votre Claude",time:"60 s",p:"Une fois pour toutes.",path:["Plug-ins","Ajouter","Ajouter une marketplace","Collez l’adresse","Synchroniser","« + » sur Carrear","Terminer la configuration","Ajouter…","Autoriser"],copy:"@mk",warn:"Cliquez sur « + », pas « Essayer ». Puis « Ajouter… », pas « Terminé ».",caps:["Dans la barre de gauche, cliquez sur « Plug-ins ».","En haut à droite : « Ajouter » › « Ajouter une marketplace ».","Collez carrear-team/carrear-kit et cliquez sur « Synchroniser ».","Sur Carrear, cliquez sur « + ». Pas « Essayer ».","Cliquez sur « Terminer la configuration ».","Cliquez sur « Ajouter… ». Pas « Terminé ».","Avec le même Gmail, cliquez sur « Autoriser »."]},
+{t:"Créez votre cerveau numérique",time:"5 s",p:"Tout ce que votre équipe sait de vous vit ici.",path:["Projets (sous Rechercher)","Nouveau projet","Digital Brain"],caps:["Dans la barre de gauche, cliquez sur « Projets », sous Rechercher.","En haut à droite, « Nouveau projet ».","Appelez-le « Digital Brain »."]},
+{t:"Écrivez « Installe CarrEar »",time:"10 s",p:"Votre équipe se présente toute seule.",path:["Écrivez « Installe CarrEar »","Envoyer","Toujours autoriser"],copy:"@ph",warn:"Quand Claude demande l’autorisation, choisissez « Toujours autoriser », le bouton du milieu.",caps:["Dans la zone de message de votre projet, écrivez « Installe CarrEar » et envoyez.","Quand Claude demande l’autorisation, « Toujours autoriser », le bouton du milieu."]}]},
+en:{jH:"Before you start.",jSub:"You can start right away, with your free Claude.",jQ:"Do you have a Claude account?",jOpts:["Not yet","Yes, free","Yes, Pro or Max"],jQn:"For every feature, Claude Pro is recommended, with your email and calendar on Google.",jSame:"<b>One Gmail for everything.</b> Sign in with the one you will use in Claude.",
+h1:"Welcome to the future! From today, you multiply yourself by 10.",sub:"An AI team that knows you, works for you and never makes you repeat yourself. Ready to start in under 2 minutes!",go:"Start now",see:"See what your team does",clock:"2-minute setup",pwH:"It’s yours. Let’s install it.",planAll:"Your whole team starts working for you today.",planPart:"In colour, the ones already yours. The rest, what you’re missing.",unlock:n=>"Unlock "+n,ok:"Your team prepares; you decide. <b>Nothing goes out without your OK.</b>",
+stH:"Three steps, just once.",stP:"In under 2 minutes, and you’re off!",progL:"Your setup",prog:(d,n)=>d+" of "+n+" done",prev:"Previous",next:"Next",openCl:"Open claude.ai",noCl:"No Claude account yet? Create one for free",
+app:"Want every feature? <a href=\"https://claude.ai/download\" target=\"_blank\" rel=\"noopener\">Install the Claude app on your computer</a>: some CarrEar features need it.",doneH:"Done. Your team is at work.",doneP:"Open your page in Claude, or at mycarrear.com with «Log in».",seeH:"This is what you’ll see.",seeP:"Go to mycarrear.com, click «Log in» and your team is waiting.",
+trust:"<b>Everything of yours lives in your Google Drive.</b> CarrEar doesn’t see your email, calendar or chats: Claude connects, inside your account.",vid:"Want more help? Watch the video.",
+minis:{claire:[["🎯","3 priorities for today","From all your channels"],["✉️","Important email unanswered","Reply ready for your OK"],["🛒","Your grocery cart, ready","Your usual items"]],leo:[["📅","Thursday 10:00 · Interview","Place and guests checked"],["✈️","Monday’s flight","Boarding pass ready"]],helena:[["🧭","Your north, set","Role, sector and companies"],["🎤","Thursday’s interview","Your 3 best stories"]],nina:[["⭐","New job for you","High match with your north"],["📬","4 offers this morning","Already filtered"]],marco:[["🔍","Your future boss, found","Before the interview"],["📄","Tailored CV, ready","For this job"]],maya:[["📸","Your studio photo","Ready for LinkedIn"],["✍️","Post ready for Tuesday","In your voice"]]},
+steps:[{t:"Create your Claude account",time:"Free · 1 min",p:"Your team lives inside Claude. Use the same Gmail.",path:["Continue with Google","Use Claude for free","Projects and Plugins, in view"],caps:["Go to claude.ai and click «Continue with Google» with your Gmail.","Choose «Use Claude for free». You can upgrade to Pro anytime.","You’re in: Projects and Plugins, in the left bar."]},
+{t:"Add CarrEar to your Claude",time:"60 s",p:"Once and for all.",path:["Plugins","Add","Add marketplace","Paste the address","Sync","«+» on Carrear","Finish setup","Add…","Allow"],copy:"@mk",warn:"Click «+», not «Try». Then «Add…», not «Done».",caps:["In the left bar, click «Plugins».","Top right: «Add» › «Add marketplace».","Paste carrear-team/carrear-kit and click «Sync».","On Carrear, click «+». Not «Try».","Click «Finish setup».","Click «Add…». Not «Done».","With the same Gmail, click «Allow»."]},
+{t:"Create your digital brain",time:"5 s",p:"Everything your team knows about you lives here.",path:["Projects (under Search)","New project","Digital Brain"],caps:["In the left bar, click «Projects», under Search.","Top right, «New project».","Name it «Digital Brain»."]},
+{t:"Type «Install CarrEar»",time:"10 s",p:"Your team introduces itself.",path:["Type «Install CarrEar»","Send","Always allow"],copy:"@ph",warn:"When Claude asks for permission, choose «Always allow», the middle button.",caps:["In your project’s message box, type «Install CarrEar» and send.","When Claude asks for permission, «Always allow», the middle button."]}]}};
+const w=k=>W[L][k];
+
 
 let L="en";
 const pick=()=>{const n=(navigator.language||"en").slice(0,2);return T[n]?n:"en"};
@@ -789,50 +980,105 @@ function sum(){document.getElementById("total").textContent=fmt(total())+" "+t("
   document.getElementById("planHint").textContent=(S.sel.pro&&S.sel.nina&&S.sel.marco)?t("planMax"):t("planPro");}
 /* join flow */
 const join=document.getElementById("join"),thanks=document.getElementById("thanks");
-const JS={prof:"",lane:"",done:new Set()};
+const JS={claude:"",done:new Set()};
 function reqHTML(){return `<h3>${esc(j("reqH"))}</h3><ul>${j("req").map(r=>`<li><span><b>${esc(r[0])}</b> ${esc(r[1])}</span></li>`).join("")}</ul>`;}
 function reqShort(){return `<h3>${esc(j("reqH"))}</h3><p class="req-s">${j("req").slice(0,4).map(r=>`<span>✓ ${esc(r[0])}</span>`).join("")}</p>`;}
-function renderReq(){document.getElementById("reqBox").innerHTML=reqShort();document.getElementById("reqBox2").innerHTML=reqHTML();}
-function joinReady(){const ok=[...document.querySelectorAll("#jChecks input")].every(i=>i.checked)&&JS.prof&&JS.lane&&document.getElementById("jTerms").checked;document.getElementById("jGo").disabled=!ok;}
+function renderReq(){document.getElementById("reqBox").innerHTML=reqShort();const r2=document.getElementById("reqBox2");if(r2)r2.innerHTML=reqHTML();}
+function joinReady(){document.getElementById("jGo").disabled=!document.getElementById("jTerms").checked;}
 function renderJoin(){
-  document.getElementById("joinH").textContent=j("joinH");
-  document.getElementById("jChecks").innerHTML=j("chk").map((c,i)=>`<label><input type="checkbox" data-c="${i}"><span>${esc(c)}</span></label>`).join("");
-  document.getElementById("jQ1").textContent=j("q1");document.getElementById("jQ2").textContent=j("q2");
-  document.getElementById("jProf").innerHTML=j("prof").map((p,i)=>`<label><input type="radio" name="prof" value="p${i+1}"${JS.prof==="p"+(i+1)?" checked":""}>${esc(p)}</label>`).join("");
-  document.getElementById("jLane").innerHTML=j("lane").map((p,i)=>{const v=i?"guided":"express";return `<label><input type="radio" name="lane" value="${v}"${JS.lane===v?" checked":""}>${esc(p)}</label>`}).join("");
-  document.getElementById("jSumL").textContent=j("sumL");document.getElementById("jSum").textContent=fmt(total())+" "+t("month");document.getElementById("jSumR").textContent=j("sumR");
-  document.getElementById("jPilot").textContent=j("pilot");document.getElementById("jTermsT").innerHTML=j("terms");document.getElementById("jGoT").textContent=j("go");
-  document.getElementById("jDemo").textContent=j("demo");document.getElementById("jSame").innerHTML=j("same");
-  join.querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{if(i.name==="prof")JS.prof=i.value;if(i.name==="lane")JS.lane=i.value;joinReady();}));
+  document.getElementById("joinH").textContent=w("jH");document.getElementById("jSub").textContent=w("jSub");
+  document.getElementById("jQ2").textContent=w("jQ");document.getElementById("jQ2n").textContent=w("jQn");
+  const seg=document.getElementById("jLane");seg.setAttribute("aria-label",w("jQ"));
+  seg.innerHTML=w("jOpts").map((o,i)=>{const v=["no","gratis","pro"][i];return `<button type="button" role="radio" data-v="${v}" aria-checked="${JS.claude===v}">${esc(o)}</button>`}).join("");
+  seg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{JS.claude=JS.claude===b.dataset.v?"":b.dataset.v;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x.dataset.v===JS.claude));}));
+  document.getElementById("jSame").innerHTML=w("jSame");document.getElementById("jSumR").textContent=j("sumR");
+  document.getElementById("jTermsT").innerHTML=j("terms");document.getElementById("jGoT").textContent=j("go");
+  document.getElementById("jDemo").textContent=j("demo");
+  const tm=document.getElementById("jTerms");tm.onchange=joinReady;
   joinReady();}
 document.getElementById("go").addEventListener("click",()=>{renderJoin();document.getElementById("jDemo").hidden=true;join.showModal();if(lenis)lenis.stop();});
 document.getElementById("joinX").addEventListener("click",()=>join.close());
 join.addEventListener("close",()=>{if(lenis)lenis.start();});
 document.getElementById("jGo").addEventListener("click",()=>{
   const mods=["pro","nina","marco"].filter(k=>S.sel[k]).join(",");
-  const q=new URLSearchParams({profile:JS.prof,lane:JS.lane,modules:mods,lang:L});
+  const q=new URLSearchParams({claude:JS.claude,modules:mods,lang:L});
   if(CONFIG.startUrl){location.href=CONFIG.startUrl+(CONFIG.startUrl.includes("?")?"&":"?")+q.toString();return;}
   const d=document.getElementById("jDemo");if(d.hidden){d.hidden=false;document.getElementById("jGoT").textContent="→";return;}
   join.close();openThanks("");});
 function mask(e){const m=String(e).match(/^([^@]{1,64})@(.+)$/);return m?esc(m[1].charAt(0)+"…@"+m[2]):"";}
-function renderThanks(email){
-  document.getElementById("tH").textContent=j("thxH");document.getElementById("tAcc").innerHTML=j("thxAcc")(mask(email));
-  document.getElementById("tOpen").textContent=j("open");document.getElementById("tKeep").textContent=j("keep");
-  const vn=document.getElementById("tVidN");vn.textContent=j("vidN");vn.hidden=!j("vidN");
-  const tv=document.getElementById("tVid"),ts=`video/install-${L}.mp4`;if(tv.getAttribute("src")!==ts){tv.pause();tv.setAttribute("poster",`video/install-${L}-poster.jpg`);tv.setAttribute("src",ts);tv.load();}
-  const BETA=/^beta\./.test(location.hostname);
+const BETA=/^beta\./.test(location.hostname);
 function canalSteps(a){if(!BETA)return a;const R=[["el que se llama solo «carrear», no «carrear-beta»", "el que se llama «carrear-beta», no el que se llama solo «carrear»"], ["the one called just «carrear», not «carrear-beta»", "the one called «carrear-beta», not the one called just «carrear»"], ["celui qui s’appelle seulement « carrear », pas « carrear-beta »", "celui qui s’appelle « carrear-beta », pas celui qui s’appelle seulement « carrear »"], ["abre «carrear» y", "abre «carrear-beta» y"], ["open «carrear» and", "open «carrear-beta» and"], ["ouvrez « carrear » et", "ouvrez « carrear-beta » et"], ["junto a «carrear»:", "junto a «carrear-beta»:"], ["next to «carrear»:", "next to «carrear-beta»:"], ["à côté de « carrear » :", "à côté de « carrear-beta » :"]];return a.map(s=>s.map(x=>R.reduce((t,[f,r])=>t.split(f).join(r),x)));}
-document.getElementById("tSteps").innerHTML=canalSteps(j("steps")).map((s,i)=>`<li class="${JS.done.has(i)?"ok":""}"><div><b>${esc(s[0])}</b><p>${esc(s[1])}<span class="t-path">${esc(s[2])}</span></p>${i===0?`<div class="t-copy"><code>${esc(CONFIG.marketplace)}</code><button type="button" class="btn sm quiet" data-copy="${esc(CONFIG.marketplace)}">${esc(j("copy"))}</button></div>`:""}<p style="margin-top:8px">${esc(s[3])}</p><div class="t-mini">${i===2?`<button type="button" class="btn sm quiet" data-copy="${esc(j("phrase"))}">${esc(j("copy"))}: ${esc(j("phrase"))}</button>`:""}<button type="button" class="btn sm" data-did="${i}">${esc(j("did"))}</button></div></div></li>`).join("");
+/* Bienvenida v1: en Beta el plugin se llama «Carrear beta» */
+const betaTxt=x=>BETA?x.replace(/\bCarrear\b(?! beta)/g,"Carrear beta"):x;
+const AG=[["claire","#3f9a74","#e3f3ec","#2e7d5b",[["6%","12%","-4deg"],["46%","68%","3deg"],["50%","8%","5deg"]]],["leo","#4f78c4","#e8eef9","#3461ad",[["5%","14%","-3deg"],["48%","70%","4deg"]]],["helena","#8b6cc9","#f0ebf9","#6a4bb0",[["6%","13%","-4deg"],["47%","69%","3deg"]]],["nina","#3d6fe8","#e8eefc","#2a57c9",[["6%","14%","-3deg"],["50%","70%","4deg"]]],["marco","#d4802f","#fbeee2","#a85d14",[["5%","13%","-4deg"],["50%","70%","3deg"]]],["maya","#d2653a","#fbebe4","#b14a22",[["6%","13%","-4deg"],["49%","70%","4deg"]]]];
+const SHOTS=[["0a","0b","0c"],["1a","1b","1c","1d","1e","1f","1g"],["2a","2b","2c"],["3a","3b"]];
+const SHOTON=[[[0],[1],[2]],[[0],[1,2],[3,4],[5],[6],[7],[8]],[[0],[1],[2]],[[0,1],[2]]];
+const CURX={es:"82.8%",fr:"78.3%",en:"84%"};
+let thxPlan=null,thxClaude="",WB={open:-1,shot:0,manual:false,noCl:false},wbTimer=null,wbIO=null;
+function owns(id){if(!thxPlan)return true;return ["claire","leo","helena","maya"].includes(id)||thxPlan.includes(id);}
+function wbSteps(){const all=w("steps").map(x=>({...x,path:x.path.map(betaTxt),caps:x.caps.map(betaTxt)}));return (thxClaude==="no"||WB.noCl)?all.map((x,i)=>[x,i]):all.slice(1).map((x,i)=>[x,i+1]);}
+function renderSteps(){
+  const st=wbSteps(),req=st.filter(([,k])=>k>0),n=req.length,done=req.filter(([,k])=>JS.done.has(k)).length;
+  document.getElementById("wbProgN").textContent=w("prog")(done,n);document.getElementById("wbBar").style.width=Math.round(done/n*100)+"%";
+  document.getElementById("wbAll").hidden=done<n||st.some(([,k])=>!JS.done.has(k));
+  document.getElementById("tSteps").innerHTML=st.map(([s,k],i)=>{const op=WB.open===k,dn=JS.done.has(k),num=(thxClaude==="no"||WB.noCl)?k:k;
+    let body="";if(op){const sh=SHOTS[k],cur=((WB.shot%sh.length)+sh.length)%sh.length,on=SHOTON[k][cur];
+      body=`<div class="wb-body"><div class="wb-path">${s.path.map((t,c)=>`<button type="button" data-chip="${c}" class="${on.includes(c)?"on":""}">${esc(t)}</button>${c<s.path.length-1?"<span>›</span>":""}`).join("")}</div>`+
+      (s.copy?`<div class="wb-copy"><code>${esc(s.copy==="@mk"?CONFIG.marketplace:s.copy==="@ph"?j("phrase"):s.copy)}</code><button type="button" data-copy="${esc(s.copy==="@mk"?CONFIG.marketplace:s.copy==="@ph"?j("phrase"):s.copy)}">${esc(j("copy"))}</button></div>`:"")+
+      (s.warn?`<p class="wb-warn">${esc(s.warn)}</p>`:"")+
+      `<figure style="margin:0;display:grid;gap:12px"><div class="wb-view">${sh.map((c,x)=>`<img src="img/bienvenida/${L}_${c}.jpg" alt="${esc(s.caps[x])}" class="${x===cur?"on":""}" loading="lazy">`).join("")}</div><div class="wb-ctl"><button type="button" data-nav="-1" aria-label="${esc(w("prev"))}">‹</button><div class="wb-dotsr">${sh.map((c,x)=>`<button type="button" data-shot="${x}" class="${x===cur?"on":""}" aria-label="${esc(c)}"></button>`).join("")}</div><button type="button" data-nav="1" aria-label="${esc(w("next"))}">›</button><figcaption class="wb-cap">${esc(s.caps[cur])}</figcaption></div></figure>`+
+      `<div class="wb-did">${k===0?`<a href="https://claude.ai" target="_blank" rel="noopener">${esc(w("openCl"))}</a>`:""}<button type="button" class="btn" data-did="${k}">${esc(j("did"))}</button></div></div>`;}
+    return `<div class="wb-step${op?" open":""}"><button type="button" class="wb-sh" data-step="${k}" aria-expanded="${op}">${dn?`<span class="wb-chk">✓</span>`:`<span class="wb-n">${num}</span>`}<span><span class="wb-st">${esc(s.t)}</span><span class="wb-sp">${esc(s.p)}</span></span><span class="wb-time">${esc(s.time)}</span><span class="wb-arr" aria-hidden="true">⌄</span></button>${body}</div>`;}).join("");
+  const box=document.getElementById("tSteps");
+  box.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const k=+b.dataset.step;WB.open=WB.open===k?-1:k;WB.shot=0;WB.manual=false;renderSteps();});
+  box.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{const c=+b.dataset.chip,x=SHOTON[WB.open].findIndex(o=>o.includes(c));WB.shot=Math.max(0,x);WB.manual=true;renderSteps();});
+  box.querySelectorAll("[data-shot]").forEach(b=>b.onclick=()=>{WB.shot=+b.dataset.shot;WB.manual=true;renderSteps();});
+  box.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{WB.shot+=+b.dataset.nav;WB.manual=true;renderSteps();});
+  box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const v=b.dataset.copy,lab=b.textContent;const ok=()=>{b.textContent=j("copied");setTimeout(()=>b.textContent=lab,1600)};if(navigator.clipboard)navigator.clipboard.writeText(v).then(ok,ok);else ok();});
+  box.querySelectorAll("[data-did]").forEach(b=>b.onclick=()=>{const k=+b.dataset.did;JS.done.add(k);const rest=wbSteps().map(([,x])=>x).filter(x=>!JS.done.has(x));WB.open=rest.length?rest[0]:-1;WB.shot=0;WB.manual=false;renderSteps();});}
+function wbTick(){if(thanks.hidden||WB.manual||WB.open<0||calm)return;const v=document.querySelector("#tSteps .wb-view");if(!v)return;const r=v.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;WB.shot++;
+  const imgs=v.querySelectorAll("img"),n=imgs.length,cur=((WB.shot%n)+n)%n;imgs.forEach((im,x)=>im.classList.toggle("on",x===cur));
+  document.querySelectorAll("#tSteps .wb-dotsr button").forEach((d,x)=>d.classList.toggle("on",x===cur));const on=SHOTON[WB.open][cur];document.querySelectorAll("#tSteps [data-chip]").forEach(c=>c.classList.toggle("on",on.includes(+c.dataset.chip)));
+  const cap=document.querySelector("#tSteps .wb-cap");if(cap)cap.textContent=wbSteps().find(([,k])=>k===WB.open)[0].caps[cur];}
+function renderThanks(email){
+  document.getElementById("wbMy").textContent=t("bmy");
+  const own=AG.map(a=>owns(a[0]));
+  document.getElementById("wbFaces").innerHTML=AG.map((a,i)=>`<img src="img/${a[0]}.jpg" alt="" class="${own[i]?"":"off"}" style="animation-delay:${i*.9}s">`).join("");
+  document.getElementById("tH").textContent=w("h1");document.getElementById("wbSub").textContent=w("sub");
+  document.getElementById("wbGo").textContent=w("go");document.getElementById("wbSee").textContent=w("see");
+  document.getElementById("tAcc").innerHTML=email?j("thxAcc")(mask(email)):"";
+  document.getElementById("wbClock").textContent=w("clock");document.getElementById("wbPwH").textContent=w("pwH");
+  document.getElementById("wbPlan").textContent=own.every(Boolean)?w("planAll"):w("planPart");
+  const A=t("agents"),M=w("minis");
+  document.getElementById("wbTiles").innerHTML=AG.map(([id,col,tint,ink,pos],i)=>`<article class="wb-tile wb-rv${own[i]?"":" off"}" style="--d:${(i*.1).toFixed(1)}s;background:radial-gradient(120% 90% at 30% 20%,${tint} 0%,#f7f8fc 60%,#fff 100%)"><div class="wb-dots" aria-hidden="true"></div><div class="wb-glow" aria-hidden="true" style="background:${col}"></div><img class="wb-face" src="img/${id}.jpg" alt="${esc(id[0].toUpperCase()+id.slice(1))}" style="box-shadow:0 0 0 6px #fff,0 0 0 8px ${col},0 30px 50px -20px rgba(18,26,61,.5)">${M[id].map((m,k)=>`<div class="wb-mini" style="left:${pos[k][0]};top:${pos[k][1]};animation-delay:${k*1.3}s;animation-duration:${6+k}s"><div style="transform:rotate(${pos[k][2]})"><i style="background:${tint}">${m[0]}</i><span><b>${esc(m[1])}</b><small>${esc(m[2])}</small></span></div></div>`).join("")}<div class="wb-foot"><span class="wb-pill" style="color:${ink}">${esc(id[0].toUpperCase()+id.slice(1))} · ${esc(A[id].role)}</span>${own[i]?"":`<a class="btn" href="/cuenta">${esc(w("unlock")(id[0].toUpperCase()+id.slice(1)))}</a>`}</div></article>`).join("");
+  document.getElementById("wbOk").innerHTML=w("ok");
+  document.getElementById("wbStH").textContent=w("stH");document.getElementById("wbStP").textContent=w("stP");document.getElementById("wbProgL").textContent=w("progL");
+  const nc=document.getElementById("wbNoCl");nc.hidden=thxClaude==="no"||WB.noCl||thxClaude==="gratis"||thxClaude==="pro";nc.innerHTML=`<a href="#" id="wbNoClA">${esc(w("noCl"))}</a>`;document.getElementById("wbNoClA").onclick=e=>{e.preventDefault();WB.noCl=true;WB.open=0;WB.shot=0;nc.hidden=true;renderSteps();};
+  if(WB.open<0&&!JS.done.size)WB.open=thxClaude==="no"?0:1;
+  renderSteps();
+  document.getElementById("wbApp").innerHTML=w("app");
+  document.getElementById("wbDoneH").textContent=w("doneH");document.getElementById("wbDoneP").textContent=w("doneP");document.getElementById("tOpen").textContent=j("open");
+  document.getElementById("wbSeeH").textContent=w("seeH");document.getElementById("wbSeeP").textContent=w("seeP");
+  const sg=document.getElementById("wbStage");sg.style.setProperty("--cx",CURX[L]);sg.setAttribute("aria-label",w("seeP"));
+  sg.innerHTML=`<img src="img/bienvenida/web_${L}.jpg" alt="" loading="lazy"><span class="rip" aria-hidden="true"></span><img class="cla" src="img/bienvenida/claire_${L}.jpg" alt="" loading="lazy"><svg aria-hidden="true" width="26" height="30" viewBox="0 0 26 30"><path d="M2 2 L2 24 L8 18.5 L12 27 L16 25 L12 16.8 L20 16.5 Z" fill="#121a3d" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  document.getElementById("wbTrust").innerHTML=w("trust");
+  const fl=(t("faq").find(f=>f[2]&&f[2].some(l=>/trust\.anthropic/.test(l[1])))||[0,0,[]])[2];
+  document.getElementById("wbLinks").innerHTML=fl.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("");
   document.getElementById("tHelpT").textContent=j("helpT");
   const h=document.getElementById("tHelp");h.textContent=j("help");h.href=CONFIG.helpWhatsapp||("mailto:"+CONFIG.helpMail+"?subject="+encodeURIComponent("CarrEar · "+j("help")));
-  document.getElementById("tBack").textContent=j("back");
-  document.querySelectorAll("#tSteps [data-copy]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.copy,lab=b.textContent;const ok=()=>{b.textContent=j("copied");setTimeout(()=>b.textContent=lab,1600)};
-    if(navigator.clipboard)navigator.clipboard.writeText(v).then(ok,ok);else ok();}));
-  document.querySelectorAll("#tSteps [data-did]").forEach(b=>b.addEventListener("click",()=>{JS.done.add(+b.dataset.did);renderThanks(email);}));}
+  document.getElementById("tBack").textContent=j("back");document.getElementById("wbVid").textContent=w("vid");
+  const vn=document.getElementById("tVidN");vn.textContent=j("vidN");vn.hidden=!j("vidN");
+  const tv=document.getElementById("tVid"),ts=`video/install-${L}.mp4`;if(tv.getAttribute("src")!==ts){tv.pause();tv.setAttribute("poster",`video/install-${L}-poster.jpg`);tv.setAttribute("src",ts);tv.load();}
+  thanks.querySelectorAll(".wb-lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L));
+  wbReveal();}
+function wbReveal(){if(calm||!("IntersectionObserver" in window)){thanks.classList.remove("wb-anim");return;}
+  thanks.classList.add("wb-anim");if(wbIO)wbIO.disconnect();wbIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");wbIO.unobserve(e.target);}}),{root:thanks,threshold:.12});
+  thanks.querySelectorAll(".wb-rv:not(.in)").forEach(el=>wbIO.observe(el));}
 let thxEmail="";
-function openThanks(email){thxEmail=email||"";renderThanks(thxEmail);thanks.hidden=false;document.documentElement.style.overflow="hidden";if(lenis)lenis.stop();thanks.scrollTop=0;}
-document.getElementById("tBack").addEventListener("click",()=>{thanks.hidden=true;document.documentElement.style.overflow="";document.getElementById("tVid").pause();if(lenis)lenis.start();});
-function fromHash(){const h=location.hash||"";if(!h.startsWith("#gracias"))return;const p=new URLSearchParams(h.replace(/^#gracias&?/,"").replace(/^\?/,""));const hl=p.get("lang");if(hl&&T[hl]&&hl!==L){L=hl;try{localStorage.setItem("mct-lang",L)}catch(e){}apply();}openThanks(p.get("email")||"");}
+function openThanks(email){thxEmail=email||"";thanks.hidden=false;renderThanks(thxEmail);document.documentElement.style.overflow="hidden";if(lenis)lenis.stop();thanks.scrollTop=0;if(!wbTimer)wbTimer=setInterval(wbTick,3400);}
+thanks.addEventListener("click",e=>{const a=e.target.closest("a[href^='#wb']");if(!a)return;e.preventDefault();const el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:calm?"auto":"smooth"});});
+document.getElementById("tBack").addEventListener("click",()=>{thanks.hidden=true;clearInterval(wbTimer);wbTimer=null;document.documentElement.style.overflow="";document.getElementById("tVid").pause();if(lenis)lenis.start();});
+function fromHash(){const h=location.hash||"";if(!h.startsWith("#gracias"))return;const p=new URLSearchParams(h.replace(/^#gracias&?/,"").replace(/^\?/,""));const hl=p.get("lang");if(hl&&T[hl]&&hl!==L){L=hl;try{localStorage.setItem("mct-lang",L)}catch(e){}apply();}const pl=p.get("plan");thxPlan=pl==null?null:pl.split(",").filter(Boolean);thxClaude={express:"pro",guided:""}[p.get("claude")]??(p.get("claude")||"");openThanks(p.get("email")||"");}
 
 /* ch7 */
 function renderFaq(){document.getElementById("faq").innerHTML=t("faq").map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p>${f[2]?`<p>${f[2].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join(" · ")}</p>`:""}</details>`).join("");}

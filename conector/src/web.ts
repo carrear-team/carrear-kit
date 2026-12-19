@@ -356,10 +356,12 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
     const sid = url.searchParams.get('session_id');
     let email = '';
     let l: Lic | null = null;
+    let claude = ''; // respuesta de «¿Tienes cuenta de Claude?» (no · gratis · pro), solo para la bienvenida
     if (sid) {
       try {
         const s = await stripe(env, 'GET', `checkout/sessions/${encodeURIComponent(sid)}?expand[]=subscription`);
         email = String(s.metadata?.email || s.customer_details?.email || s.customer_email || '').toLowerCase();
+        claude = String(s.metadata?.claude || '');
         if (s.status === 'complete' && s.subscription && typeof s.subscription === 'object') l = await desdeSuscripcion(env, s.subscription, email);
         if (l && l.estado === 'activa') await correoUnaVez(env, 'bienvenida', email, l, base); // por si el aviso de Stripe llega tarde (una sola vez)
       } catch (e: any) { return html('Gracias', `<h1>Casi listo</h1><div class="aviso">No pudimos confirmar el pago todavía: ${esc(e.message)}. Recarga en unos segundos.</div>`, 502); }
@@ -372,7 +374,9 @@ export async function webRoute(req: Request, env: WebEnv, url: URL): Promise<Res
       // De vuelta a la web, a su vista «Gracias» (solo el correo enmascarado en la dirección).
       const m = email.match(/^([^@]+)@(.+)$/);
       const masked = m ? m[1].charAt(0) + '…@' + m[2] : '';
-      return Response.redirect(base + '/#gracias&email=' + encodeURIComponent(masked), 302);
+      // Bienvenida v1: el plan (para iluminar los agentes contratados) y la respuesta sobre Claude; nada más.
+      const cl = ({ express: 'pro', guided: '', free: 'gratis', max: 'pro' } as Record<string, string>)[claude] ?? (['no', 'gratis', 'pro'].includes(claude) ? claude : '');
+      return Response.redirect(base + '/#gracias&email=' + encodeURIComponent(masked) + '&plan=' + encodeURIComponent((l.addons || []).join(',')) + (cl ? '&claude=' + cl : ''), 302);
     }
     return html('My CarrEar · Bienvenido', graciasPage(email, l, base));
   }

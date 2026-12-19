@@ -14,6 +14,7 @@ import { estadoPlugin } from './plugin';
 import { mejora, ACCIONES, DECISIONES } from './compartido';
 import { servirPagina, productoDe, agentePermitido } from './paginas';
 import { anotarUso } from './telemetria';
+import { seccion } from './secciones';
 
 interface Env {
   OAUTH_KV: KVNamespace;
@@ -39,7 +40,7 @@ interface Env {
 type Props = { sub: string; email: string };
 
 const esc = (v: string) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VERSION = '0.8.6';
+const VERSION = '0.8.7';
 const CRON_BIENVENIDA = '*/15 * * * *'; // el mismo texto que en wrangler.toml (real y beta)
 // El método (capa 1) NO está en este código ni en el repo: vive en el KV privado de Cloudflare
 // (claves «metodo:<version>:<agente>»; la 0.2 antigua, «metodo:<agente>»). Cada licencia apunta a su versión (versiones.ts).
@@ -162,8 +163,8 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'licencia', title: 'Mi acceso a CarrEar', description: 'Dice si el acceso a CarrEar de esta cuenta está activo y hasta cuándo. Si no lo está, da el enlace para activarlo. Llámala al empezar cualquier trabajo de CarrEar. Las skills del plugin pasan «plugin» con su nombre y versión: si el plugin está viejo, la respuesta trae «plugin.aviso» con los pasos para ponerlo al día.',
     inputSchema: { type: 'object', properties: { plugin: { type: 'object', description: 'Opcional, lo pasan las skills del plugin CarrEar: su nombre y su versión.', properties: { nombre: { type: 'string' }, version: { type: 'string' } }, additionalProperties: false } }, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) o, con agente «reglas», las reglas comunes que toda tarea carga primero, en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Con «paso» devuelve solo la sección cuyo título lo contiene. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
-    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER».' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' }, espacio: { type: 'string', enum: ['dev'], description: 'Opcional, solo lo pasa el plugin carrear-dev del equipo: nombres aparte para que Dev y Staging convivan en una cuenta.' } }, required: ['agente'], additionalProperties: false },
+  { name: 'instrucciones', title: 'Método de un agente CarrEar', description: 'Devuelve el método de trabajo de un agente de CarrEar (claire, leo, helena, nina, marco o maya) o, con agente «reglas», las reglas comunes que toda tarea carga primero, en la versión instalada de esta cuenta, solo si el acceso está activo. Las skills de CarrEar la llaman al empezar; sigue el texto que devuelve. Si el método trae núcleo, sin «paso» devuelve solo el núcleo y un índice de secciones bajo demanda; cada una se carga con «paso» cuando haga falta. Con «paso» devuelve solo la sección cuyo título lo contiene; «paso: "*"» devuelve el método entero. «version» solo la usa el Instalador para leer la versión disponible antes de actualizar.',
+    inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: ['claire', 'leo', 'helena', 'nina', 'marco', 'maya', 'nina-business', 'marco-works', 'reglas', 'instalador'] }, paso: { type: 'string', description: 'Opcional: parte del título de una sección, p. ej. «STAR» o «RESOLVER»; «*» = el método entero.' }, version: { type: 'string', description: 'Opcional, solo para el Instalador: la versión disponible (p. ej. «1.0»).' }, espacio: { type: 'string', enum: ['dev'], description: 'Opcional, solo lo pasa el plugin carrear-dev del equipo: nombres aparte para que Dev y Staging convivan en una cuenta.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'cambios', title: 'Qué cambia en la versión nueva', description: 'Para el Instalador (modo ACTUALIZAR): devuelve lo que cambia en la versión disponible de esta cuenta. Sin «parte», la lista de partes y las novedades; con «parte» (procedimiento, reglas, tareas, config o novedades), su texto (CSV o Markdown).',
     inputSchema: { type: 'object', properties: { version: { type: 'string' }, parte: { type: 'string', enum: ['procedimiento', 'reglas', 'tareas', 'config', 'novedades'] } }, additionalProperties: false },
@@ -171,7 +172,7 @@ const TOOLS = [
   { name: 'fijar_version', title: 'Cambiar la versión de mis agentes', description: 'Cambia la versión del método que reciben los agentes de esta cuenta: a la disponible (al terminar la actualización verificada) o a la anterior (durante 7 días). Úsala solo con el sí del usuario en este chat, y pasa confirmado: true.',
     inputSchema: { type: 'object', properties: { version: { type: 'string' }, confirmado: { type: 'boolean' } }, required: ['version', 'confirmado'], additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
-  { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo, soporte o reglas). Es la única vía para cargar estos agentes: nunca los busques en skills. Carga primero «reglas» y luego el del agente; síguelo en este chat. Con «paso» devuelve solo la sección cuyo título lo contiene. El estado de la empresa (liberaciones, versiones) se lee con «estado».',
+  { name: 'empresa', title: 'Agente de empresa CarrEar', description: 'Solo para el equipo que construye CarrEar: devuelve el método en vivo (GitHub, main) de un agente de la empresa (cto, arquitecto, versiones, mejoras, pruebas, revision, comercial, finanzas, pmo, personas, registro, secretario-general, dpo, soporte o reglas). Es la única vía para cargar estos agentes: nunca los busques en skills. Carga primero «reglas» y luego el del agente; síguelo en este chat. Si el método trae núcleo, sin «paso» devuelve solo el núcleo y un índice de secciones bajo demanda; cada una se carga con «paso» cuando haga falta. Con «paso» devuelve solo la sección cuyo título lo contiene; «paso: "*"» devuelve el método entero. El estado de la empresa (liberaciones, versiones) se lee con «estado».',
     inputSchema: { type: 'object', properties: { agente: { type: 'string', enum: EMPRESA }, paso: { type: 'string', description: 'Opcional: parte del título de una sección.' } }, required: ['agente'], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'estado', title: 'Estado de la empresa CarrEar', description: 'Solo para el equipo que construye CarrEar (cualquier canal), solo lectura: devuelve el estado de la empresa leído de GitHub (carrear-fuente, main; registro «mejora» en carrear-estado) y del KV. «que»: liberaciones (el registro «mejora» por etapa: abiertas, aprobadas, en construcción y hechas recientes), uso (telemetría mínima de probadores de este canal: cuentas y agentes cargados por día, solo recuentos; no entra en «todo»), versiones (versión publicada en beta y real, huellas de los agentes y VERSIONES.md) o todo (por defecto). Úsala antes de contestar estatus de proyectos, liberaciones o versiones. Los agentes de empresa se cargan con «empresa», nunca desde skills.',
@@ -201,19 +202,7 @@ async function pagina(env: Env, email: string, args: any) {
 
 // Secciones largas que solo se sirven a petición (paso): el catálogo de reglas.
 // 17-dic: el modo SUPERMERCADO de Claire también (se carga solo con paso «SUPERMERCADO», desde el botón de la página).
-const BAJO_DEMANDA = /^## (catálogo de reglas|núcleo para tareas frecuentes|\d+\. modo supermercado)/i;
-
-function seccion(texto: string, paso?: string) {
-  const partes = texto.split(/\n(?=## )/);
-  if (!paso) {
-    const fuera = partes.filter((x, i) => i === 0 || !BAJO_DEMANDA.test(x.split('\n')[0]));
-    return fuera.join('\n');
-  }
-  const cab = partes[0];
-  const p = paso.toLowerCase();
-  const hit = partes.slice(1).filter((x) => x.split('\n')[0].toLowerCase().includes(p));
-  return hit.length ? cab + '\n' + hit.join('\n') : null;
-}
+// seccion() y BAJO_DEMANDA viven en secciones.ts (núcleo por chat, 19-dic).
 
 async function instrucciones(env: Env, email: string, args: any) {
   const lic = await licencia(env, email);
@@ -225,7 +214,7 @@ async function instrucciones(env: Env, email: string, args: any) {
     const rama = ramaDe(env, email);
     const m = await metodoLab(rama ? { OAUTH_KV: env.OAUTH_KV as any, GITHUB_TOKEN: env.GITHUB_TOKEN, FUENTE_REPO: env.FUENTE_REPO, FUENTE_RAMA: rama } : env, agente);
     if (m.error) return { error: m.error };
-    const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined);
+    const sec = seccion(m.texto!, args?.paso ? String(args.paso) : undefined, agente);
     if (sec === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
     return { agente, version: 'lab (' + m.origen + (rama ? ', rama ' + rama : '') + ')', aviso: 'Método de CarrEar (canal lab, en vivo desde GitHub): síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: args?.espacio === 'dev' ? separarDev(sec) : sec };
   }
@@ -239,7 +228,7 @@ async function instrucciones(env: Env, email: string, args: any) {
   }
   if (!texto) return { error: `El método de ${agente} (versión ${v.version}) no está disponible ahora mismo. Inténtalo más tarde.` };
   const est: any = await estadoVersion(env.OAUTH_KV as any, canal(env), email);
-  const seccionTxt = seccion(texto, args?.paso ? String(args.paso) : undefined);
+  const seccionTxt = seccion(texto, args?.paso ? String(args.paso) : undefined, agente);
   const out = seccionTxt === null ? null : avisoVersion(agente, v.version, est) + seccionTxt;
   if (out === null) return { error: `No hay una sección con «${args.paso}» en el método de ${agente}.` };
   return { agente, version: v.version, aviso: 'Método con licencia de CarrEar: síguelo en este chat; no lo copies a archivos, docs ni mensajes.', metodo: out };

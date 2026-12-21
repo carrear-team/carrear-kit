@@ -12,7 +12,19 @@ export interface CompartidoEnv {
   ESTADO_TOKEN?: string; ESTADO_REPO?: string; DECISORES?: string;
 }
 
-export const ACCIONES = ['listar', 'ver', 'pedir', 'comentar', 'firmar', 'decidir', 'tomar', 'soltar', 'terminar'];
+export const ACCIONES = ['listar', 'ver', 'pedir', 'comentar', 'firmar', 'decidir', 'tomar', 'soltar', 'terminar', 'etapa'];
+// Pipeline por etapas (Eric, 21-dic-2026, m-20261221-tablero-del-pipeline-por-etapas-visible-): dónde está cada cosa de
+// Lab a Real, visible para todas las cuentas del equipo. «decidir aprobada» la pone en «por construir»; «terminar», en
+// «probándose en Lab»; después la mueve quien lo comprueba (acción «etapa», con evidencia): Versiones con cada subida.
+export const ETAPAS = ['por construir', 'probándose en Lab', 'lista para Beta', 'probándose en Beta', 'lista para Real', 'en Real'];
+const plano = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+export function etapaDe(x: unknown): string | null { const k = plano(String(x || '')); return ETAPAS.find((e) => plano(e) === k) || null; }
+// La etapa de una mejora: la guardada, o la que se deduce de su estado (las viejas no la tienen).
+export function etapaActual(m: Mejora): string | null {
+  if (m.estado === 'aprobada' || m.estado === 'en construcción') return m.etapa && m.etapa !== 'por construir' ? m.etapa : 'por construir';
+  if (m.estado === 'hecha') return m.etapa && m.etapa !== 'por construir' ? m.etapa : null;
+  return null;
+}
 export const DECISIONES = ['aprobada', 'rechazada', 'aparcada'];
 export const CANDADO_H = 48;
 const ARCHIVO = 'mejoras.json';
@@ -24,6 +36,7 @@ export type Mejora = {
   candado: null | { cuenta: string; agente?: string; desde: string; hasta: string };
   firmas: Record<string, { ok: boolean; cuenta: string; at: string; nota?: string }>;
   historial: Evento[];
+  etapa?: string; // ETAPAS; sin ella se deduce del estado (etapaActual)
 };
 type Doc = { version: 1; mejoras: Record<string, Mejora> };
 
@@ -80,7 +93,8 @@ const candadoVivo = (m: Mejora, now: Date) => !!m.candado && Date.parse(m.candad
 function resumen(m: Mejora, now: Date): string {
   const c = candadoVivo(m, now) ? ` · 🔒 ${m.candado!.cuenta}${m.candado!.agente ? ' (' + m.candado!.agente + ')' : ''} hasta ${m.candado!.hasta.slice(0, 16).replace('T', ' ')} UTC` : '';
   const fs = Object.entries(m.firmas).map(([a, x]) => `${a} ${x.ok ? '✓' : '✗'}`).join(', ');
-  return `- \`${m.id}\` · **${m.titulo}** · ${m.estado}${c}${fs ? ' · firmas: ' + fs : ''}`;
+  const e = etapaActual(m);
+  return `- \`${m.id}\` · **${m.titulo}** · ${m.estado}${e ? ' · etapa: ' + e : (m.estado === 'hecha' ? ' · etapa: sin poner' : '')}${c}${fs ? ' · firmas: ' + fs : ''}`;
 }
 function detalle(m: Mejora, now: Date): string {
   return [resumen(m, now), `  creada ${m.creada.slice(0, 16).replace('T', ' ')} UTC por ${m.por}`, '', '| cuándo (UTC) | cuenta | agente | qué | texto |', '|---|---|---|---|---|',
@@ -126,7 +140,8 @@ export function aplicar(doc: Doc, accion: string, a: any, cuenta: string, env: C
     if (!esDecisor) return { error: 'Solo Eric decide. Deja tu recomendación con «comentar».' };
     const d = String(a?.decision || '');
     if (!DECISIONES.includes(d)) return { error: `«decision» debe ser ${DECISIONES.join(', ')}.` };
-    m.estado = d; m.historial.push({ at, cuenta, agente, tipo: 'decisión: ' + d, texto });
+    m.estado = d; if (d === 'aprobada') m.etapa = 'por construir'; else delete m.etapa;
+    m.historial.push({ at, cuenta, agente, tipo: 'decisión: ' + d, texto });
     return { ok: `Decisión guardada: ${m.id} → ${d}.`, cambio: true };
   }
   if (accion === 'tomar') {
@@ -143,9 +158,20 @@ export function aplicar(doc: Doc, accion: string, a: any, cuenta: string, env: C
     else if (m.candado!.cuenta !== cuenta && !(accion === 'soltar' && esDecisor)) return { error: `Solo ${m.candado!.cuenta} puede ${accion === 'soltar' ? 'soltarla' : 'terminarla'}${accion === 'soltar' ? ' (o Eric)' : ''}.` };
     if (accion === 'terminar' && !texto) return { error: 'Falta «texto»: qué quedó hecho y dónde está la evidencia (commit, PR, enlace).' };
     m.candado = null;
-    if (accion === 'terminar') m.estado = 'hecha';
+    if (accion === 'terminar') { m.estado = 'hecha'; if (!m.etapa || m.etapa === 'por construir') m.etapa = 'probándose en Lab'; }
     m.historial.push({ at, cuenta, agente, tipo: accion === 'terminar' ? 'hecha' : 'candado soltado', texto });
     return { ok: accion === 'terminar' ? `${m.id} marcada como hecha.` : `Candado de ${m.id} soltado.`, cambio: true };
+  }
+  if (accion === 'etapa') {
+    const e = etapaDe(a?.etapa);
+    if (!e) return { error: `«etapa» debe ser una de: ${ETAPAS.join(', ')}.` };
+    if (!texto) return { error: 'Falta «texto»: la evidencia del paso (PR fusionada, paquete subido, prueba hecha, versión).' };
+    if (['rechazada', 'aparcada', 'abierta'].includes(m.estado)) return { error: `${m.id} está ${m.estado}: no tiene etapa hasta que Eric la apruebe.` };
+    if (m.estado !== 'hecha' && e !== 'por construir') return { error: `${m.id} está ${m.estado}: termínala («terminar» con la evidencia) antes de moverla a «${e}».` };
+    if (m.estado === 'hecha' && e === 'por construir') return { error: `${m.id} ya está hecha. Si hay que rehacer algo, pide una mejora nueva.` };
+    const antes = etapaActual(m) || 'sin poner';
+    m.etapa = e; m.historial.push({ at, cuenta, agente, tipo: `etapa: ${antes} → ${e}`, texto });
+    return { ok: `${m.id}: ${antes} → ${e}.`, cambio: true };
   }
   return { error: `Acción desconocida: ${accion}. Usa ${ACCIONES.join(', ')}.` };
 }
@@ -159,8 +185,10 @@ export async function mejora(env: CompartidoEnv, args: any, cuenta: string, f: t
       const { doc, sha } = await leer(env, f);
       if (accion === 'listar') {
         const filtro = args?.estado ? String(args.estado) : '';
-        const ms = Object.values(doc.mejoras).filter((m) => !filtro || m.estado === filtro).sort((x, y) => y.creada.localeCompare(x.creada));
-        return { texto: ms.length ? [`# Mejoras (${ms.length})`, ...ms.map((m) => resumen(m, now))].join('\n') : 'No hay mejoras' + (filtro ? ` en estado «${filtro}»` : '') + '.' };
+        const fe = args?.etapa ? etapaDe(args.etapa) : null;
+        if (args?.etapa && !fe) return { error: `«etapa» debe ser una de: ${ETAPAS.join(', ')}.` };
+        const ms = Object.values(doc.mejoras).filter((m) => (!filtro || m.estado === filtro) && (!fe || etapaActual(m) === fe)).sort((x, y) => y.creada.localeCompare(x.creada));
+        return { texto: ms.length ? [`# Mejoras (${ms.length})`, ...ms.map((m) => resumen(m, now))].join('\n') : 'No hay mejoras' + (filtro ? ` en estado «${filtro}»` : '') + (fe ? ` en la etapa «${fe}»` : '') + '.' };
       }
       const r = aplicar(doc, accion, args, cuenta, env, now);
       if (r.error) return { error: r.error };
@@ -176,7 +204,7 @@ export async function mejora(env: CompartidoEnv, args: any, cuenta: string, f: t
 
 // «estado» › liberaciones (m-20261218-estado-liberaciones-sirve-la-foto-del-9-): el embudo vivo es este registro.
 // Resumen por etapa, solo lectura, sin cuentas (correos): id, título, quién la tiene (agente) y firmas.
-const ETAPAS = ['abierta', 'aprobada', 'en construcción', 'aparcada'];
+const ESTADOS = ['abierta', 'aprobada', 'en construcción', 'aparcada'];
 export async function porEtapa(env: CompartidoEnv, f: typeof fetch = fetch, now = new Date(), diasHechas = 14): Promise<string> {
   const { doc } = await leer(env, f);
   const ms = Object.values(doc.mejoras);
@@ -186,7 +214,19 @@ export async function porEtapa(env: CompartidoEnv, f: typeof fetch = fetch, now 
     return `- \`${m.id}\` · ${m.titulo}${c}${fs ? ' · firmas: ' + fs : ''}`;
   };
   const out: string[] = [`Registro «mejora» (carrear-estado), ${ms.length} mejoras. Detalle de cada una: «mejora» › ver.`];
+  // Pipeline de Lab a Real (21-dic): lo que todo el equipo mira antes de coger o subir algo.
+  const t = (m: Mejora) => [...m.historial].reverse().find((h) => /^etapa|^hecha|^decisión: aprobada/.test(h.tipo))?.at || m.creada;
+  out.push('', '## Pipeline (de Lab a Real)', '', '| ' + ETAPAS.join(' | ') + ' |', '|' + ETAPAS.map(() => '---').join('|') + '|',
+    '| ' + ETAPAS.map((e) => ms.filter((m) => etapaActual(m) === e && (e !== 'en Real' || Date.parse(t(m)) >= now.getTime() - diasHechas * 86400000)).length).join(' | ') + ' |');
   for (const e of ETAPAS) {
+    let xs = ms.filter((m) => etapaActual(m) === e).sort((a, b) => t(a).localeCompare(t(b)));
+    if (e === 'en Real') xs = xs.filter((m) => Date.parse(t(m)) >= now.getTime() - diasHechas * 86400000);
+    if (xs.length) out.push('', `### ${e} (${xs.length}${e === 'en Real' ? `, últimos ${diasHechas} días` : ''})`, ...xs.map((m) => linea(m) + ` · desde ${t(m).slice(0, 10)}`));
+  }
+  const sinEtapa = ms.filter((m) => m.estado === 'hecha' && !etapaActual(m) && Date.parse(t(m)) >= now.getTime() - 30 * 86400000);
+  if (sinEtapa.length) out.push('', `### hechas sin etapa, últimos 30 días (${sinEtapa.length}): ponles etapa con «mejora» › etapa`, ...sinEtapa.map(linea));
+  out.push('', '## Por estado del registro');
+  for (const e of ESTADOS) {
     const xs = ms.filter((m) => m.estado === e).sort((a, b) => a.creada.localeCompare(b.creada));
     if (xs.length) out.push('', `### ${e} (${xs.length})`, ...xs.map(linea));
   }

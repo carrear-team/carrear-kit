@@ -138,3 +138,45 @@ test('archivo grande (más de 1 MB): escribir no revienta la pila (incidencia 16
   assert.equal(g.doc().mejoras['m-7'].historial.at(-1).texto, 'sigue funcionando con acentos: ñ é ü');
   assert.equal(Object.keys(g.doc().mejoras).length, 400);
 });
+
+test('pipeline por etapas: aprobar → por construir, terminar → probándose en Lab, etapa con evidencia, listar por etapa', async () => {
+  const g = gh();
+  await mejora(ENV, { accion: 'pedir', id: 'm-pipe', titulo: 'Pipe' }, A, g.f, T0);
+  let r = await mejora(ENV, { accion: 'etapa', id: 'm-pipe', etapa: 'por construir', texto: 'x' }, A, g.f, T0);
+  assert.match(r.error!, /abierta: no tiene etapa/);
+  await mejora(ENV, { accion: 'decidir', id: 'm-pipe', decision: 'aprobada' }, ERIC, g.f, T0);
+  assert.equal(g.doc().mejoras['m-pipe'].etapa, 'por construir');
+  r = await mejora(ENV, { accion: 'etapa', id: 'm-pipe', etapa: 'lista para Beta', texto: 'PR 1' }, A, g.f, T0);
+  assert.match(r.error!, /termínala/);
+  await mejora(ENV, { accion: 'tomar', id: 'm-pipe' }, A, g.f, T0);
+  await mejora(ENV, { accion: 'terminar', id: 'm-pipe', texto: 'PR 1 fusionada' }, A, g.f, T0);
+  assert.equal(g.doc().mejoras['m-pipe'].etapa, 'probándose en Lab');
+  r = await mejora(ENV, { accion: 'etapa', id: 'm-pipe', etapa: 'lista para beta' }, B, g.f, T0);
+  assert.match(r.error!, /evidencia/);
+  r = await mejora(ENV, { accion: 'etapa', id: 'm-pipe', etapa: 'Lista para Beta', texto: 'probada en Lab' }, B, g.f, T0);
+  assert.match(r.texto!, /probándose en Lab → lista para Beta/);
+  r = await mejora(ENV, { accion: 'etapa', id: 'm-pipe', etapa: 'a la luna', texto: 'x' }, B, g.f, T0);
+  assert.match(r.error!, /debe ser una de/);
+  r = await mejora(ENV, { accion: 'listar', etapa: 'lista para Beta' }, B, g.f, T0);
+  assert.match(r.texto!, /m-pipe.*etapa: lista para Beta/);
+  r = await mejora(ENV, { accion: 'listar', etapa: 'en Real' }, B, g.f, T0);
+  assert.match(r.texto!, /No hay mejoras en la etapa «en Real»/);
+  assert.match(g.doc().mejoras['m-pipe'].historial.at(-1).tipo, /^etapa: probándose en Lab → lista para Beta$/);
+});
+
+test('estado › liberaciones: tabla del pipeline y hechas viejas sin etapa', async () => {
+  const { porEtapa } = await import('../src/compartido.ts');
+  const g = gh();
+  await mejora(ENV, { accion: 'pedir', id: 'm-a', titulo: 'A' }, A, g.f, T0);
+  await mejora(ENV, { accion: 'decidir', id: 'm-a', decision: 'aprobada' }, ERIC, g.f, T0);
+  await mejora(ENV, { accion: 'pedir', id: 'm-b', titulo: 'B' }, A, g.f, T0);
+  await mejora(ENV, { accion: 'decidir', id: 'm-b', decision: 'aprobada' }, ERIC, g.f, T0);
+  await mejora(ENV, { accion: 'tomar', id: 'm-b' }, A, g.f, T0);
+  await mejora(ENV, { accion: 'terminar', id: 'm-b', texto: 'PR 2' }, A, g.f, T0);
+  const d = g.doc(); d.mejoras['m-vieja'] = { ...d.mejoras['m-b'], id: 'm-vieja', titulo: 'Vieja' }; delete d.mejoras['m-vieja'].etapa; g.st.content = JSON.stringify(d);
+  const txt = await porEtapa(ENV as any, g.f, T0);
+  assert.match(txt, /\| por construir \| probándose en Lab \| lista para Beta \| probándose en Beta \| lista para Real \| en Real \|/);
+  assert.match(txt, /\| 1 \| 1 \| 0 \| 0 \| 0 \| 0 \|/);
+  assert.match(txt, /### probándose en Lab \(1\)\n- `m-b`/);
+  assert.match(txt, /hechas sin etapa.*\(1\)[^\n]*\n- `m-vieja`/);
+});

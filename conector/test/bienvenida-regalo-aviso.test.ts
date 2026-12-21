@@ -19,3 +19,12 @@ test('es/fr/en: el aviso cubre las dos vías y ya no afirma que «alguien te reg
     assert.match(html, /https:\/\/mycarrear\.com\/privacidad\//, lang);
   }
 });
+
+test('correos de regalo sin «precio de fundador» en ningún idioma ni tipo (Eric, 21-dic: no está definido)', () => {
+  for (const lang of ['es', 'fr', 'en']) for (const tipo of ['bienvenida', 'aviso7', 'fin'] as const) {
+    for (const origen of ['regalo', 'suscripcion']) {
+      const { html } = armarCorreo(tipo, { ...lic(lang), origen }, BASE);
+      assert.doesNotMatch(html, /fundador|fondateur|founder/i, `${lang} ${tipo} ${origen}`);
+    }
+  }
+});

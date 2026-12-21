@@ -67,6 +67,9 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['conector/public/privacidad/index.html', /<td>Marcas de correos enviados<\/td>/, 'privacidad: marcas de correo enviado'],
     ['conector/public/privacidad/index.html', /Marcas de correos enviados<\/strong>: 400 días/, 'privacidad: plazo alineado con el KV (400 días)'],
     ['conector/public/privacidad/index.html', /producto \(My CarrEar o CarrEar Works\), modo \(de prueba o real\), el canal en el que vale/, 'privacidad: producto, modo y canal de la licencia']],
+  'm-20261221-antiduplicados-antes-de-cada-pr-regla-co': [
+    ['.github/workflows/duplicados.yml', /run: python3 \.github\/scripts\/duplicados\.py/, 'workflow antiduplicados en el kit'],
+    ['.github/scripts/duplicados.py', /MARCA = '<!-- duplicados -->'/, 'un solo comentario por PR']],
   'm-20261221-tablero-del-pipeline-por-etapas-visible-': [
     ['conector/src/compartido.ts', /export const ETAPAS = \['por construir', 'probándose en Lab', 'lista para Beta', 'probándose en Beta', 'lista para Real', 'en Real'\];/, 'las seis etapas del pipeline'],
     ['conector/src/compartido.ts', /if \(accion === 'terminar'\) \{ m\.estado = 'hecha'; if \(!m\.etapa \|\| m\.etapa === 'por construir'\) m\.etapa = 'probándose en Lab'; \}/, 'terminar la pone en Lab'],

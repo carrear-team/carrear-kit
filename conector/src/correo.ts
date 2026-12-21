@@ -31,15 +31,15 @@ const T: Record<string, any> = {
     bienvenida: { asunto: 'Bienvenido a My CarrEar: así instalas tu equipo', titulo: '¡Bienvenido a tu equipo!' },
     aviso7: { asunto: 'Tu acceso gratis a My CarrEar termina en 7 días' },
     fin: { asunto: 'Tu acceso gratis a My CarrEar termina hoy' },
-    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Tu acceso gratis está activo hasta el ${h}. Como entraste en la prueba, mantienes 12 meses el precio de fundador si decides seguir.` : real ? `Tu mes gratis está activo hasta el ${h}; ese día es el primer cobro.` : `Tu mes gratis está activo hasta el ${h}.`,
+    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Tu acceso gratis está activo hasta el ${h}.` : real ? `Tu mes gratis está activo hasta el ${h}; ese día es el primer cobro.` : `Tu mes gratis está activo hasta el ${h}.`,
     intro: 'La instalación son unos 20 minutos y después unos 10 por agente (unos 90 en total; puedes hacerlo en dos ratos). Hazlo en tu computadora, en la app de Claude o en claude.ai, con la misma cuenta de Google de este correo. Para las tareas automáticas necesitas Claude Pro o superior.',
     piloto: {
       asunto: 'Bienvenido a la prueba de My CarrEar: tu equipo te espera', titulo: 'Gracias por entrar en la prueba',
-      intro: (h: string) => `Eres de las primeras personas en probar tu equipo de agentes, y lo que nos cuentes decide cómo será My CarrEar. Tu acceso es gratis hasta el ${h} y, si decides seguir, mantienes 12 meses el precio de fundador.`,
+      intro: (h: string) => `Eres de las primeras personas en probar tu equipo de agentes, y lo que nos cuentes decide cómo será My CarrEar. Tu acceso es gratis hasta el ${h}.`,
       antesT: 'Antes de empezar',
       antes: ['Claude Pro o superior (en Free funciona, pero sin las tareas que tu equipo hace solo).', 'La app de Claude en tu computadora.', 'Este mismo Gmail para todo: Claude, Gmail, Drive, Calendar y Sheets.'],
       tiempo: '<b>Cuánto tarda:</b> unos 20 minutos para instalar y luego unos 10 por agente (unos 90 en total, mejor en dos ratos: hoy instalas y conoces a Helena, tu coach; otro día, los otros 5 agentes). Tarda porque tu equipo aprende de ti; cuanto más le cuentas, mejor trabaja.',
-      aviso14: (web: string) => `Recibes este correo porque alguien te regaló una licencia de CarrEar y nos dio tu dirección; CarrEar la usa solo para activar tu acceso y avisarte de él (más en <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). Si no quieres el regalo, responde «No, gracias» a este correo y borramos tu dirección y tu licencia.`,
+      aviso14: (web: string) => `Recibes este correo porque hay una licencia regalo de CarrEar con esta dirección: la pediste tú en un formulario o alguien nos la dio para regalártela. CarrEar la usa solo para activar tu acceso y avisarte de él (más en <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). Si no la quieres, responde «No, gracias» y borramos tu dirección y tu licencia.`,
       pasosT: 'Instálalo en 4 pasos',
       mision: '<b>Tu misión de la primera semana:</b> una cosa con cada agente. Con Helena, termina tus criterios de trabajo ideal · a Claire, pídele tus prioridades de mañana · con Leo, agenda una cita real · con Nina, revisa 3 vacantes · con Marco, abre la ficha de un proceso · a Maya, pídele que revise tu CV.',
       ayuda: '<b>Si algo no funciona,</b> responde a este correo y cuéntanos qué intentabas y qué pasó: lo lee nuestro equipo de soporte. Solemos contestar en menos de 24 horas (antes si estás bloqueado) y te contamos lo que cambia gracias a ti.',
@@ -52,9 +52,9 @@ const T: Record<string, any> = {
     ],
     boton: 'Ver los pasos con imágenes',
     aviso7txt: (h: string, regalo: boolean) => regalo
-      ? `Tu acceso gratis a My CarrEar termina el ${h}. Para seguir con tu equipo, suscríbete con este mismo Gmail; como entraste en la prueba, mantienes 12 meses el precio de fundador. Tus datos se quedan donde están, en tu Drive y tu Claude. ¿Qué te haría seguir? Responde a este correo y nos lo cuentas.`
+      ? `Tu acceso gratis a My CarrEar termina el ${h}. Para seguir con tu equipo, suscríbete con este mismo Gmail. Tus datos se quedan donde están, en tu Drive y tu Claude. ¿Qué te haría seguir? Responde a este correo y nos lo cuentas.`
       : `Tu mes gratis termina el ${h}; ese día se hace el primer cobro de tu suscripción. Si quieres cambiar de plan o cancelar, puedes hacerlo antes en Mi cuenta.`,
-    fintxt: 'Tu acceso gratis a My CarrEar termina hoy. Para seguir con tu equipo, suscríbete con este mismo Gmail; como entraste en la prueba, mantienes 12 meses el precio de fundador. Tus datos no se pierden. ¿Qué te haría seguir? Responde a este correo y nos lo cuentas.',
+    fintxt: 'Tu acceso gratis a My CarrEar termina hoy. Para seguir con tu equipo, suscríbete con este mismo Gmail. Tus datos no se pierden. ¿Qué te haría seguir? Responde a este correo y nos lo cuentas.',
     seguir: 'Seguir con My CarrEar', cuenta: 'Mi cuenta',
     pie: 'Este correo te llega porque tienes acceso a My CarrEar. ¿Dudas? Responde a este correo.',
   },
@@ -62,15 +62,15 @@ const T: Record<string, any> = {
     bienvenida: { asunto: 'Bienvenue sur My CarrEar : installez votre équipe', titulo: 'Bienvenue dans votre équipe !' },
     aviso7: { asunto: 'Votre accès gratuit à My CarrEar se termine dans 7 jours' },
     fin: { asunto: 'Votre accès gratuit à My CarrEar se termine aujourd’hui' },
-    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Votre accès gratuit est actif jusqu’au ${h}. Comme vous avez participé à l’essai, vous gardez pendant 12 mois le prix fondateur si vous continuez.` : real ? `Votre mois gratuit est actif jusqu’au ${h} ; ce jour-là a lieu le premier prélèvement.` : `Votre mois gratuit est actif jusqu’au ${h}.`,
+    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Votre accès gratuit est actif jusqu’au ${h}.` : real ? `Votre mois gratuit est actif jusqu’au ${h} ; ce jour-là a lieu le premier prélèvement.` : `Votre mois gratuit est actif jusqu’au ${h}.`,
     intro: 'L’installation prend environ 20 minutes, puis environ 10 par agent (environ 90 au total ; vous pouvez le faire en deux fois). Faites-le sur votre ordinateur, dans l’application Claude ou sur claude.ai, avec le même compte Google que cet e-mail. Pour les tâches automatiques, il faut Claude Pro ou supérieur.',
     piloto: {
       asunto: 'Bienvenue dans l’essai My CarrEar : votre équipe vous attend', titulo: 'Merci de participer à l’essai',
-      intro: (h: string) => `Vous faites partie des premières personnes à tester votre équipe d’agents, et vos retours décident de ce que sera My CarrEar. Votre accès est gratuit jusqu’au ${h} et, si vous continuez, vous gardez pendant 12 mois le prix fondateur.`,
+      intro: (h: string) => `Vous faites partie des premières personnes à tester votre équipe d’agents, et vos retours décident de ce que sera My CarrEar. Votre accès est gratuit jusqu’au ${h}.`,
       antesT: 'Avant de commencer',
       antes: ['Claude Pro ou supérieur (en Free cela fonctionne, mais sans les tâches que votre équipe fait seule).', 'L’application Claude sur votre ordinateur.', 'Ce même Gmail pour tout : Claude, Gmail, Drive, Agenda et Sheets.'],
       tiempo: '<b>Durée :</b> environ 20 minutes pour l’installation, puis environ 10 par agent (environ 90 au total, de préférence en deux fois : aujourd’hui, l’installation et la rencontre avec Helena, votre coach ; un autre jour, les 5 autres agents). Cela prend du temps parce que votre équipe apprend de vous : plus vous lui en dites, mieux elle travaille.',
-      aviso14: (web: string) => `Vous recevez ce message car une personne vous a offert une licence CarrEar et nous a transmis votre adresse ; CarrEar l’utilise uniquement pour activer votre accès et vous en informer (détails sur <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). Si vous ne souhaitez pas ce cadeau, répondez « Non merci » à ce message et nous supprimerons votre adresse et votre licence.`,
+      aviso14: (web: string) => `Vous recevez ce message car une licence CarrEar offerte est liée à cette adresse : vous l’avez demandée dans un formulaire, ou une personne nous l’a donnée pour vous l’offrir. CarrEar l’utilise uniquement pour activer votre accès et vous en informer (détails sur <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). Si vous n’en voulez pas, répondez « Non merci » et nous supprimerons votre adresse et votre licence.`,
       pasosT: 'Installez-le en 4 étapes',
       mision: '<b>Votre mission de la première semaine :</b> une chose avec chaque agent. Avec Helena, terminez vos critères de poste idéal · demandez à Claire vos priorités de demain · avec Leo, planifiez un vrai rendez-vous · avec Nina, passez en revue 3 offres · avec Marco, ouvrez la fiche d’un processus · demandez à Maya de relire votre CV.',
       ayuda: '<b>Si quelque chose ne marche pas,</b> répondez à cet e-mail en nous disant ce que vous essayiez de faire et ce qui s’est passé : notre équipe de support le lit. Nous répondons en général sous 24 heures (plus vite si vous êtes bloqué) et nous vous racontons ce qui change grâce à vous.',
@@ -83,9 +83,9 @@ const T: Record<string, any> = {
     ],
     boton: 'Voir les étapes en images',
     aviso7txt: (h: string, regalo: boolean) => regalo
-      ? `Votre accès gratuit à My CarrEar se termine le ${h}. Pour garder votre équipe, abonnez-vous avec ce même Gmail ; comme vous avez participé à l’essai, vous gardez pendant 12 mois le prix fondateur. Vos données restent dans votre Drive et votre Claude. Qu’est-ce qui vous ferait continuer ? Répondez à cet e-mail pour nous le dire.`
+      ? `Votre accès gratuit à My CarrEar se termine le ${h}. Pour garder votre équipe, abonnez-vous avec ce même Gmail. Vos données restent dans votre Drive et votre Claude. Qu’est-ce qui vous ferait continuer ? Répondez à cet e-mail pour nous le dire.`
       : `Votre mois gratuit se termine le ${h} ; ce jour-là a lieu le premier prélèvement. Pour changer d’offre ou résilier, rendez-vous avant dans Mon compte.`,
-    fintxt: 'Votre accès gratuit à My CarrEar se termine aujourd’hui. Pour garder votre équipe, abonnez-vous avec ce même Gmail ; comme vous avez participé à l’essai, vous gardez pendant 12 mois le prix fondateur. Vos données ne sont pas perdues. Qu’est-ce qui vous ferait continuer ? Répondez à cet e-mail pour nous le dire.',
+    fintxt: 'Votre accès gratuit à My CarrEar se termine aujourd’hui. Pour garder votre équipe, abonnez-vous avec ce même Gmail. Vos données ne sont pas perdues. Qu’est-ce qui vous ferait continuer ? Répondez à cet e-mail pour nous le dire.',
     seguir: 'Continuer avec My CarrEar', cuenta: 'Mon compte',
     pie: 'Vous recevez cet e-mail car vous avez un accès à My CarrEar. Une question ? Répondez à cet e-mail.',
   },
@@ -93,15 +93,15 @@ const T: Record<string, any> = {
     bienvenida: { asunto: 'Welcome to My CarrEar: set up your team', titulo: 'Welcome to your team!' },
     aviso7: { asunto: 'Your free access to My CarrEar ends in 7 days' },
     fin: { asunto: 'Your free access to My CarrEar ends today' },
-    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Your free access is active until ${h}. As an early tester, you keep the founder price for 12 months if you continue.` : real ? `Your free month is active until ${h}; your first payment is on that day.` : `Your free month is active until ${h}.`,
+    acceso: (h: string, regalo: boolean, real: boolean) => regalo ? `Your free access is active until ${h}.` : real ? `Your free month is active until ${h}; your first payment is on that day.` : `Your free month is active until ${h}.`,
     intro: 'Setup takes about 20 minutes, then about 10 per agent (about 90 in total; you can split it in two). Do it on your computer, in the Claude app or at claude.ai, with the same Google account as this email. You need Claude Pro or higher for the automatic tasks.',
     piloto: {
       asunto: 'Welcome to the My CarrEar trial: your team is waiting', titulo: 'Thank you for joining the trial',
-      intro: (h: string) => `You are one of the first people to try your team of agents, and what you tell us shapes what My CarrEar becomes. Your access is free until ${h} and, if you continue, you keep the founder price for 12 months.`,
+      intro: (h: string) => `You are one of the first people to try your team of agents, and what you tell us shapes what My CarrEar becomes. Your access is free until ${h}.`,
       antesT: 'Before you start',
       antes: ['Claude Pro or higher (Free works, but without the tasks your team runs on its own).', 'The Claude app on your computer.', 'This same Gmail for everything: Claude, Gmail, Drive, Calendar and Sheets.'],
       tiempo: '<b>How long it takes:</b> about 20 minutes to install, then about 10 per agent (about 90 in total, best in two sittings: today, install and meet Helena, your coach; another day, the other 5 agents). It takes time because your team learns from you; the more you tell it, the better it works.',
-      aviso14: (web: string) => `You are receiving this email because someone gave you a CarrEar licence as a gift and shared your address with us; CarrEar uses it only to activate your access and tell you about it (details at <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). If you don't want the gift, reply "No, thanks" to this email and we will delete your address and your licence.`,
+      aviso14: (web: string) => `You get this email because a CarrEar gift licence is linked to this address: you asked for it in a form, or someone gave it to us for you. CarrEar uses it only to activate your access and tell you about it (details at <a href="${web}/privacidad/">${web.replace(/^https?:\/\//, '')}/privacidad</a>). If you don't want it, reply "No, thanks" and we delete your address and licence.`,
       pasosT: 'Install it in 4 steps',
       mision: '<b>Your first-week mission:</b> one thing with each agent. With Helena, finish your ideal-job criteria · ask Claire for tomorrow’s priorities · with Leo, book a real meeting · with Nina, review 3 job offers · with Marco, open a process card · ask Maya to review your CV.',
       ayuda: '<b>If something doesn’t work,</b> reply to this email and tell us what you were trying to do and what happened: our support team reads it. We usually answer within 24 hours (sooner if you are blocked) and tell you what changes thanks to you.',
@@ -114,9 +114,9 @@ const T: Record<string, any> = {
     ],
     boton: 'See the steps with pictures',
     aviso7txt: (h: string, regalo: boolean) => regalo
-      ? `Your free access to My CarrEar ends on ${h}. To keep your team, subscribe with this same Gmail; as an early tester you keep the founder price for 12 months. Your data stays where it is, in your Drive and your Claude. What would make you stay? Reply to this email and tell us.`
+      ? `Your free access to My CarrEar ends on ${h}. To keep your team, subscribe with this same Gmail. Your data stays where it is, in your Drive and your Claude. What would make you stay? Reply to this email and tell us.`
       : `Your free month ends on ${h}; your first payment is on that day. To change plan or cancel, go to My account before then.`,
-    fintxt: 'Your free access to My CarrEar ends today. To keep your team, subscribe with this same Gmail; as an early tester you keep the founder price for 12 months. Your data is not lost. What would make you stay? Reply to this email and tell us.',
+    fintxt: 'Your free access to My CarrEar ends today. To keep your team, subscribe with this same Gmail. Your data is not lost. What would make you stay? Reply to this email and tell us.',
     seguir: 'Continue with My CarrEar', cuenta: 'My account',
     pie: 'You get this email because you have access to My CarrEar. Questions? Just reply.',
   },
@@ -146,7 +146,7 @@ export function armarCorreo(tipo: Tipo, l: Lic, base: string) {
     const html = marco(`<h1 style="font-size:22px;margin:0 0 10px">${esc(q.titulo)}</h1>
 <p>${esc(q.intro(h))}</p>${h2(q.antesT)}<ul style="padding-left:20px">${antes}</ul><p>${q.tiempo}</p>
 ${h2(q.pasosT)}<ol style="padding-left:20px">${pasos}</ol>${boton(base + '/#gracias&lang=' + lang, t.boton)}<p>${q.mision}</p><p>${q.ayuda}</p>
-<p style="font-size:12px;color:#7a756c;margin-top:22px">${q.aviso14(base)}</p>`, t.pie); // aviso RGPD art. 14 (texto de la DPO, 11-dic): primer correo a quien no dio su dirección
+<p style="font-size:12px;color:#7a756c;margin-top:22px">${q.aviso14(base)}</p>`, t.pie); // aviso RGPD art. 13/14 (texto de la DPO, 11-dic; neutro desde el 21-dic: vale para quien la pidió en un formulario y para quien se la regalaron)
     return { asunto: q.asunto, html };
   }
   if (tipo === 'bienvenida') {

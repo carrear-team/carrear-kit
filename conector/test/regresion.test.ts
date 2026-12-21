@@ -55,7 +55,7 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['conector/wrangler.toml', /\[env\.beta\.triggers\]\ncrons = \["37 8 \* \* \*", "\*\/15 \* \* \* \*"\]/, 'cron de 15 min en Beta'],
     ['conector/wrangler.toml', /\n\[triggers\]\ncrons = \["37 8 \* \* \*", "\*\/15 \* \* \* \*"\]/, 'cron de 15 min en Real'],
     [COR, /if \(await env\.OAUTH_KV\.get\(candado\)\) return \{ ok: false, motivo: 'envío en curso' \}/, 'candado corto antes de enviar'],
-    [COR, /aviso14: \(web: string\) => `Recibes este correo porque alguien te regaló/, 'aviso RGPD art. 14 de la DPO'],
+    [COR, /aviso14: \(web: string\) => `Recibes este correo porque hay una licencia regalo de CarrEar con esta dirección: la pediste tú en un formulario o alguien nos la dio/, 'aviso RGPD de la DPO, neutro desde el 21-dic (m-20261221-web-de-real-antes-del-8-ene-el-alta-de-e)'],
     [COR, /unos 20 minutos para instalar y luego unos 10 por agente/, 'bienvenida de piloto con los tiempos de #48'],
     ['conector/public/privacidad/index.html', /<h3 id="regalo">Si te regalaron una licencia<\/h3>[\s\S]*<h3 id="gift">[\s\S]*<h3 id="cadeau">/, 'privacidad: invitado de un regalo en es/en/fr (DPO, cond. A)']],
   'm-20261218-licencias-regalo-borrar-a-peticion-derec': [

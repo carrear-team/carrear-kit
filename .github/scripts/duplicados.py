@@ -5,7 +5,7 @@ Al abrir o actualizar una PR, mira las otras PR abiertas del mismo repo y deja U
 - tocan los mismos archivos de verdad (sin contar los que casi todas tocan o se regeneran), o
 - citan la misma mejora (m-AAAAMMDD-…) o ficha (p-NNNN).
 Avisa, nunca bloquea: sale siempre con 0. Si ya no hay solape, deja el comentario en «sin solapes».
-La regla (reglas de empresa §22) pide además mirarlo ANTES de abrirla: `duplicados.py --antes rama` desde tu clon.
+La regla (reglas de empresa §22) pide además mirarlo ANTES de abrirla (registro «mejora», PR abiertas, issue «Tablero»); con la PR ya abierta, `duplicados.py --pr N --solo-ver` lo enseña sin comentar.
 
   duplicados.py                     # en Actions: GITHUB_REPOSITORY, GITHUB_EVENT_PATH, GITHUB_TOKEN
   duplicados.py --pr 123 --repo carrear-team/carrear-fuente --solo-ver

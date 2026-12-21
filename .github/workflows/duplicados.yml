@@ -1,0 +1,27 @@
+# Antiduplicados: al abrir o actualizar una PR, avisa en un comentario si otra PR abierta toca los mismos archivos
+# o cita la misma mejora (Eric, 21-dic-2026; reglas de empresa §19). Nunca bloquea. Corre el código de main, nunca el del PR.
+name: duplicados
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: duplicados-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4   # rama por defecto (main), nunca el código del PR
+      - name: Mirar otras PR abiertas
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/duplicados.py

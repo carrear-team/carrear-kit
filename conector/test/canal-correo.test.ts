@@ -95,7 +95,7 @@ test('bienvenida del piloto (regalo): requisitos, 90 min, misión, ayuda y sin p
   assert.match(g.asunto, /Bienvenido a My CarrEar/); assert.doesNotMatch(g.html, /10 minutos/); assert.match(g.html, /Claude Pro/);
   for (const tipo of ['aviso7', 'fin'] as const) {
     const a = armarCorreo(tipo, r, 'https://mycarrear.com');
-    assert.doesNotMatch(a.html, /2[,.]90/); assert.match(a.html, /precio de fundador/); assert.match(a.html, /Qué te haría seguir/);
+    assert.doesNotMatch(a.html, /2[,.]90/); assert.doesNotMatch(a.html, /precio de fundador/); assert.match(a.html, /Qué te haría seguir/);
   }
 });
 

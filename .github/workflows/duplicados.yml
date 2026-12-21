@@ -1,5 +1,5 @@
 # Antiduplicados: al abrir o actualizar una PR, avisa en un comentario si otra PR abierta toca los mismos archivos
-# o cita la misma mejora (Eric, 21-dic-2026; reglas de empresa §19). Nunca bloquea. Corre el código de main, nunca el del PR.
+# o cita la misma mejora (Eric, 21-dic-2026; reglas de empresa §22). Nunca bloquea. Corre el código de main, nunca el del PR.
 name: duplicados
 
 on:
@@ -9,7 +9,6 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  issues: write
 
 concurrency:
   group: duplicados-${{ github.event.pull_request.number }}
@@ -21,6 +20,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4   # rama por defecto (main), nunca el código del PR
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - name: Mirar otras PR abiertas
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

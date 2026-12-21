@@ -102,7 +102,7 @@ def main():
         cuerpo = texto(pr, xs)
         if a.solo_ver:
             print(cuerpo); return 0
-        previos = [c for c in paginas(f'/repos/{a.repo}/issues/{pr["number"]}/comments', token) if MARCA in (c.get('body') or '')]
+        previos = [c for c in paginas(f'/repos/{a.repo}/issues/{pr["number"]}/comments', token) if MARCA in (c.get('body') or '') and (c.get('user') or {}).get('login') == 'github-actions[bot]']
         if previos:
             if previos[-1]['body'] != cuerpo:
                 llamar(f'/repos/{a.repo}/issues/comments/{previos[-1]["id"]}', token, 'PATCH', {'body': cuerpo})

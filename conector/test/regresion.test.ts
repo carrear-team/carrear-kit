@@ -74,6 +74,14 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     ['conector/src/compartido.ts', /export const ETAPAS = \['por construir', 'probándose en Lab', 'lista para Beta', 'probándose en Beta', 'lista para Real', 'en Real'\];/, 'las seis etapas del pipeline'],
     ['conector/src/compartido.ts', /if \(accion === 'terminar'\) \{ m\.estado = 'hecha'; if \(!m\.etapa \|\| m\.etapa === 'por construir'\) m\.etapa = 'probándose en Lab'; \}/, 'terminar la pone en Lab'],
     ['conector/src/compartido.ts', /'## Pipeline \(de Lab a Real\)'/, '«estado» › liberaciones enseña el pipeline']],
+  'registro-mas-de-1mb (25-dic, opción C)': [
+    ['conector/src/compartido.ts', /if \(!texto\.trim\(\) \|\| size > UN_MB\) \{/, 'más de 1 MB o content vacío: se lee el blob del mismo sha'],
+    ['conector/src/compartido.ts', /Accept: 'application\/vnd\.github\.raw'/, 'el blob se pide en crudo'],
+    ['conector/src/compartido.ts', /if \(!texto\.trim\(\)\) throw new Error\(`registro ilegible/, 'nunca JSON.parse de una cadena vacía'],
+    ['conector/src/compartido.ts', /if \(r\.status === 409\) return \{ conflicto: true \};/, 'solo el 409 se reintenta; el 422 se enseña'],
+    ['conector/src/compartido.ts', /if \(intento < INTENTOS\) await dormir\(espera\(intento\)\);/, 'reintentos con espera creciente y azar'],
+    ['conector/src/compartido.ts', /está archivada: pide una nueva/, 'no se escribe sobre una archivada'],
+    ['conector/src/compartido.ts', /const ARCHIVADAS = 'mejoras-archivo\.json';/, 'archivo de cerradas, solo lectura']],
   'm-20261218-estado-liberaciones-sirve-la-foto-del-9-': [
     ['conector/src/estado.ts', /lib = await porEtapa\(env as any, f, now\)/, '«estado» › liberaciones lee el registro «mejora»'],
     ['conector/src/estado.ts', /'## Liberaciones \(registro «mejora», por etapa\)'/, 'título nuevo: ya no la foto fija del 9-dic']],

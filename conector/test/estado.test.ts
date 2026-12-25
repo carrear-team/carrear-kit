@@ -52,7 +52,7 @@ test('todo: liberaciones + versiones del KV + huellas + VERSIONES.md, y cachea 6
   assert.doesNotMatch(r.texto!, /x@y\.z/); // nunca correos
   assert.match(r.texto!, /\| claire \| `bbbbbbbbbbbb` \|/);
   assert.match(r.texto!, /## VERSIONES\.md/);
-  assert.ok(log.every((u) => /carrear-team\/carrear-fuente\/contents\/.+\?ref=main$/.test(u) || /carrear-team\/carrear-estado\/contents\/mejoras\.json$/.test(u)));
+  assert.ok(log.every((u) => /carrear-team\/carrear-fuente\/contents\/.+\?ref=main$/.test(u) || /carrear-team\/carrear-estado\/contents\/mejoras(-archivo)?\.json$/.test(u)));
   assert.ok(!log.some((u) => /estado\/liberaciones\.md/.test(u))); // la foto vieja ya no se lee
   assert.equal(K.ttl.get('estado:cache:lab:todo'), CACHE_S);
   // segunda llamada dentro de 60 s: no toca GitHub
@@ -67,7 +67,7 @@ test('todo: liberaciones + versiones del KV + huellas + VERSIONES.md, y cachea 6
 test('liberaciones: solo lee el registro «mejora»; sin VERSIONES.md no falla', async () => {
   const log: string[] = [];
   const r = await leerEstado({ OAUTH_KV: kv(), GITHUB_TOKEN: 't', ...ET }, { que: 'liberaciones' }, 'beta', '0.7.0', gh({ 'mejoras.json': LIB }, log), NOW);
-  assert.match(r.texto!, /registro «mejora», por etapa/); assert.equal(log.length, 2); // liberaciones + versión de las reglas (17-dic)
+  assert.match(r.texto!, /registro «mejora», por etapa/); assert.equal(log.length, 3); // liberaciones + archivo de cerradas (25-dic, 404 aquí) + versión de las reglas (17-dic)
   const v = await leerEstado({ OAUTH_KV: kv(), GITHUB_TOKEN: 't' }, { que: 'versiones' }, 'beta', '0.7.0', gh({ 'salida/huellas.json': HU }), NOW);
   assert.match(v.texto!, /sin versión publicada/); assert.doesNotMatch(v.texto!, /## VERSIONES\.md/);
 });

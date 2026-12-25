@@ -124,6 +124,9 @@ export const ARREGLOS: Record<string, [string, RegExp, string][]> = {
     [IDX, /if \(!agentePermitido\(agente, canal\(env\), productoDe\(lic\)\)\)/, 'agentes B2B solo con licencia works y canal abierto']],
   'Stripe prueba': [[WEB, /function esPrueba\(env: WebEnv\) \{ return \/\^\(sk\|rk\)_test_\//, 'solo claves de prueba'],
     [WEB, /if \(ev\.livemode\) return new Response\('solo modo prueba'/, 'los eventos en vivo se descartan']],
+  'm-20261218-borrado-automatico-de-cuentas-sin-uso-a-': [[IDX, /registrarUso\(env\.OAUTH_KV as any, canal\(env\), props\.email, esEquipo\(env, props\.email\)\)/, '«licencia» anota el último uso por huella (borrado a los 12 meses)'],
+    [IDX, /revisarSinUso\(env\.OAUTH_KV as any, canal\(env\),/, 'el cron diario hace el recuento en seco de cuentas sin uso'],
+    ['conector/src/uso.ts', /export const SIN_USO_DIAS = 365;/, '12 meses, como dice la política de privacidad']],
 };
 
 // Lo que no vive en este repositorio, con su motivo.

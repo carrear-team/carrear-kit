@@ -9,7 +9,7 @@ const MIB = 1024 * 1024;
 function gh() {
   const st = {
     content: null as string | null, sha: 0, puts: 0, gets: 0, blobs: 0, putsArchivo: 0,
-    archivo: null as string | null, blobVacio: false, conflictoUnaVez: false, siempre409: false, error422: false,
+    archivo: null as string | null, archivoError: 0, blobVacio: false, conflictoUnaVez: false, siempre409: false, error422: false,
     antesDePut: null as null | (() => void),
   };
   const hist = new Map<string, string>();
@@ -33,6 +33,7 @@ function gh() {
     }
     if (m[1] === 'mejoras-archivo') {
       if (!get) { st.putsArchivo++; return new Response('prohibido', { status: 403 }); }
+      if (st.archivoError) return new Response('caído', { status: st.archivoError });
       return st.archivo === null ? new Response('nf', { status: 404 }) : obj(st.archivo, 'a' + Buffer.byteLength(st.archivo));
     }
     if (get) { st.gets++; return st.content === null ? new Response('nf', { status: 404 }) : obj(st.content, shaDe()); }
@@ -249,14 +250,47 @@ test('(a) si el blob también llega vacío: error claro con el tamaño, nunca «
   assert.equal(g.st.puts, 0);
 });
 
-test('aviso cuando mejoras.json pasa de 700 KB: una línea en la respuesta', async () => {
+test('aviso de tamaño a partir de UMBRAL_AVISO_BYTES (~900 KB): una línea; a 810 KB no sale (retoque de Revisión)', async () => {
   const g = gh(); g.st.content = grande(200);
-  const kb = Buffer.byteLength(g.st.content) / 1024; assert.ok(kb > 700 && kb < 1024);
+  let kb = Buffer.byteLength(g.st.content) / 1024; assert.ok(kb > 723 && kb < 900, 'kb ' + kb);
   let r = await mejora(ENV, { accion: 'listar' }, B, g.f, T0);
-  assert.match(r.texto!, /\n⚠️ mejoras\.json pesa \d+ KB/);
-  const g2 = gh(); await mejora(ENV, { accion: 'pedir', id: 'm-p', titulo: 'P' }, A, g2.f, T0);
-  r = await mejora(ENV, { accion: 'listar' }, B, g2.f, T0);
-  assert.doesNotMatch(r.texto!, /⚠️/);
+  assert.doesNotMatch(r.texto!, /⚠️ mejoras\.json pesa/);
+  g.st.content = grande(250); kb = Buffer.byteLength(g.st.content) / 1024; assert.ok(kb > 900 && kb < 1024, 'kb ' + kb);
+  r = await mejora(ENV, { accion: 'listar' }, B, g.f, T0);
+  assert.match(r.texto!, /\n⚠️ mejoras\.json pesa \d+ KB \(aviso a partir de 900 KB\)/);
+  const { UMBRAL_AVISO_BYTES } = await import('../src/compartido.ts');
+  assert.equal(UMBRAL_AVISO_BYTES, 900 * 1024);
+});
+
+test('JSON no válido: el error da solo posición y tamaño, nunca un trozo del texto (retoque de la DPO)', async () => {
+  const g = gh(); g.st.content = '{"version": 1, "mejoras": {"m-a": SECRETO-de-ana }}';
+  let r = await mejora(ENV, { accion: 'listar' }, B, g.f, T0);
+  assert.match(r.error!, /registro ilegible: mejoras\.json \(\d+ bytes\), JSON no válido/);
+  assert.doesNotMatch(r.error!, /SECRETO|ana|mejoras": \{|is not valid JSON/);
+  g.st.content = '{"version": 1, "mejoras": {},}';
+  r = await mejora(ENV, { accion: 'listar' }, B, g.f, T0);
+  assert.match(r.error!, /JSON no válido en la posición 29 \(línea 1, columna 30\)/);
+  assert.doesNotMatch(r.error!, /double-quoted|property/);
+});
+
+test('mejoras-archivo.json caído (5xx o JSON roto): pedir, listar y escribir siguen, con una línea de aviso; «ver» de un id ausente lo dice claro (retoque de Revisión)', async () => {
+  for (const romper of [(g: any) => { g.st.archivoError = 502; }, (g: any) => { g.st.archivo = '{"version":1,"archivadas": SECRETO'; }]) {
+    const g = gh();
+    await mejora(ENV, { accion: 'pedir', id: 'm-viva', titulo: 'Viva' }, A, g.f, T0);
+    romper(g);
+    let r = await mejora(ENV, { accion: 'listar' }, B, g.f, T0);
+    assert.match(r.texto!, /# Mejoras \(1\)/); assert.match(r.texto!, /\n⚠️ No pude leer mejoras-archivo\.json/); assert.doesNotMatch(r.texto!, /SECRETO/);
+    r = await mejora(ENV, { accion: 'pedir', titulo: 'Nueva con archivo caído' }, A, g.f, T0);
+    assert.match(r.texto!, /Mejora creada/); assert.match(r.texto!, /⚠️ No pude leer mejoras-archivo\.json/);
+    r = await mejora(ENV, { accion: 'comentar', id: 'm-viva', texto: 'sigo' }, B, g.f, T0);
+    assert.match(r.texto!, /Comentario guardado/);
+    assert.equal(g.doc().mejoras['m-viva'].historial.at(-1).texto, 'sigo');
+    r = await mejora(ENV, { accion: 'ver', id: 'm-quizas-archivada' }, B, g.f, T0);
+    assert.match(r.error!, /no está en mejoras\.json y no pude leer mejoras-archivo\.json/); assert.doesNotMatch(r.error!, /No existe/);
+    r = await mejora(ENV, { accion: 'firmar', id: 'm-quizas-archivada', agente: 'DPO', ok: true }, B, g.f, T0);
+    assert.match(r.error!, /no pude leer mejoras-archivo\.json/);
+    assert.equal(g.st.putsArchivo, 0);
+  }
 });
 
 test('(b) el sha cambia entre leer y escribir: 409, espera, relee y no se pierde ninguno de los dos cambios', async () => {

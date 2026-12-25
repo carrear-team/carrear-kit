@@ -4,7 +4,11 @@
 // sobre ese repo que Eric pega en Cloudflare.
 // - Cada escritura guarda quién la hizo (cuenta conectada) y con qué agente, si se dice.
 // - Candado: una mejora la trabaja una sola cuenta a la vez (tomar/soltar; caduca a las 48 h sin renovar).
-// - Atómico: cada cambio relee el archivo y lo escribe con su sha; si otra cuenta escribió en medio, se reintenta.
+// - Atómico: cada cambio relee el archivo y lo escribe con su sha; si otra cuenta escribió en medio (409), espera un
+//   poco más cada vez, con azar, y reintenta (acotado). Un 422 u otro rechazo se enseña tal cual, sin reintentar.
+// - Más de 1 MB (25-dic-2026): GitHub ya no manda `content` en el GET de contents; se lee el blob del mismo sha.
+// - Archivo de cerradas `mejoras-archivo.json` (contrato del Arquitecto, 25-dic): solo se consulta («ver», «listar»);
+//   el conector nunca escribe en él y no deja escribir sobre una mejora archivada.
 // - Sin datos sensibles (carrear-reglas §1): los textos con correos, teléfonos, IBAN, tarjetas o importes se rechazan.
 // Solo el EQUIPO, en cualquier canal (el control de acceso lo hace index.ts).
 
@@ -28,6 +32,10 @@ export function etapaActual(m: Mejora): string | null {
 export const DECISIONES = ['aprobada', 'rechazada', 'aparcada'];
 export const CANDADO_H = 48;
 const ARCHIVO = 'mejoras.json';
+const ARCHIVADAS = 'mejoras-archivo.json'; // {version:1, archivadas:{id: Mejora}, movidas:[{id, at, por}]}; solo lectura aquí
+const UN_MB = 1024 * 1024;          // por encima, el GET de contents llega con content "" y encoding "none" (docs de GitHub)
+export const UMBRAL_AVISO_BYTES = 900 * 1024; // a partir de aquí, cada respuesta avisa de que hay que archivar (Revisión: tras archivar queda en ~723 KB)
+export const INTENTOS = 8;          // escrituras con 409: 7 cuentas firmando a la vez caben
 const MAX_TEXTO = 1500;
 
 type Evento = { at: string; cuenta: string; agente?: string; tipo: string; texto?: string };
@@ -39,6 +47,7 @@ export type Mejora = {
   etapa?: string; // ETAPAS; sin ella se deduce del estado (etapaActual)
 };
 type Doc = { version: 1; mejoras: Record<string, Mejora> };
+type Archivo = { version: 1; archivadas: Record<string, Mejora>; movidas?: { id: string; at: string; por: string }[] };
 
 // --- datos sensibles -------------------------------------------------------------------------------------------
 const SENSIBLE: [RegExp, string][] = [
@@ -66,24 +75,67 @@ const b64d = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.repl
 function cabeceras(env: CompartidoEnv) {
   return { Authorization: 'Bearer ' + env.ESTADO_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'carrear-conector-estado', 'X-GitHub-Api-Version': '2022-11-28' };
 }
-const url = (env: CompartidoEnv) => `https://api.github.com/repos/${env.ESTADO_REPO || 'carrear-team/carrear-estado'}/contents/${ARCHIVO}`;
+const base = (env: CompartidoEnv) => `https://api.github.com/repos/${env.ESTADO_REPO || 'carrear-team/carrear-estado'}`;
+const url = (env: CompartidoEnv, ruta = ARCHIVO) => `${base(env)}/contents/${ruta}`;
 
-async function leer(env: CompartidoEnv, f: typeof fetch): Promise<{ doc: Doc; sha: string | null }> {
-  const r = await f(url(env), { headers: cabeceras(env) });
-  if (r.status === 404) return { doc: { version: 1, mejoras: {} }, sha: null };
-  if (!r.ok) throw new Error(`GitHub ${r.status} al leer`);
+// Lee un JSON del repo con su sha. Hasta 1 MB, del GET de contents. Por encima (o si `content` llega vacío o con
+// encoding «none»), del blob de ESE MISMO sha (git_url, Accept raw): contenido y sha van juntos y la escritura sigue
+// siendo atómica. Nunca hace JSON.parse de una cadena vacía.
+async function leerJson<T>(env: CompartidoEnv, f: typeof fetch, ruta: string): Promise<{ doc: T | null; sha: string | null; size: number }> {
+  const r = await f(url(env, ruta), { headers: cabeceras(env) });
+  if (r.status === 404) return { doc: null, sha: null, size: 0 };
+  if (!r.ok) throw new Error(`GitHub ${r.status} al leer ${ruta}`);
   const j: any = await r.json();
-  return { doc: JSON.parse(b64d(j.content)), sha: j.sha };
+  const size = Number(j?.size) || 0, sha: string | null = j?.sha || null;
+  let texto = typeof j?.content === 'string' && j.encoding !== 'none' ? b64d(j.content) : '';
+  if (!texto.trim() || size > UN_MB) {
+    if (!sha) throw new Error(`registro ilegible: ${ruta} (${size} bytes) llegó sin contenido ni sha`);
+    const b = await f(j.git_url || `${base(env)}/git/blobs/${sha}`, { headers: { ...cabeceras(env), Accept: 'application/vnd.github.raw' } });
+    if (!b.ok) throw new Error(`registro ilegible: ${ruta} (${size} bytes); GitHub ${b.status} al leer el blob ${sha.slice(0, 7)}`);
+    texto = await b.text();
+  }
+  if (!texto.trim()) throw new Error(`registro ilegible: ${ruta} (${size} bytes) llegó vacío también por la API de blobs`);
+  try { return { doc: JSON.parse(texto) as T, sha, size: size || new TextEncoder().encode(texto).length }; }
+  catch (e: any) { throw new Error(`registro ilegible: ${ruta} (${size || new TextEncoder().encode(texto).length} bytes), JSON no válido ${dondeFalla(e)}`); }
 }
 
-async function escribir(env: CompartidoEnv, doc: Doc, sha: string | null, mensaje: string, f: typeof fetch): Promise<'ok' | 'conflicto'> {
+// DPO (25-dic): del error de JSON.parse solo sale la posición (y línea/columna); nunca su texto, que en Workers puede
+// traer un trozo del archivo.
+function dondeFalla(e: any): string {
+  const m = String(e?.message || '');
+  const pos = m.match(/position (\d+)/), lc = m.match(/line (\d+) column (\d+)/);
+  return pos ? `en la posición ${pos[1]}${lc ? ` (línea ${lc[1]}, columna ${lc[2]})` : ''}` : (lc ? `en la línea ${lc[1]}, columna ${lc[2]}` : '(posición no indicada)');
+}
+
+async function leer(env: CompartidoEnv, f: typeof fetch): Promise<{ doc: Doc; sha: string | null; size: number }> {
+  const x = await leerJson<Doc>(env, f, ARCHIVO);
+  if (x.doc && (typeof x.doc !== 'object' || typeof x.doc.mejoras !== 'object' || !x.doc.mejoras)) throw new Error(`registro ilegible: ${ARCHIVO} (${x.size} bytes) sin «mejoras»`);
+  return { doc: x.doc || { version: 1, mejoras: {} }, sha: x.sha, size: x.size };
+}
+
+// El archivo de cerradas: si no existe, vacío. Solo lectura.
+export async function leerArchivadas(env: CompartidoEnv, f: typeof fetch): Promise<Record<string, Mejora>> {
+  const { doc } = await leerJson<Archivo>(env, f, ARCHIVADAS);
+  const xs = doc && typeof doc === 'object' ? doc.archivadas : null;
+  return xs && typeof xs === 'object' ? xs : {};
+}
+
+type Escritura = { ok: true } | { conflicto: true } | { rechazo: string };
+async function escribir(env: CompartidoEnv, doc: Doc, sha: string | null, mensaje: string, f: typeof fetch): Promise<Escritura> {
   const body: any = { message: mensaje, content: b64e(JSON.stringify(doc, null, 2) + '\n') };
   if (sha) body.sha = sha;
   const r = await f(url(env), { method: 'PUT', headers: { ...cabeceras(env), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (r.status === 409 || r.status === 422) return 'conflicto';
-  if (!r.ok) throw new Error(`GitHub ${r.status} al escribir`);
-  return 'ok';
+  if (r.status === 409) return { conflicto: true }; // el sha cambió: otra cuenta escribió en medio
+  if (r.ok) return { ok: true };
+  // 422 (validación, sha que falta, tamaño…), 413 u otro: se enseña tal cual y no se reintenta.
+  let que = '';
+  try { const j: any = await r.json(); que = [j?.message, ...(Array.isArray(j?.errors) ? j.errors.map((e: any) => e?.message || e?.code) : [])].filter(Boolean).join(' · '); } catch { /* sin cuerpo JSON */ }
+  return { rechazo: `GitHub ${r.status} al escribir${que ? ': ' + que.slice(0, 300) : ''}` };
 }
+// Espera antes del reintento n (1, 2, …): crece y lleva azar para que varias cuentas no choquen otra vez a la vez.
+export const espera = (n: number, azar = Math.random()) => Math.round(Math.min(2000, 150 * 2 ** (n - 1)) * (0.75 + 0.5 * azar));
+const dormirDeVerdad = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const avisoTamano = (size: number) => size > UMBRAL_AVISO_BYTES ? `\n\n⚠️ mejoras.json pesa ${Math.round(size / 1024)} KB (aviso a partir de ${UMBRAL_AVISO_BYTES / 1024} KB): pide al CTO que archive las cerradas en ${ARCHIVADAS}.` : '';
 
 // --- reglas ----------------------------------------------------------------------------------------------------
 const decisores = (env: CompartidoEnv) => String(env.DECISORES || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
@@ -176,29 +228,58 @@ export function aplicar(doc: Doc, accion: string, a: any, cuenta: string, env: C
   return { error: `Acción desconocida: ${accion}. Usa ${ACCIONES.join(', ')}.` };
 }
 
-export async function mejora(env: CompartidoEnv, args: any, cuenta: string, f: typeof fetch = fetch, now = new Date()): Promise<{ texto?: string; error?: string }> {
+const ESCRITURAS = ACCIONES.filter((x) => x !== 'listar' && x !== 'ver');
+export async function mejora(env: CompartidoEnv, args: any, cuenta: string, f: typeof fetch = fetch, now = new Date(), dormir: (ms: number) => Promise<void> = dormirDeVerdad): Promise<{ texto?: string; error?: string }> {
   const accion = String(args?.accion || 'listar').toLowerCase();
   if (!ACCIONES.includes(accion)) return { error: `Acción desconocida: ${accion}. Usa ${ACCIONES.join(', ')}.` };
   if (!env.ESTADO_TOKEN) return { error: 'Falta el token del repo carrear-estado en este Worker (ESTADO_TOKEN; lo pone Eric en Cloudflare).' };
+  const escribe = ESCRITURAS.includes(accion);
+  // Revisión (25-dic): si mejoras-archivo.json no se puede leer (5xx, JSON roto…), se sigue sin las archivadas y se avisa.
+  let archivadas: Record<string, Mejora> | null = null, fallo = '';
+  const archivo = async () => {
+    if (archivadas) return archivadas;
+    try { archivadas = await leerArchivadas(env, f); } catch (e: any) { fallo = String(e?.message || e); archivadas = {}; }
+    return archivadas;
+  };
+  const avisoArchivo = () => fallo ? `\n\n⚠️ No pude leer ${ARCHIVADAS} (${fallo}): esta respuesta va sin las mejoras archivadas.` : '';
   try {
-    for (let intento = 0; intento < 4; intento++) {
-      const { doc, sha } = await leer(env, f);
+    for (let intento = 1; intento <= INTENTOS; intento++) {
+      const { doc, sha, size } = await leer(env, f);
+      const aviso = avisoTamano(size);
       if (accion === 'listar') {
         const filtro = args?.estado ? String(args.estado) : '';
         const fe = args?.etapa ? etapaDe(args.etapa) : null;
         if (args?.etapa && !fe) return { error: `«etapa» debe ser una de: ${ETAPAS.join(', ')}.` };
-        const ms = Object.values(doc.mejoras).filter((m) => (!filtro || m.estado === filtro) && (!fe || etapaActual(m) === fe)).sort((x, y) => y.creada.localeCompare(x.creada));
-        return { texto: ms.length ? [`# Mejoras (${ms.length})`, ...ms.map((m) => resumen(m, now))].join('\n') : 'No hay mejoras' + (filtro ? ` en estado «${filtro}»` : '') + (fe ? ` en la etapa «${fe}»` : '') + '.' };
+        // Las archivadas entran si se piden todas o las «hecha»; nunca duplicadas (si un id está en los dos, manda el vivo).
+        const arch = (!filtro || filtro === 'hecha') ? Object.values(await archivo()).filter((m) => m && m.id && !doc.mejoras[m.id]) : [];
+        const ms = [...Object.values(doc.mejoras), ...arch].filter((m) => (!filtro || m.estado === filtro) && (!fe || etapaActual(m) === fe)).sort((x, y) => y.creada.localeCompare(x.creada));
+        return { texto: (ms.length ? [`# Mejoras (${ms.length})`, ...ms.map((m) => resumen(m, now) + (arch.includes(m) ? ' · 📦 archivada' : ''))].join('\n') : 'No hay mejoras' + (filtro ? ` en estado «${filtro}»` : '') + (fe ? ` en la etapa «${fe}»` : '') + '.') + aviso + avisoArchivo() };
+      }
+      const id = String(args?.id || '');
+      if (!doc.mejoras[id] && (accion !== 'pedir' || id)) {
+        const m = (await archivo())[id];
+        if (m) {
+          if (accion === 'ver') return { texto: `📦 archivada en ${ARCHIVADAS} (solo lectura)\n` + detalle(m, now) + aviso };
+          return { error: `${id} está archivada: pide una nueva (o pídeselo al CTO). El archivo de cerradas no se toca desde aquí.` };
+        }
+        if (fallo && accion !== 'pedir') return { error: `«${id}» no está en mejoras.json y no pude leer ${ARCHIVADAS} (${fallo}): puede que esté archivada. Vuelve a intentarlo en un rato o pídeselo al CTO.` };
+      }
+      if (accion === 'pedir' && !id) {
+        // id automático: tampoco puede chocar con una archivada.
+        const auto = `m-${now.toISOString().slice(0, 10).replace(/-/g, '')}-${slug(String(args?.titulo || '').trim())}`;
+        if (!doc.mejoras[auto] && (await archivo())[auto]) return { error: `${auto} está archivada: pide una nueva con otro título o «id».` };
       }
       const r = aplicar(doc, accion, args, cuenta, env, now);
       if (r.error) return { error: r.error };
-      if (!r.cambio) return { texto: r.ok };
+      if (!r.cambio || !escribe) return { texto: r.ok + aviso + avisoArchivo() };
       const w = await escribir(env, doc, sha, `${accion} ${args?.id || ''} · ${cuenta}${args?.agente ? ' (' + args.agente + ')' : ''}`.trim(), f);
-      if (w === 'ok') return { texto: r.ok };
+      if ('ok' in w) return { texto: r.ok + aviso + avisoArchivo() };
+      if ('rechazo' in w) return { error: `No se guardó nada: ${w.rechazo}.` };
+      if (intento < INTENTOS) await dormir(espera(intento));
     }
-    return { error: 'Otra cuenta está escribiendo a la vez. Vuelve a intentarlo en unos segundos.' };
+    return { error: `No se guardó nada: otras cuentas escribían a la vez en carrear-estado y tras ${INTENTOS} intentos el archivo seguía cambiando. Vuelve a intentarlo en unos segundos.` };
   } catch (e: any) {
-    return { error: `No pude usar carrear-estado (${e?.message || e}). Inténtalo en un minuto.` };
+    return { error: `Registro «mejora» (carrear-estado): ${e?.message || e}.${escribe ? ' No se guardó nada.' : ''}` };
   }
 }
 
@@ -206,7 +287,7 @@ export async function mejora(env: CompartidoEnv, args: any, cuenta: string, f: t
 // Resumen por etapa, solo lectura, sin cuentas (correos): id, título, quién la tiene (agente) y firmas.
 const ESTADOS = ['abierta', 'aprobada', 'en construcción', 'aparcada'];
 export async function porEtapa(env: CompartidoEnv, f: typeof fetch = fetch, now = new Date(), diasHechas = 14): Promise<string> {
-  const { doc } = await leer(env, f);
+  const { doc, size } = await leer(env, f);
   const ms = Object.values(doc.mejoras);
   const linea = (m: Mejora) => {
     const c = candadoVivo(m, now) ? ` · 🔒 ${m.candado!.agente || 'tomada'} hasta ${m.candado!.hasta.slice(0, 10)}` : '';
@@ -237,6 +318,9 @@ export async function porEtapa(env: CompartidoEnv, f: typeof fetch = fetch, now 
   out.push('', `### hecha (${hechas.length}; últimos ${diasHechas} días: ${recientes.length})`, ...recientes.map((m) => `- \`${m.id}\` · ${m.titulo} · ${fin(m).slice(0, 10)}`));
   const rech = ms.filter((m) => m.estado === 'rechazada').length;
   if (rech) out.push('', `Rechazadas: ${rech}.`);
+  // Las archivadas (cerradas viejas) no cuentan en el pipeline; solo se dice cuántas hay. Si el archivo falla, no se para.
+  try { const n = Object.keys(await leerArchivadas(env, f)).filter((id) => !doc.mejoras[id]).length; if (n) out.push('', `Archivadas en ${ARCHIVADAS}: ${n} (se ven con «mejora» › ver o listar estado «hecha»).`); } catch { /* sin archivo legible */ }
+  const aviso = avisoTamano(size); if (aviso) out.push(aviso.trim());
   return out.join('\n');
 }
 
